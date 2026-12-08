@@ -906,31 +906,31 @@ const defaultFaq = [
         document.querySelectorAll('[data-reveal]').forEach((el) => el.classList.add('is-visible'));
       }
 
-      // Custom artwork configurator (9 round + 3 square variants, 3 proportional interiors)
+      // Custom artwork configurator (9 round + 3 square variants, 3 zoomed proportional interiors)
       const ROOMS = {
         galerie: {
           label: 'Galerie lumineuse',
           src: '/demo/configurator/room-galerie.jpg',
-          wallWidthCm: 390,
-          refLabel: 'Canapé 220 cm',
+          wallWidthCm: 286,
+          refLabel: 'Canapé 210 cm',
           centerX: 50,
-          centerY: 33,
+          furnitureTopPct: 71,
         },
         haussmann: {
           label: 'Haussmannien',
           src: '/demo/configurator/room-haussmann.jpg',
-          wallWidthCm: 345,
-          refLabel: 'Console 200 cm',
-          centerX: 51,
-          centerY: 31,
+          wallWidthCm: 266,
+          refLabel: 'Console 180 cm',
+          centerX: 50,
+          furnitureTopPct: 71,
         },
         nuit: {
           label: 'Nuit & Ardoise',
           src: '/demo/configurator/room-nuit.jpg',
-          wallWidthCm: 400,
-          refLabel: 'Banc 200 cm',
+          wallWidthCm: 281,
+          refLabel: 'Banc 180 cm',
           centerX: 50,
-          centerY: 41,
+          furnitureTopPct: 82,
         },
       };
 
@@ -1052,9 +1052,14 @@ const defaultFaq = [
           });
         }
 
-        // Update proportional room preview
+        // Update proportional room preview (exact cm / wallWidthCm + curatorial hanging height)
         const sizeCm = parseWidthCm(selectedSize);
-        const widthPct = Math.min(42, Math.max(10, (sizeCm / room.wallWidthCm) * 100));
+        const widthPct = Math.min(48, Math.max(15, (sizeCm / room.wallWidthCm) * 100));
+        const heightPct = widthPct * (4 / 3);
+        // Keep natural bottom clearance above furniture (approx 22-30 cm) while never touching ceiling
+        const bottomGapPct = sizeCm <= 60 ? 13 : sizeCm <= 90 ? 10 : 7;
+        const idealCenterY = room.furnitureTopPct - bottomGapPct - heightPct / 2;
+        const centerY = Math.max(heightPct / 2 + 4, Math.min(room.furnitureTopPct - 6 - heightPct / 2, idealCenterY));
         const display = formatSizeDisplay(selectedShape, selectedSize);
 
         if (roomBackdropEl) {
@@ -1065,7 +1070,7 @@ const defaultFaq = [
           roomArtworkEl.src = activeVariant.src;
           roomArtworkEl.alt = `${activeVariant.name} (${display}) en situation`;
           roomArtworkEl.style.left = `${room.centerX}%`;
-          roomArtworkEl.style.top = `${room.centerY}%`;
+          roomArtworkEl.style.top = `${centerY.toFixed(1)}%`;
           roomArtworkEl.style.width = `${widthPct.toFixed(1)}%`;
           roomArtworkEl.style.filter =
             selectedShape === 'rond'
