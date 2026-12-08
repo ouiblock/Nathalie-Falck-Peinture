@@ -442,9 +442,10 @@ const defaultFaq = [
         </div>
 
         <div class="grid gap-10 lg:grid-cols-[1.18fr_0.82fr] lg:items-start">
-          <!-- Scène intérieure interactive à proportions réelles -->
+          <!-- Scène intérieure interactive à proportions réelles + loupe au survol -->
           <div>
             <div
+              id="room-stage"
               class="relative aspect-[4/3] w-full overflow-hidden border"
               style="background-color: var(--color-bg-alt); border-color: var(--color-border);"
               aria-live="polite"
@@ -459,15 +460,21 @@ const defaultFaq = [
                 id="room-artwork"
                 src="/demo/configurator/rond-2.png"
                 alt="Aperçu de l’œuvre sur mesure au mur"
-                class="pointer-events-none absolute aspect-square object-contain transition-[width,top,left] duration-300 ease-out"
-                style="left: 50%; top: 33%; width: 20.5%; transform: translate(-50%, -50%); filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.34));"
+                class="absolute aspect-square cursor-zoom-in object-contain transition-[width,top,left] duration-300 ease-out"
+                style="left: 50%; top: 42%; width: 28%; transform: translate(-50%, -50%); filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.34));"
               />
+              <div
+                id="room-loupe"
+                aria-hidden="true"
+                class="pointer-events-none absolute z-20 hidden h-44 w-44 rounded-full border-2 bg-no-repeat shadow-2xl"
+                style="border-color: rgba(255, 255, 255, 0.85); background-color: var(--color-bg-alt);"
+              ></div>
               <span
                 id="room-scale-badge"
-                class="absolute bottom-3 left-3 border px-2.5 py-1 text-[11px] tracking-wide backdrop-blur-sm"
+                class="pointer-events-none absolute bottom-3 left-3 border px-2.5 py-1 text-[11px] tracking-wide backdrop-blur-sm"
                 style="background-color: var(--badge-bg); border-color: var(--color-border); color: var(--color-ink);"
               >
-                Échelle réaliste · Canapé 220 cm · Toile Ø 80 cm
+                Échelle réaliste · Canapé 210 cm · Toile Ø 80 cm
               </span>
             </div>
 
@@ -1018,7 +1025,7 @@ const defaultFaq = [
             .map((v) => {
               const active = v.id === activeVariant.id;
               return `<button type="button" data-variant-id="${v.id}" title="${v.name}" aria-label="${v.name}" aria-pressed="${active}" class="group relative aspect-square cursor-pointer overflow-hidden border p-1.5 transition" style="background-color: var(--color-bg-alt); border-color: ${active ? 'var(--color-ink)' : 'var(--color-border)'}; box-shadow: ${active ? 'inset 0 0 0 1px var(--color-ink)' : 'none'};">
-                <img src="${v.src}" alt="${v.name}" class="h-full w-full object-contain" loading="lazy" />
+                <img src="${v.src}" alt="${v.name}" class="h-full w-full object-contain transition-transform duration-300 group-hover:scale-110" loading="lazy" />
               </button>`;
             })
             .join('');
@@ -1100,6 +1107,35 @@ const defaultFaq = [
         });
       });
       renderConfigurator();
+
+      // Hover zoom loupe on ALL round & square artworks in the configurator
+      const roomStageEl = document.getElementById('room-stage');
+      const roomLoupeEl = document.getElementById('room-loupe');
+      if (roomStageEl && roomArtworkEl && roomLoupeEl) {
+        const zoomFactor = 2.8;
+        roomArtworkEl.addEventListener('pointermove', (e) => {
+          const artRect = roomArtworkEl.getBoundingClientRect();
+          const stageRect = roomStageEl.getBoundingClientRect();
+          const relX = e.clientX - artRect.left;
+          const relY = e.clientY - artRect.top;
+          if (relX < 0 || relY < 0 || relX > artRect.width || relY > artRect.height) {
+            roomLoupeEl.classList.add('hidden');
+            return;
+          }
+          const lensSize = 176;
+          const posX = e.clientX - stageRect.left - lensSize / 2;
+          const posY = e.clientY - stageRect.top - lensSize / 2;
+          roomLoupeEl.style.backgroundImage = `url('${roomArtworkEl.src}')`;
+          roomLoupeEl.style.backgroundSize = `${artRect.width * zoomFactor}px ${artRect.height * zoomFactor}px`;
+          roomLoupeEl.style.backgroundPosition = `${-(relX * zoomFactor - lensSize / 2)}px ${-(relY * zoomFactor - lensSize / 2)}px`;
+          roomLoupeEl.style.left = `${posX}px`;
+          roomLoupeEl.style.top = `${posY}px`;
+          roomLoupeEl.classList.remove('hidden');
+        });
+        roomArtworkEl.addEventListener('pointerleave', () => {
+          roomLoupeEl.classList.add('hidden');
+        });
+      }
 
       document.getElementById('custom-cta')?.addEventListener('click', () => {
         const display = formatSizeDisplay(selectedShape, selectedSize);
