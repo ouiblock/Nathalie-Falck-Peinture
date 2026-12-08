@@ -4,7 +4,7 @@ import { authenticateAdminRequest } from '@/lib/security/access';
 import { applySecurityHeaders, isSameOriginRequest } from '@/lib/security/headers';
 import { checkRateLimit } from '@/lib/security/ratelimit';
 
-const RATE_LIMITED_PREFIXES = ['/api/contact', '/api/checkout', '/api/agent', '/api/orders/lookup', '/api/rgpd'];
+const RATE_LIMITED_PREFIXES = ['/api/contact', '/api/checkout', '/api/agent', '/api/orders/lookup', '/api/rgpd', '/api/artist-brief'];
 
 function isAdminPath(pathname: string): boolean {
   return pathname === '/admin' || pathname.startsWith('/admin/') || pathname.startsWith('/api/admin/');

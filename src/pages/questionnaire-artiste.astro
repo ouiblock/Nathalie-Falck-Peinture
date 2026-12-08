@@ -1,0 +1,313 @@
+---
+import Base from '@/layouts/Base.astro';
+
+export const prerender = true;
+
+const SECTIONS = [
+  {
+    id: 'identite',
+    title: '1. Identité, textes & mini-biographie',
+    fields: [
+      { name: 'minibio', label: 'Votre mini-biographie officielle (parcours, démarche, univers)', placeholder: 'Racontez avec vos mots votre parcours, votre rapport à la matière, la Terre, la lumière...', rows: 4 },
+      { name: 'ton_editorial', label: 'Ton souhaité sur le site (poétique, sobre, direct, chaleureux…) & mots à éviter', placeholder: 'Ex. sobre et chaleureux, tutoiement ou vouvoiement...', rows: 2 },
+      { name: 'atelier_noe', label: 'Souhaitez-vous mettre en avant L’Atelier de Noé ? Si oui, comment ?', placeholder: 'Ex. une simple mention, un lien, ou une rubrique dédiée...', rows: 2 },
+      { name: 'expositions_presse', label: 'Expositions marquantes, salons, galeries et articles de presse à citer', placeholder: 'Dates, lieux, noms d’expositions ou médias...', rows: 3 },
+    ],
+  },
+  {
+    id: 'toiles',
+    title: '2. Vos toiles, formats, dimensions & tarifs',
+    fields: [
+      { name: 'formats_dimensions', label: 'Quels formats et dimensions exactes proposez-vous ? (ronds, carrés, rectangles, triptyques…)', placeholder: 'Ex. Ronds : Ø 50, 80, 100, 120 cm ; Carrés : 60×60, 80×80, 100×100, 120×120 cm...', rows: 3 },
+      { name: 'grille_tarifaire', label: 'Grille tarifaire ou fourchettes de prix par format / dimension', placeholder: 'Ex. Ø 80 cm : ... €, Ø 100 cm : ... €, 100×100 cm : ... €', rows: 4 },
+      { name: 'affichage_prix', label: 'Souhaitez-vous afficher les prix publiquement ou garder « Nous consulter » (ou selon les œuvres) ?', placeholder: 'Ex. prix affichés sur les œuvres disponibles, « Nous consulter » sur le sur-mesure...', rows: 2 },
+      { name: 'encadrement_support', label: 'Supports, épaisseurs, encadrements (caisse américaine, sans cadre, système d’accroche)', placeholder: 'Précisions techniques sur les châssis, bords peints, cadres optionnels...', rows: 2 },
+    ],
+  },
+  {
+    id: 'sur_mesure',
+    title: '3. Créations sur mesure & conseils pour le conseiller en ligne',
+    fields: [
+      { name: 'delais_etapes', label: 'Délais exacts (3 à 7 mois) et grandes étapes de réalisation / validation avec le client', placeholder: 'Ex. validation esquisse/teintes, photos d’étape à l’atelier, vernissage...', rows: 3 },
+      { name: 'conseils_lumiere_piece', label: 'Vos conseils d’artiste (pièce, lumière naturelle, orientation, couleur des murs, hauteur sous plafond)', placeholder: 'Ces conseils seront intégrés en prérequis dans le conseiller du site pour guider vos visiteurs...', rows: 4 },
+      { name: 'conseils_proportions', label: 'Vos règles de proportions (taille de toile recommandée au-dessus d’un canapé, d’une console, d’un lit…)', placeholder: 'Ex. idéalement 2/3 de la largeur du canapé...', rows: 3 },
+      { name: 'demandes_impossibles', label: 'Y a-t-il des demandes particulières que vous refusez ou qui demandent un devis spécial ?', placeholder: 'Ex. copie exacte d’une œuvre déjà vendue, formats hors-normes > 150 cm...', rows: 2 },
+    ],
+  },
+  {
+    id: 'autres_produits',
+    title: '4. Autres produits & éditions (bracelets, calendriers, etc.)',
+    fields: [
+      { name: 'produits_derives', label: 'Quels autres produits souhaitez-vous proposer sur le site ? (bracelets, calendriers, tirages, cartes, bons cadeaux…)', placeholder: 'Listez chaque produit, ses variantes, ses stocks et s’il est vendu toute l’année ou en édition limitée...', rows: 4 },
+      { name: 'prix_autres_produits', label: 'Prix et frais de port spécifiques pour ces autres produits', placeholder: 'Ex. Calendrier : ... € + port lettre suivie / Colissimo ; Bracelets : ... €', rows: 3 },
+    ],
+  },
+  {
+    id: 'paiements_rib',
+    title: '5. Paiements, RIB professionnel & facturation',
+    fields: [
+      { name: 'rib_pro', label: 'Coordonnées bancaires professionnelles (Titulaire, IBAN, BIC) — pour les virements', placeholder: 'Titulaire, IBAN, BIC (ou indiquez si vous préférez les transmettre uniquement par email après validation)', rows: 3 },
+      { name: 'paypal_stripe', label: 'Compte PayPal professionnel (email / lien PayPal.me) et souhait éventuel pour paiement carte (Stripe) ?', placeholder: 'Ex. PayPal : ..., Carte bancaire : oui/non...', rows: 2 },
+      { name: 'tva_facturation', label: 'Régime TVA & mentions sur factures (5,5 % œuvres originales / 20 % produits dérivés ou franchise en base ?)', placeholder: 'Précisez votre taux de TVA applicable et toute mention obligatoire de votre comptable...', rows: 2 },
+    ],
+  },
+  {
+    id: 'expedition',
+    title: '6. Expédition, emballage & retrait à l’atelier',
+    fields: [
+      { name: 'frais_port_france', label: 'Frais d’expédition France métropolitaine (par format / poids ou forfait)', placeholder: 'Ex. jusqu’à 80 cm : ... €, 100–120 cm : ... €, offert à partir de ... €', rows: 3 },
+      { name: 'frais_port_europe_monde', label: 'Frais d’expédition Europe & International (pays livrés, sur devis ?)', placeholder: 'Ex. Union Européenne : ... €, Suisse / Monde : sur devis transporteur...', rows: 3 },
+      { name: 'transporteurs_retrait', label: 'Transporteurs utilisés, assurance, emballage caisse bois/carton et modalités de retrait au 19 bd de Nancy', placeholder: 'Ex. Colissimo assuré, DHL, transporteur spécialisé œuvres d’art, retrait sur RDV...', rows: 3 },
+    ],
+  },
+  {
+    id: 'domaine_technique',
+    title: '7. Nom de domaine, emails & aspects techniques',
+    fields: [
+      { name: 'nom_domaine', label: 'Nom de domaine souhaité (et registrar actuel : OVH, Ionos, Gandi, etc., si déjà acheté)', placeholder: 'Ex. nathaliefalck.fr (chez OVH) ou à acheter...', rows: 2 },
+      { name: 'emails_destination', label: 'Sur quelle(s) adresse(s) email doivent atterrir les commandes, messages de contact et demandes sur mesure ?', placeholder: 'Ex. contact@nathaliefalck.fr ou votre email actuel...', rows: 2 },
+      { name: 'whatsapp_reseaux', label: 'Confirmation du numéro WhatsApp (+33 6 62 11 41 47) et autres liens réseaux / presse à afficher', placeholder: 'Facebook, groupe ventes privées, Instagram, LinkedIn, YouTube...', rows: 2 },
+    ],
+  },
+  {
+    id: 'dashboard_idees',
+    title: '8. Espace atelier, besoins & idées libres',
+    fields: [
+      { name: 'autonomie_dashboard', label: 'Que souhaitez-vous gérer facilement toute seule dans l’espace atelier ? (ajout d’œuvres, blog, FAQ, commandes, factures…)', placeholder: 'Dites-nous ce qui vous ferait gagner le plus de temps au quotidien...', rows: 3 },
+      { name: 'retours_idees', label: 'Vos retours sur la maquette actuelle, vos idées, vos envies ou points à ajuster', placeholder: 'Couleurs, photos, textes, fonctionnalités rêvées, questions ouvertes...', rows: 4 },
+    ],
+  },
+];
+---
+
+<Base
+  title="Questionnaire de cadrage — Atelier Nathalie Falck"
+  description="Espace privé destiné à Nathalie Falck pour recueillir ses choix artistiques, tarifs, logistique et préférences."
+>
+  <meta slot="head" name="robots" content="noindex, nofollow" />
+
+  <header
+    class="sticky top-0 z-40 h-[76px] border-b backdrop-blur-md"
+    style="background-color: var(--header-bg); border-color: var(--color-border);"
+  >
+    <div class="mx-auto flex h-full max-w-[1000px] items-center justify-between px-5 md:px-10">
+      <a href="/" class="inline-flex items-center gap-3 font-display text-2xl font-medium tracking-wide" style="color: var(--color-ink);">
+        <img src="/demo/hero-artwork-white.jpg" alt="" width="34" height="34" class="h-8 w-8 rounded-full border object-cover" style="border-color: var(--color-border-strong);" />
+        <span>Nathalie Falck</span>
+      </a>
+      <span class="text-xs uppercase tracking-[0.14em]" style="color: var(--color-slate-muted);">
+        Espace privé · Cadrage
+      </span>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-3xl px-5 py-14 md:py-20">
+    <!-- Écran mot de passe -->
+    <section
+      id="gate-section"
+      class="mx-auto max-w-md border p-7 md:p-9"
+      style="background-color: var(--color-surface); border-color: var(--color-border);"
+    >
+      <p class="text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);">
+        Accès protégé
+      </p>
+      <h1 class="mt-2 font-display text-3xl font-normal" style="color: var(--color-ink);">
+        Questionnaire de l’atelier
+      </h1>
+      <p class="mt-3 text-sm font-light leading-relaxed" style="color: var(--color-slate);">
+        Bonjour Nathalie, saisissez le code d’accès pour ouvrir votre questionnaire et enregistrer vos réponses à votre rythme.
+      </p>
+
+      <form id="gate-form" class="mt-6 space-y-4">
+        <div>
+          <label for="brief-password" class="mb-1.5 block text-xs uppercase tracking-[0.12em]" style="color: var(--color-slate);">
+            Mot de passe
+          </label>
+          <input
+            id="brief-password"
+            type="password"
+            required
+            autocomplete="off"
+            placeholder="••••••"
+            class="w-full border px-4 py-3 text-sm tracking-widest"
+            style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);"
+          />
+        </div>
+        <p id="gate-error" class="hidden text-xs text-red-700" role="alert"></p>
+        <button type="submit" id="gate-submit" class="btn-cta w-full">
+          Ouvrir le questionnaire
+        </button>
+      </form>
+    </section>
+
+    <!-- Questionnaire complet (affiché après validation du mot de passe) -->
+    <section id="brief-section" class="hidden">
+      <div class="mb-10">
+        <p class="text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);">
+          Préparation du site officiel
+        </p>
+        <h1 class="mt-2 font-display text-[clamp(2.1rem,4vw,3.2rem)] leading-tight font-normal" style="color: var(--color-ink);">
+          Votre univers, vos œuvres &amp; vos besoins
+        </h1>
+        <p class="mt-3 text-sm font-light leading-relaxed" style="color: var(--color-slate);">
+          Vous pouvez remplir uniquement ce que vous avez sous la main et cliquer sur <strong>Enregistrer</strong> à tout moment : vos réponses sont sauvegardées en sécurité et vous pourrez revenir compléter plus tard avec le même mot de passe.
+        </p>
+        <p id="last-saved-info" class="mt-2 hidden text-xs" style="color: var(--color-slate-muted);"></p>
+      </div>
+
+      <form id="brief-form" class="space-y-8">
+        {SECTIONS.map((sec) => (
+          <fieldset
+            class="space-y-5 border p-6 md:p-8"
+            style="background-color: var(--color-surface); border-color: var(--color-border);"
+          >
+            <legend class="px-2 font-display text-2xl font-normal" style="color: var(--color-ink);">
+              {sec.title}
+            </legend>
+
+            {sec.fields.map((field) => (
+              <div class="grid gap-1.5">
+                <label
+                  for={`f-${field.name}`}
+                  class="text-xs font-medium leading-snug"
+                  style="color: var(--color-ink);"
+                >
+                  {field.label}
+                </label>
+                <textarea
+                  id={`f-${field.name}`}
+                  name={field.name}
+                  rows={field.rows}
+                  placeholder={field.placeholder}
+                  class="w-full border px-3.5 py-2.5 text-sm font-light leading-relaxed"
+                  style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);"
+                ></textarea>
+              </div>
+            ))}
+          </fieldset>
+        ))}
+
+        <div
+          class="sticky bottom-4 flex flex-wrap items-center justify-between gap-4 border p-4 shadow-lg backdrop-blur-md"
+          style="background-color: var(--header-bg); border-color: var(--color-border-strong);"
+        >
+          <p id="save-status" class="text-xs" style="color: var(--color-slate);">
+            Pensez à enregistrer vos modifications.
+          </p>
+          <button type="submit" id="brief-save-btn" class="btn-cta">
+            Enregistrer mes réponses
+          </button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script is:inline>
+    (() => {
+      const gateSection = document.getElementById('gate-section');
+      const briefSection = document.getElementById('brief-section');
+      const gateForm = document.getElementById('gate-form');
+      const gateError = document.getElementById('gate-error');
+      const gateSubmit = document.getElementById('gate-submit');
+      const briefForm = document.getElementById('brief-form');
+      const saveStatus = document.getElementById('save-status');
+      const saveBtn = document.getElementById('brief-save-btn');
+      const lastSavedInfo = document.getElementById('last-saved-info');
+
+      let unlockedPassword = '';
+
+      gateForm?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const pwd = document.getElementById('brief-password')?.value || '';
+        if (gateError) {
+          gateError.classList.add('hidden');
+          gateError.textContent = '';
+        }
+        if (gateSubmit) {
+          gateSubmit.setAttribute('disabled', 'true');
+          gateSubmit.textContent = 'Vérification...';
+        }
+
+        try {
+          const res = await fetch('/api/artist-brief', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ password: pwd, action: 'unlock' }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Mot de passe incorrect.');
+
+          unlockedPassword = pwd;
+          const answers = data.answers || {};
+          Object.entries(answers).forEach(([k, v]) => {
+            const el = briefForm?.querySelector(`[name="${k}"]`);
+            if (el) el.value = String(v || '');
+          });
+
+          if (data.updatedAt && lastSavedInfo) {
+            lastSavedInfo.textContent = `Dernière sauvegarde : ${String(data.updatedAt).slice(0, 16).replace('T', ' ')} UTC`;
+            lastSavedInfo.classList.remove('hidden');
+          }
+
+          gateSection?.classList.add('hidden');
+          briefSection?.classList.remove('hidden');
+        } catch (err) {
+          if (gateError) {
+            gateError.textContent = err instanceof Error ? err.message : 'Erreur réseau.';
+            gateError.classList.remove('hidden');
+          }
+        } finally {
+          if (gateSubmit) {
+            gateSubmit.removeAttribute('disabled');
+            gateSubmit.textContent = 'Ouvrir le questionnaire';
+          }
+        }
+      });
+
+      briefForm?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!unlockedPassword) return;
+
+        if (saveBtn) {
+          saveBtn.setAttribute('disabled', 'true');
+          saveBtn.textContent = 'Enregistrement...';
+        }
+        if (saveStatus) saveStatus.textContent = 'Sauvegarde en cours...';
+
+        const fd = new FormData(briefForm);
+        const answers = {};
+        for (const [k, v] of fd.entries()) {
+          answers[k] = String(v || '').trim();
+        }
+
+        try {
+          const res = await fetch('/api/artist-brief', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ password: unlockedPassword, action: 'save', answers }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Erreur lors de la sauvegarde.');
+
+          const stamp = String(data.updatedAt || '').slice(0, 16).replace('T', ' ');
+          if (saveStatus) {
+            saveStatus.textContent = `Réponses enregistrées avec succès (${stamp} UTC).`;
+          }
+          if (lastSavedInfo) {
+            lastSavedInfo.textContent = `Dernière sauvegarde : ${stamp} UTC`;
+            lastSavedInfo.classList.remove('hidden');
+          }
+        } catch (err) {
+          if (saveStatus) {
+            saveStatus.textContent = err instanceof Error ? err.message : 'Erreur réseau.';
+          }
+        } finally {
+          if (saveBtn) {
+            saveBtn.removeAttribute('disabled');
+            saveBtn.textContent = 'Enregistrer mes réponses';
+          }
+        }
+      });
+    })();
+  </script>
+</Base>
