@@ -13,7 +13,7 @@ const artworks = [
     formatLabel: 'Format rond · Ø 80 cm',
     year: '2025',
     technique: 'Matière sculptée en relief, pigments minéraux et feuille d’or',
-    price: '2 400 €',
+    priceLabel: 'Nous consulter',
     status: 'available',
     statusLabel: 'Disponible',
     images: [
@@ -28,7 +28,7 @@ const artworks = [
     formatLabel: 'Format rond · Ø 100 cm',
     year: '2025',
     technique: 'Acrylique, relief minéral et feuille d’or sur support rond',
-    price: '3 200 €',
+    priceLabel: 'Nous consulter',
     status: 'available',
     statusLabel: 'Disponible',
     images: [
@@ -42,7 +42,7 @@ const artworks = [
     formatLabel: 'Format carré · 100 × 100 cm',
     year: '2024',
     technique: 'Techniques mixtes en relief sur toile, caisse américaine',
-    price: '3 600 €',
+    priceLabel: 'Nous consulter',
     status: 'available',
     statusLabel: 'Disponible',
     images: [
@@ -56,7 +56,7 @@ const artworks = [
     formatLabel: 'Format carré · 50 × 50 cm',
     year: '2025',
     technique: 'Relief sculpté, pigments et dorure, cadre bois clair',
-    price: '1 350 €',
+    priceLabel: 'Nous consulter',
     status: 'reserved',
     statusLabel: 'Réservée',
     images: [
@@ -70,7 +70,7 @@ const artworks = [
     formatLabel: 'Format carré · 100 × 100 cm',
     year: '2024',
     technique: 'Matière sculptée, pigments profonds et dorure sur toile',
-    price: '3 400 €',
+    priceLabel: 'Nous consulter',
     status: 'available',
     statusLabel: 'Disponible',
     images: [
@@ -84,7 +84,7 @@ const artworks = [
     formatLabel: 'Triptyque · 3 × (80 × 80 cm)',
     year: '2024',
     technique: 'Techniques mixtes en relief et feuille d’or sur trois toiles',
-    price: null,
+    priceLabel: null,
     status: 'sold',
     statusLabel: 'Collection privée',
     images: [
@@ -117,10 +117,38 @@ const processStages = [
     alt: 'Reflets dorés et bleus sur la bordure lumineuse d’une toile',
   },
 ];
+
+const defaultFaq = [
+  {
+    question: 'Chaque œuvre est-elle bien unique ?',
+    answer:
+      'Oui. Toutes les toiles présentées dans la galerie sont des pièces uniques réalisées à la main par Nathalie Falck dans son atelier à Strasbourg. Chaque œuvre est signée et accompagnée de son certificat d’authenticité.',
+  },
+  {
+    question: 'Comment commander une œuvre sur mesure ?',
+    answer:
+      'Choisissez la forme (ronde ou carrée) et le format dans le configurateur ci-dessus. Nathalie vous répond sous 48 h pour échanger sur votre pièce, la lumière naturelle, les teintes souhaitées et le délai de création.',
+  },
+  {
+    question: 'Quels moyens de paiement sont acceptés ?',
+    answer:
+      'Le règlement s’effectue par virement bancaire (œuvre réservée 7 jours avec référence unique) ou via PayPal (références transmises lors de la confirmation). La réception du règlement est confirmée directement par l’artiste.',
+  },
+  {
+    question: 'Comment se déroule la livraison ou le retrait à l’atelier ?',
+    answer:
+      'Les œuvres sont emballées sur mesure et expédiées avec assurance depuis Strasbourg, en France et en Europe. Le retrait direct à l’atelier est également possible sur rendez-vous.',
+  },
+  {
+    question: 'Puis-je visiter l’atelier à Strasbourg avant de choisir ?',
+    answer:
+      'Oui, sur rendez-vous. C’est l’occasion de voir les reliefs, les pigments et la feuille d’or sous la lumière du jour.',
+  },
+];
 ---
 
 <Base>
-  <!-- Navigation : max 5 items (Hick's law) -->
+  <!-- Navigation : 5 items max (Hick's law) -->
   <header
     class="sticky top-0 z-40 h-[76px] border-b backdrop-blur-md"
     style="background-color: var(--header-bg); border-color: var(--color-border);"
@@ -138,14 +166,14 @@ const processStages = [
       </a>
 
       <nav class="hidden items-center gap-7 md:flex" aria-label="Navigation principale">
+        <a href="#artiste" class="text-xs uppercase tracking-[0.12em] transition hover:opacity-70" style="color: var(--color-slate);">
+          L’artiste
+        </a>
         <a href="#oeuvres" class="text-xs uppercase tracking-[0.12em] transition hover:opacity-70" style="color: var(--color-slate);">
           Œuvres
         </a>
-        <a href="#demarche" class="text-xs uppercase tracking-[0.12em] transition hover:opacity-70" style="color: var(--color-slate);">
-          Démarche
-        </a>
-        <a href="#communaute" class="text-xs uppercase tracking-[0.12em] transition hover:opacity-70" style="color: var(--color-slate);">
-          Communauté
+        <a href="#sur-mesure" class="text-xs uppercase tracking-[0.12em] transition hover:opacity-70" style="color: var(--color-slate);">
+          Sur mesure
         </a>
         <a href="#contact" class="text-xs uppercase tracking-[0.12em] transition hover:opacity-70" style="color: var(--color-slate);">
           Contact
@@ -164,7 +192,7 @@ const processStages = [
   </header>
 
   <main id="top">
-    <!-- SCÈNE 1 : OUVERTURE — H1 éditorial fort, 1 CTA dominant (Isolation Effect), réassurance -->
+    <!-- SCÈNE 1 : OUVERTURE -->
     <section class="py-16 md:py-28" aria-labelledby="hero-title">
       <div class="mx-auto grid max-w-[1200px] items-center gap-14 px-5 md:grid-cols-[1.08fr_0.92fr] md:px-10">
         <div>
@@ -186,13 +214,11 @@ const processStages = [
             Chaque toile de Nathalie Falck naît dans son atelier strasbourgeois en un seul exemplaire. Pigments profonds, matière sculptée et feuille d’or dialoguent avec la lumière de votre intérieur.
           </p>
 
-          <!-- Max 2 actions visibles (Hick's law) : 1 CTA primaire accent + 1 lien sobre -->
           <div class="mt-9 flex flex-wrap items-center gap-5" data-reveal>
             <a href="#oeuvres" class="btn-cta">Découvrir les œuvres</a>
-            <a href="#demarche" class="btn-soft">Voir la démarche</a>
+            <a href="#sur-mesure" class="btn-soft">Créer sur mesure</a>
           </div>
 
-          <!-- Risk reduction -->
           <p class="mt-6 text-xs tracking-wide" style="color: var(--color-slate-muted);">
             Œuvre originale + certificat d’authenticité · Réponse personnelle sous 48 h
           </p>
@@ -217,37 +243,57 @@ const processStages = [
       </div>
     </section>
 
-    <!-- SCÈNE 2 : RESPIRATION & MATIÈRE — 1 idée courte, visuel macro -->
-    <section class="py-20 md:py-28" style="background-color: var(--color-bg-alt);" aria-label="La présence de la matière">
-      <div class="mx-auto grid max-w-[1200px] items-center gap-12 px-5 md:grid-cols-[0.9fr_1.1fr] md:px-10">
+    <!-- SCÈNE 2 : L'ARTISTE — Section dédiée + mini biographie -->
+    <section id="artiste" class="py-24 md:py-32" style="background-color: var(--color-bg-alt);" aria-labelledby="artiste-title">
+      <div class="mx-auto grid max-w-[1200px] items-center gap-14 px-5 md:grid-cols-[0.95fr_1.05fr] md:px-10">
         <div data-reveal>
-          <p class="mb-4 text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);">
-            Avant l’image, le toucher
-          </p>
-          <h2 class="font-display text-[clamp(2.1rem,3.8vw,3.2rem)] leading-tight font-normal" style="color: var(--color-ink);">
-            Une toile qu’on ne regarde pas deux fois de la même manière.
-          </h2>
-          <p class="mt-5 max-w-[44ch] text-base font-light leading-relaxed" style="color: var(--color-slate);">
-            Ce que l’écran laisse deviner, la lumière naturelle le révèle : l’épaisseur des crêtes, la profondeur des bleus, l’éclat discret de l’or quand on traverse la pièce.
-          </p>
-        </div>
-        <div class="overflow-hidden" data-reveal style="--reveal-delay: 80ms;">
           <img
-            src="/demo/detail-matiere-3.jpg"
-            alt="Gros plan sur les pigments bleus profonds et la feuille d’or en relief"
+            src="/demo/atelier-nathalie.jpg"
+            alt="Nathalie Falck dans son atelier à Strasbourg entourée de ses toiles rondes et carrées"
             loading="lazy"
-            class="aspect-[16/10] w-full object-cover"
+            class="aspect-[4/5] w-full object-cover"
           />
+        </div>
+
+        <div data-reveal style="--reveal-delay: 80ms;">
+          <p class="mb-3 text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);">
+            L’artiste
+          </p>
+          <h2 id="artiste-title" class="font-display text-[clamp(2.3rem,4.2vw,3.6rem)] leading-tight font-normal" style="color: var(--color-ink);">
+            Nathalie Falck
+          </h2>
+          <p class="mt-6 max-w-[48ch] text-base font-light leading-relaxed" style="color: var(--color-slate);">
+            Installée à Strasbourg, Nathalie Falck peint et sculpte la matière depuis plus de vingt-cinq ans. Son travail explore la Terre vue de loin, les reliefs organiques et la rencontre entre bleus profonds et éclats d’or.
+          </p>
+          <p class="mt-4 max-w-[48ch] text-base font-light leading-relaxed" style="color: var(--color-slate);">
+            En parallèle de ses créations originales et de ses expositions, elle anime L’Atelier de Noé, un lieu dédié à la transmission du geste artistique.
+          </p>
+          <p class="mt-4 text-xs italic" style="color: var(--color-slate-muted);">
+            [Mini-biographie de base — à affiner avec les mots de Nathalie Falck]
+          </p>
+
+          <div class="mt-8 flex flex-wrap items-center gap-5">
+            <a href="#contact" class="btn-soft">Écrire à Nathalie</a>
+            <a
+              href={FACEBOOK_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="border-b pb-0.5 text-xs uppercase tracking-[0.12em] transition hover:opacity-70"
+              style="color: var(--color-slate); border-color: var(--color-border-strong);"
+            >
+              Suivre l’atelier sur Facebook
+            </a>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- SCÈNE 3 : PEAK-END EMOTIONNEL — Démarche + Œuvre phare (épinglée 3 états desktop, empilée mobile) -->
+    <!-- SCÈNE 3 : PEAK-END EMOTIONNEL — Démarche en 3 temps (épinglée desktop, empilée mobile) -->
     <section id="demarche" class="py-24 md:py-32" aria-labelledby="demarche-title">
       <div class="mx-auto max-w-[1200px] px-5 md:px-10">
         <div class="mb-14 max-w-[54ch]" data-reveal>
           <p class="mb-3 text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);">
-            À l’atelier, Strasbourg
+            Dans le geste
           </p>
           <h2 id="demarche-title" class="font-display text-[clamp(2.4rem,4.4vw,3.8rem)] leading-tight font-normal" style="color: var(--color-ink);">
             Trois temps pour donner vie à une pièce unique
@@ -255,7 +301,6 @@ const processStages = [
         </div>
 
         <div class="grid gap-12 md:grid-cols-[0.95fr_1.05fr] md:items-start">
-          <!-- Colonne gauche : 3 états + indicateur de progression -->
           <div class="space-y-12 md:space-y-24">
             {processStages.map((stage, idx) => (
               <article
@@ -272,7 +317,6 @@ const processStages = [
                 <p class="mt-3 max-w-[42ch] text-base font-light leading-relaxed" style="color: var(--color-slate);">
                   {stage.text}
                 </p>
-                <!-- Image visible sur mobile uniquement (version mobile simplifiée sans pinning) -->
                 <img
                   src={stage.image}
                   alt={stage.alt}
@@ -281,15 +325,8 @@ const processStages = [
                 />
               </article>
             ))}
-
-            <div class="pt-2">
-              <p class="text-xs italic" style="color: var(--color-slate-muted);">
-                [Texte d’atelier provisoire — à personnaliser avec les mots de Nathalie Falck]
-              </p>
-            </div>
           </div>
 
-          <!-- Colonne droite épinglée sur desktop (pinning doux CSS sticky, zéro scroll-jacking) -->
           <div class="hidden md:sticky md:top-28 md:block">
             <div class="relative aspect-[4/5] overflow-hidden" style="background-color: var(--color-bg-alt);">
               {processStages.map((stage, idx) => (
@@ -315,7 +352,7 @@ const processStages = [
       </div>
     </section>
 
-    <!-- SCÈNE 4 : GALERIE & ACQUISITION — Max 6 œuvres, statique et lisible, zéro surcharge -->
+    <!-- SCÈNE 4 : GALERIE — Max 6 œuvres, prix "Nous consulter" pour la démo -->
     <section id="oeuvres" class="py-24 md:py-32" style="background-color: var(--color-bg-alt);" aria-labelledby="oeuvres-title">
       <div class="mx-auto max-w-[1200px] px-5 md:px-10">
         <div class="mb-14 flex flex-wrap items-end justify-between gap-6">
@@ -327,11 +364,11 @@ const processStages = [
               Pièces uniques
             </h2>
             <p class="mt-3 max-w-[48ch] text-sm leading-relaxed" style="color: var(--color-slate-muted);">
-              Chaque œuvre existe en un seul exemplaire. Cliquez sur une toile pour observer ses reliefs à la loupe et échanger directement avec Nathalie.
+              Chaque œuvre existe en un seul exemplaire. Cliquez sur une toile pour observer ses reliefs à la loupe et contacter Nathalie.
             </p>
           </div>
           <p class="text-xs" style="color: var(--color-slate-muted);">
-            Œuvre originale + certificat · Paiement sécurisé ou virement
+            Règlement par virement bancaire ou PayPal · Confirmation directe par l’artiste
           </p>
         </div>
 
@@ -377,7 +414,7 @@ const processStages = [
                 {art.status === 'sold' ? (
                   <span class="text-sm italic" style="color: var(--color-slate-muted);">Collection privée</span>
                 ) : (
-                  <span class="text-base font-medium" style="color: var(--color-ink);">{art.price}</span>
+                  <span class="text-sm font-medium" style="color: var(--color-ink);">{art.priceLabel}</span>
                 )}
                 <span class="text-xs uppercase tracking-[0.1em]" style="color: var(--color-slate);">
                   Explorer →
@@ -389,13 +426,106 @@ const processStages = [
       </div>
     </section>
 
-    <!-- SCÈNE 5 : PREUVE SOCIALE & COMMUNAUTÉ — Funnel niveau 1 (soft CTA Facebook) -->
-    <section id="communaute" class="py-24 md:py-32" aria-labelledby="communaute-title">
+    <!-- SCÈNE 5 : CONFIGURATEUR D'ŒUVRE SUR MESURE (Ronde / Carrée + Diamètres dynamiques D1) -->
+    <section id="sur-mesure" class="py-24 md:py-32" aria-labelledby="custom-title">
+      <div class="mx-auto max-w-[1200px] px-5 md:px-10">
+        <div class="grid gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
+          <div>
+            <p class="mb-3 text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);">
+              Commande personnalisée
+            </p>
+            <h2 id="custom-title" class="font-display text-[clamp(2.3rem,4.2vw,3.6rem)] leading-tight font-normal" style="color: var(--color-ink);">
+              Imaginer une œuvre sur mesure pour votre espace
+            </h2>
+            <p class="mt-4 max-w-[46ch] text-base font-light leading-relaxed" style="color: var(--color-slate);">
+              Choisissez la forme et le format qui s’accordent à votre mur. Nathalie échange ensuite avec vous sur les nuances et le relief avant de lancer la création.
+            </p>
+
+            <!-- Aperçu 2D minimaliste de la forme sélectionnée -->
+            <div
+              class="mt-8 flex h-56 items-center justify-center border p-6"
+              style="background-color: var(--color-bg-alt); border-color: var(--color-border);"
+              aria-live="polite"
+            >
+              <div
+                id="custom-preview-shape"
+                class="flex h-36 w-36 items-center justify-center rounded-full border-2 transition-all duration-300"
+                style="border-color: var(--color-ink);"
+              >
+                <span id="custom-preview-label" class="font-display text-xl" style="color: var(--color-ink);">
+                  Ø 80 cm
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="border p-7 md:p-10" style="background-color: var(--color-surface); border-color: var(--color-border);">
+            <!-- Étape 1 : Forme -->
+            <div>
+              <p class="text-xs uppercase tracking-[0.14em]" style="color: var(--color-slate-muted);">
+                1. Choisir la forme
+              </p>
+              <div class="mt-3 grid grid-cols-2 gap-3" role="group" aria-label="Forme de l’œuvre">
+                <button
+                  type="button"
+                  id="shape-rond"
+                  data-shape="rond"
+                  aria-pressed="true"
+                  class="cursor-pointer border px-4 py-3 text-xs font-medium uppercase tracking-[0.12em] transition"
+                  style="background-color: var(--color-ink); color: var(--color-bg); border-color: var(--color-ink);"
+                >
+                  Œuvre ronde
+                </button>
+                <button
+                  type="button"
+                  id="shape-carre"
+                  data-shape="carre"
+                  aria-pressed="false"
+                  class="cursor-pointer border px-4 py-3 text-xs font-medium uppercase tracking-[0.12em] transition"
+                  style="background-color: transparent; color: var(--color-ink); border-color: var(--color-border-strong);"
+                >
+                  Œuvre carrée
+                </button>
+              </div>
+            </div>
+
+            <!-- Étape 2 : Dimensions (pilotées par le dashboard) -->
+            <div class="mt-7">
+              <p id="custom-size-heading" class="text-xs uppercase tracking-[0.14em]" style="color: var(--color-slate-muted);">
+                2. Choisir le diamètre (démonstration — paramétrable dans l’espace atelier)
+              </p>
+              <div id="custom-size-options" class="mt-3 flex flex-wrap gap-2.5"></div>
+            </div>
+
+            <!-- Récapitulatif + Tarif "Nous consulter" -->
+            <div
+              class="mt-7 flex items-baseline justify-between border-y py-4 text-sm"
+              style="border-color: var(--color-border);"
+            >
+              <span style="color: var(--color-slate-muted);">Configuration choisie</span>
+              <strong id="custom-summary" style="color: var(--color-ink);">Œuvre ronde · Ø 80 cm · Tarif : Nous consulter</strong>
+            </div>
+
+            <div class="mt-7">
+              <button type="button" id="custom-cta" class="btn-cta w-full">
+                Me renseigner sur cette création sur mesure
+              </button>
+              <p class="mt-3 text-xs" style="color: var(--color-slate-muted);">
+                Gratuit, sans engagement · Réponse personnelle sous 48 h · Œuvre originale + certificat
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCÈNE 6 : COMMUNAUTÉ & PREUVE SOCIALE + FAQ -->
+    <section id="communaute" class="py-24 md:py-32" style="background-color: var(--color-bg-alt);" aria-labelledby="communaute-title">
       <div class="mx-auto max-w-[1200px] px-5 md:px-10">
         <div class="mb-14 grid gap-8 md:grid-cols-[1.1fr_0.9fr] md:items-end">
           <div data-reveal>
             <p class="mb-3 text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);">
-              Expositions, presse &amp; communauté
+              Expositions, communauté &amp; questions fréquentes
             </p>
             <h2 id="communaute-title" class="font-display text-[clamp(2.2rem,4vw,3.4rem)] leading-tight font-normal" style="color: var(--color-ink);">
               Suivre la vie de l’atelier au fil des toiles
@@ -403,13 +533,7 @@ const processStages = [
           </div>
 
           <div class="flex flex-wrap items-center gap-4 md:justify-end" data-reveal>
-            <!-- Soft CTA du funnel niveau 1 -->
-            <a
-              href={FACEBOOK_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn-soft"
-            >
+            <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer" class="btn-soft">
               Rejoindre la communauté Facebook
             </a>
             <a
@@ -424,74 +548,70 @@ const processStages = [
           </div>
         </div>
 
-        <!-- Repères de confiance (chiffre réel à compléter) -->
-        <div
-          class="mb-12 grid gap-6 border-y py-8 sm:grid-cols-3"
-          style="border-color: var(--color-border);"
-          data-reveal
-        >
+        <div class="mb-14 grid gap-6 border-y py-8 sm:grid-cols-3" style="border-color: var(--color-border);" data-reveal>
           <div>
-            <p class="font-display text-3xl font-normal" style="color: var(--color-ink);">
-              [X XXX abonnés]
-            </p>
-            <p class="mt-1 text-xs" style="color: var(--color-slate-muted);">
-              Communauté Facebook active (chiffre réel à renseigner)
-            </p>
+            <p class="font-display text-3xl font-normal" style="color: var(--color-ink);">[X XXX abonnés]</p>
+            <p class="mt-1 text-xs" style="color: var(--color-slate-muted);">Communauté Facebook active (chiffre réel à compléter)</p>
           </div>
           <div>
-            <p class="font-display text-3xl font-normal" style="color: var(--color-ink);">
-              Depuis 1999
-            </p>
-            <p class="mt-1 text-xs" style="color: var(--color-slate-muted);">
-              Création artistique &amp; expositions à Strasbourg et en Europe
-            </p>
+            <p class="font-display text-3xl font-normal" style="color: var(--color-ink);">Depuis 1999</p>
+            <p class="mt-1 text-xs" style="color: var(--color-slate-muted);">Expositions et créations originales à Strasbourg</p>
           </div>
           <div>
-            <p class="font-display text-3xl font-normal" style="color: var(--color-ink);">
-              Presse &amp; salons
-            </p>
-            <p class="mt-1 text-xs" style="color: var(--color-slate-muted);">
-              [Mentions presse &amp; expositions récentes à valider par l’artiste]
-            </p>
+            <p class="font-display text-3xl font-normal" style="color: var(--color-ink);">Presse &amp; salons</p>
+            <p class="mt-1 text-xs" style="color: var(--color-slate-muted);">[Articles et expositions récentes à valider par l’artiste]</p>
           </div>
         </div>
 
-        <div class="grid gap-8 md:grid-cols-2">
+        <div class="mb-20 grid gap-8 md:grid-cols-2">
           <figure class="border" style="border-color: var(--color-border); background-color: var(--color-surface);" data-reveal>
-            <img
-              src="/demo/expo-diptyque.jpg"
-              alt="Nathalie Falck lors d’une exposition devant deux grands formats carrés"
-              loading="lazy"
-              class="aspect-[16/10] w-full object-cover"
-            />
+            <img src="/demo/expo-diptyque.jpg" alt="Nathalie Falck lors d’une exposition devant deux grands formats carrés" loading="lazy" class="aspect-[16/10] w-full object-cover" />
             <figcaption class="p-6">
               <p class="font-display text-2xl" style="color: var(--color-ink);">Rencontres &amp; expositions</p>
               <p class="mt-2 text-sm font-light" style="color: var(--color-slate);">
-                Découvrir les grands formats en vrai, sous la lumière du jour, ou convenir d’un rendez-vous privé à l’atelier.
+                Découvrir les grands formats en vrai, sous la lumière naturelle, ou convenir d’un rendez-vous privé à l’atelier.
               </p>
             </figcaption>
           </figure>
 
           <figure class="border" style="border-color: var(--color-border); background-color: var(--color-surface);" data-reveal style="--reveal-delay: 80ms;">
-            <img
-              src="/demo/collectionneurs.jpg"
-              alt="Collectionneurs à l’atelier présentant deux œuvres circulaires de Nathalie Falck"
-              loading="lazy"
-              class="aspect-[16/10] w-full object-cover"
-            />
+            <img src="/demo/collectionneurs.jpg" alt="Collectionneurs à l’atelier présentant deux œuvres circulaires de Nathalie Falck" loading="lazy" class="aspect-[16/10] w-full object-cover" />
             <figcaption class="p-6">
               <p class="font-display text-2xl" style="color: var(--color-ink);">Chez les collectionneurs</p>
               <p class="mt-2 text-sm font-light" style="color: var(--color-slate);">
-                Chaque acquisition s’accompagne d’un conseil d’accrochage, d’un emballage sur mesure et de son certificat signé.
+                Conseil d’accrochage, emballage sur mesure et certificat d’authenticité signé par l’artiste.
               </p>
             </figcaption>
           </figure>
         </div>
+
+        <!-- FAQ de base (statique + enrichie depuis le dashboard /admin/faq) -->
+        <div id="faq" class="mx-auto max-w-3xl">
+          <p class="mb-2 text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);">
+            Questions fréquentes
+          </p>
+          <h3 class="font-display text-3xl font-normal" style="color: var(--color-ink);">
+            Tout savoir avant d’acquérir une œuvre
+          </h3>
+          <div id="faq-list" class="mt-6 divide-y border-y" style="border-color: var(--color-border);">
+            {defaultFaq.map((item) => (
+              <details class="group py-4">
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-medium" style="color: var(--color-ink);">
+                  <span>{item.question}</span>
+                  <span class="text-lg font-light transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+                </summary>
+                <p class="mt-3 text-sm font-light leading-relaxed" style="color: var(--color-slate);">
+                  {item.answer}
+                </p>
+              </details>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- SCÈNE 6 : PEAK-END CHALEUREUX & CONTACT — Max 4 champs, 1 CTA fort, état de confirmation soigné -->
-    <section id="contact" class="py-24 md:py-32" style="background-color: var(--color-bg-alt);" aria-labelledby="contact-title">
+    <!-- SCÈNE 7 : INVITATION PERSONNELLE & CONTACT (Max 4 champs + confirmation soignée) -->
+    <section id="contact" class="py-24 md:py-32" aria-labelledby="contact-title">
       <div class="mx-auto grid max-w-[1200px] gap-14 px-5 md:grid-cols-[0.92fr_1.08fr] md:px-10">
         <div>
           <p class="mb-3 text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);">
@@ -501,89 +621,46 @@ const processStages = [
             Une toile vous parle ? Parlons-en simplement.
           </h2>
           <p class="mt-5 max-w-[42ch] text-base font-light leading-relaxed" style="color: var(--color-slate);">
-            Que vous hésitiez sur un format, souhaitiez voir davantage de photos en lumière du jour ou passer à l’atelier à Strasbourg, Nathalie vous répond elle-même.
+            Demande de tarif, commande sur mesure ou visite d’atelier à Strasbourg : Nathalie vous répond personnellement sous 48 h.
           </p>
-          <img
-            src="/demo/atelier-nathalie.jpg"
-            alt="Nathalie Falck dans son atelier entourée de ses toiles rondes et carrées"
-            loading="lazy"
-            class="mt-8 aspect-[4/3] w-full max-w-[400px] object-cover"
-          />
+          <p class="mt-6 text-xs leading-relaxed" style="color: var(--color-slate-muted);">
+            Règlement par virement bancaire ou PayPal (références communiquées lors de la confirmation). Validation directe par l’artiste.
+          </p>
         </div>
 
         <div class="border p-7 md:p-10" style="background-color: var(--color-surface); border-color: var(--color-border);">
           <form id="contact-form" class="grid gap-5" novalidate>
             <div class="grid gap-1.5">
               <label for="c-name" class="text-xs uppercase tracking-[0.1em]" style="color: var(--color-slate);">Votre nom</label>
-              <input
-                id="c-name"
-                name="name"
-                type="text"
-                required
-                autocomplete="name"
-                placeholder="Camille Laurent"
-                class="border px-4 py-3 text-sm"
-                style="border-color: var(--color-border-strong); background-color: var(--color-bg);"
-              />
+              <input id="c-name" name="name" type="text" required autocomplete="name" placeholder="Camille Laurent" class="border px-4 py-3 text-sm" style="border-color: var(--color-border-strong); background-color: var(--color-bg);" />
             </div>
 
             <div class="grid gap-1.5">
               <label for="c-email" class="text-xs uppercase tracking-[0.1em]" style="color: var(--color-slate);">Votre email</label>
-              <input
-                id="c-email"
-                name="email"
-                type="email"
-                required
-                autocomplete="email"
-                placeholder="camille@exemple.fr"
-                class="border px-4 py-3 text-sm"
-                style="border-color: var(--color-border-strong); background-color: var(--color-bg);"
-              />
+              <input id="c-email" name="email" type="email" required autocomplete="email" placeholder="camille@exemple.fr" class="border px-4 py-3 text-sm" style="border-color: var(--color-border-strong); background-color: var(--color-bg);" />
             </div>
 
             <div class="grid gap-1.5">
-              <label for="c-artwork" class="text-xs uppercase tracking-[0.1em]" style="color: var(--color-slate);">Œuvre ou sujet</label>
-              <input
-                id="c-artwork"
-                name="subject"
-                type="text"
-                placeholder="Ex. Souffle Boréal · Visite d’atelier"
-                class="border px-4 py-3 text-sm"
-                style="border-color: var(--color-border-strong); background-color: var(--color-bg);"
-              />
+              <label for="c-artwork" class="text-xs uppercase tracking-[0.1em]" style="color: var(--color-slate);">Œuvre, format sur mesure ou sujet</label>
+              <input id="c-artwork" name="subject" type="text" placeholder="Ex. Souffle Boréal · Œuvre ronde Ø 80 cm" class="border px-4 py-3 text-sm" style="border-color: var(--color-border-strong); background-color: var(--color-bg);" />
             </div>
 
             <div class="grid gap-1.5">
               <label for="c-message" class="text-xs uppercase tracking-[0.1em]" style="color: var(--color-slate);">Votre message</label>
-              <textarea
-                id="c-message"
-                name="message"
-                rows="4"
-                required
-                placeholder="Dites-moi ce qui vous touche ou l’espace dans lequel vous imaginez l’œuvre..."
-                class="border px-4 py-3 text-sm"
-                style="border-color: var(--color-border-strong); background-color: var(--color-bg);"
-              ></textarea>
+              <textarea id="c-message" name="message" rows="4" required placeholder="Parlez-moi de l’œuvre ou de l’espace dans lequel vous l’imaginez..." class="border px-4 py-3 text-sm" style="border-color: var(--color-border-strong); background-color: var(--color-bg);"></textarea>
             </div>
 
             <div class="pt-1">
-              <button type="submit" class="btn-cta w-full sm:w-auto">
-                Me renseigner sur cette œuvre
-              </button>
+              <button type="submit" class="btn-cta w-full sm:w-auto">Me renseigner sur cette œuvre</button>
               <p class="mt-3 text-xs" style="color: var(--color-slate-muted);">
                 Gratuit, sans engagement · Réponse personnelle sous 48 h
               </p>
             </div>
           </form>
 
-          <!-- État de confirmation chaleureux (Peak-End) -->
           <div id="contact-confirmation" class="hidden py-6" role="status" aria-live="polite">
-            <p class="text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);">
-              Message bien reçu
-            </p>
-            <h3 class="mt-2 font-display text-3xl font-normal" style="color: var(--color-ink);">
-              Merci pour votre message.
-            </h3>
+            <p class="text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);">Message bien reçu</p>
+            <h3 class="mt-2 font-display text-3xl font-normal" style="color: var(--color-ink);">Merci pour votre message.</h3>
             <p class="mt-3 text-sm font-light leading-relaxed" style="color: var(--color-slate);">
               Nathalie prend connaissance de chaque demande personnellement et vous répondra sous 48 h. En attendant, vous pouvez suivre les dernières créations à l’atelier.
             </p>
@@ -601,13 +678,14 @@ const processStages = [
     </section>
   </main>
 
-  <!-- SCÈNE 7 : PIED DE PAGE STATIQUE & DISCRET -->
+  <!-- PIED DE PAGE STATIQUE -->
   <footer class="border-t py-10 text-xs" style="border-color: var(--color-border); color: var(--color-slate-muted);">
     <div class="mx-auto flex max-w-[1200px] flex-col justify-between gap-4 px-5 md:flex-row md:items-center md:px-10">
       <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
         <span>© 2026 Nathalie Falck · Strasbourg</span>
         <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer" class="underline">Facebook</a>
         <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" class="underline">Instagram</a>
+        <a href="#faq" class="underline">FAQ</a>
         <button type="button" id="open-legal-btn" class="cursor-pointer underline">Mentions légales &amp; CGV</button>
       </div>
       <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
@@ -622,7 +700,7 @@ const processStages = [
     </div>
   </footer>
 
-  <!-- MODALE FICHE ŒUVRE + LOUPE SUR LA MATIÈRE -->
+  <!-- MODALE FICHE ŒUVRE + LOUPE -->
   <div
     id="artwork-modal"
     class="fixed inset-0 z-50 hidden items-center justify-center p-4 backdrop-blur-xs"
@@ -648,7 +726,7 @@ const processStages = [
     </div>
   </div>
 
-  <!-- MODALE MENTIONS LÉGALES & CGV (informations juridiques complètes, hors corps éditorial) -->
+  <!-- MODALE MENTIONS LÉGALES & CGV -->
   <div
     id="legal-modal"
     class="fixed inset-0 z-50 hidden items-center justify-center p-4 backdrop-blur-xs"
@@ -684,7 +762,7 @@ const processStages = [
           <strong>Œuvres originales &amp; propriété intellectuelle :</strong> Chaque œuvre est une pièce unique (stock = 1), signée et accompagnée d’un certificat d’authenticité. Conformément aux articles L. 111-1 et L. 111-3 du Code de la propriété intellectuelle, la vente du support matériel n’emporte pas cession des droits de reproduction ou de représentation.
         </p>
         <p>
-          <strong>Paiement &amp; livraison :</strong> Carte bancaire (Stripe Checkout), PayPal ou virement bancaire (réservation 7 jours, validation manuelle). Expédition assurée depuis Strasbourg ou retrait atelier. Droit de rétractation légal de 14 jours pour les ventes à distance (hors commandes personnalisées).
+          <strong>Paiement &amp; commandes sur mesure :</strong> Règlement par virement bancaire (réservation 7 jours, confirmation manuelle par l’artiste) ou PayPal. Expédition assurée depuis Strasbourg ou retrait atelier. Droit de rétractation de 14 jours pour les ventes à distance (hors œuvres réalisées sur mesure, Art. L. 221-28 du Code de la consommation).
         </p>
         <p>
           <strong>Conception &amp; développement :</strong> Artean Digital Studio (www.arteandigital.fr) — SAS BASK’IN BIARRITZ, 64210 Bidart. Hébergement : Cloudflare Workers.
@@ -717,7 +795,7 @@ const processStages = [
         syncTheme(next);
       });
 
-      // Scroll reveals (once: true, margin -60px)
+      // Scroll reveals + sticky 3-stage progression
       if (!reduced && 'IntersectionObserver' in window) {
         const io = new IntersectionObserver(
           (entries) => {
@@ -732,7 +810,6 @@ const processStages = [
         );
         document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
 
-        // Sticky 3-stage progression (Scene 3 desktop)
         const stageItems = document.querySelectorAll('[data-stage-index]');
         const stageImgs = document.querySelectorAll('[data-stage-img]');
         const stageDots = document.querySelectorAll('[data-stage-dot]');
@@ -761,6 +838,131 @@ const processStages = [
       } else {
         document.querySelectorAll('[data-reveal]').forEach((el) => el.classList.add('is-visible'));
       }
+
+      // Custom artwork configurator (defaults + live hydration from /api/public/config)
+      let roundDiameters = ['50', '80', '100', '120'];
+      let squareSizes = ['60x60', '80x80', '100x100', '120x120'];
+      let paypalHandle = '';
+      let selectedShape = 'rond';
+      let selectedSize = '80';
+
+      const shapeRondBtn = document.getElementById('shape-rond');
+      const shapeCarreBtn = document.getElementById('shape-carre');
+      const sizeHeading = document.getElementById('custom-size-heading');
+      const sizeOptionsEl = document.getElementById('custom-size-options');
+      const previewShape = document.getElementById('custom-preview-shape');
+      const previewLabel = document.getElementById('custom-preview-label');
+      const summaryEl = document.getElementById('custom-summary');
+
+      function formatSizeDisplay(shape, val) {
+        return shape === 'rond' ? `Ø ${val} cm` : `${val.replace('x', ' × ')} cm`;
+      }
+
+      function renderConfigurator() {
+        const list = selectedShape === 'rond' ? roundDiameters : squareSizes;
+        if (!list.includes(selectedSize)) selectedSize = list[1] || list[0] || '';
+
+        [shapeRondBtn, shapeCarreBtn].forEach((btn) => {
+          const active = btn?.getAttribute('data-shape') === selectedShape;
+          btn?.setAttribute('aria-pressed', String(active));
+          if (btn) {
+            btn.style.backgroundColor = active ? 'var(--color-ink)' : 'transparent';
+            btn.style.color = active ? 'var(--color-bg)' : 'var(--color-ink)';
+            btn.style.borderColor = active ? 'var(--color-ink)' : 'var(--color-border-strong)';
+          }
+        });
+
+        if (sizeHeading) {
+          sizeHeading.textContent =
+            selectedShape === 'rond'
+              ? '2. Choisir le diamètre'
+              : '2. Choisir le format carré';
+        }
+
+        if (sizeOptionsEl) {
+          sizeOptionsEl.innerHTML = list
+            .map((val) => {
+              const active = val === selectedSize;
+              return `<button type="button" data-size-val="${val}" class="cursor-pointer border px-4 py-2 text-xs uppercase tracking-wider transition" style="background-color:${active ? 'var(--color-ink)' : 'transparent'};color:${active ? 'var(--color-bg)' : 'var(--color-ink)'};border-color:${active ? 'var(--color-ink)' : 'var(--color-border-strong)'};">${formatSizeDisplay(selectedShape, val)}</button>`;
+            })
+            .join('');
+
+          sizeOptionsEl.querySelectorAll('[data-size-val]').forEach((b) => {
+            b.addEventListener('click', () => {
+              selectedSize = b.getAttribute('data-size-val') || selectedSize;
+              renderConfigurator();
+            });
+          });
+        }
+
+        const display = formatSizeDisplay(selectedShape, selectedSize);
+        if (previewShape) {
+          previewShape.classList.toggle('rounded-full', selectedShape === 'rond');
+          previewShape.classList.toggle('rounded-none', selectedShape === 'carre');
+        }
+        if (previewLabel) previewLabel.textContent = display;
+        if (summaryEl) {
+          summaryEl.textContent = `${selectedShape === 'rond' ? 'Œuvre ronde' : 'Œuvre carrée'} · ${display} · Tarif : Nous consulter`;
+        }
+      }
+
+      shapeRondBtn?.addEventListener('click', () => {
+        selectedShape = 'rond';
+        renderConfigurator();
+      });
+      shapeCarreBtn?.addEventListener('click', () => {
+        selectedShape = 'carre';
+        renderConfigurator();
+      });
+      renderConfigurator();
+
+      document.getElementById('custom-cta')?.addEventListener('click', () => {
+        const display = formatSizeDisplay(selectedShape, selectedSize);
+        const shapeLabel = selectedShape === 'rond' ? 'Œuvre ronde' : 'Œuvre carrée';
+        const subj = document.getElementById('c-artwork');
+        const msg = document.getElementById('c-message');
+        if (subj) subj.value = `Commande sur mesure — ${shapeLabel} (${display})`;
+        if (msg) {
+          msg.value = `Bonjour Nathalie,\nJe souhaite me renseigner pour une création sur mesure : ${shapeLabel}, format ${display}.\nVoici quelques détails sur mon espace et les teintes qui m’attirent : `;
+        }
+        document.getElementById('contact')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+      });
+
+      // Live hydration from D1 via /api/public/config (FAQ + custom sizes + PayPal handle)
+      fetch('/api/public/config')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (!data) return;
+          if (Array.isArray(data.custom?.roundDiameters) && data.custom.roundDiameters.length) {
+            roundDiameters = data.custom.roundDiameters;
+          }
+          if (Array.isArray(data.custom?.squareSizes) && data.custom.squareSizes.length) {
+            squareSizes = data.custom.squareSizes;
+          }
+          if (typeof data.paypalHandle === 'string') {
+            paypalHandle = data.paypalHandle;
+          }
+          renderConfigurator();
+
+          const faqList = document.getElementById('faq-list');
+          if (faqList && Array.isArray(data.faq) && data.faq.length) {
+            faqList.innerHTML = data.faq
+              .map(
+                (item) => `
+                <details class="group py-4">
+                  <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-medium" style="color: var(--color-ink);">
+                    <span>${item.question.replace(/</g, '&lt;')}</span>
+                    <span class="text-lg font-light transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+                  </summary>
+                  <p class="mt-3 text-sm font-light leading-relaxed" style="color: var(--color-slate);">
+                    ${item.answer.replace(/</g, '&lt;')}
+                  </p>
+                </details>`
+              )
+              .join('');
+          }
+        })
+        .catch(() => { /* fallback to prerendered defaults */ });
 
       // Modals
       const artworkModal = document.getElementById('artwork-modal');
@@ -795,7 +997,6 @@ const processStages = [
           closeModal(legalModal);
         }
       });
-
       document.getElementById('open-legal-btn')?.addEventListener('click', () => openModal(legalModal));
 
       // Artwork detail modal + interactive loupe
@@ -803,6 +1004,7 @@ const processStages = [
         const art = artworks.find((a) => a.id === id);
         if (!art || !artworkBody) return;
         const canInquire = art.status !== 'sold';
+        const paypalNote = paypalHandle ? ` (${paypalHandle})` : '';
 
         artworkBody.innerHTML = `
           <div>
@@ -828,18 +1030,18 @@ const processStages = [
             ${
               art.status === 'sold'
                 ? '<p class="mt-2 text-sm italic" style="color: var(--color-slate-muted);">Œuvre en collection privée</p>'
-                : `<p class="mt-3 text-xl font-medium" style="color: var(--color-ink);">${art.price} <span class="text-xs font-normal" style="color: var(--color-slate-muted);">TTC · Pièce unique</span></p>`
+                : `<p class="mt-3 text-lg font-medium" style="color: var(--color-ink);">Tarif : Nous consulter <span class="text-xs font-normal" style="color: var(--color-slate-muted);">· Pièce unique</span></p>`
             }
             <ul class="my-5 space-y-2 border-y py-4 text-sm" style="border-color: var(--color-border); color: var(--color-slate);">
               <li class="flex justify-between gap-4"><span style="color: var(--color-slate-muted);">Format</span><span>${art.formatLabel}</span></li>
               <li class="flex justify-between gap-4"><span style="color: var(--color-slate-muted);">Technique</span><span class="text-right">${art.technique}</span></li>
               <li class="flex justify-between gap-4"><span style="color: var(--color-slate-muted);">Authenticité</span><span>Certificat signé par l’artiste</span></li>
-              <li class="flex justify-between gap-4"><span style="color: var(--color-slate-muted);">Règlement</span><span>Carte · PayPal · Virement (7 j)</span></li>
+              <li class="flex justify-between gap-4"><span style="color: var(--color-slate-muted);">Règlement</span><span class="text-right">Virement bancaire ou PayPal${paypalNote.replace(/</g, '&lt;')}</span></li>
             </ul>
             ${
               canInquire
                 ? `<button type="button" id="modal-inquire-btn" class="btn-cta w-full">Me renseigner sur cette œuvre</button>
-                   <p class="mt-3 text-xs" style="color: var(--color-slate-muted);">Gratuit, sans engagement · Réponse personnelle sous 48 h · Œuvre originale + certificat</p>`
+                   <p class="mt-3 text-xs" style="color: var(--color-slate-muted);">Gratuit, sans engagement · Réponse personnelle sous 48 h · Confirmation directe par l’artiste</p>`
                 : `<button type="button" id="modal-inquire-btn" class="btn-soft w-full">Découvrir les œuvres disponibles similaires</button>`
             }
           </div>
@@ -878,7 +1080,7 @@ const processStages = [
           const subj = document.getElementById('c-artwork');
           const msg = document.getElementById('c-message');
           if (subj) subj.value = art.title;
-          if (msg) msg.value = `Bonjour Nathalie,\nJe souhaite me renseigner au sujet de « ${art.title} ».`;
+          if (msg) msg.value = `Bonjour Nathalie,\nJe souhaite me renseigner au sujet de « ${art.title} » (tarif, disponibilité et règlement par virement ou PayPal).`;
           document.getElementById('contact')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
         });
 
@@ -896,7 +1098,6 @@ const processStages = [
         });
       });
 
-      // Warm form confirmation state (Peak-End)
       const form = document.getElementById('contact-form');
       const conf = document.getElementById('contact-confirmation');
       form?.addEventListener('submit', (e) => {

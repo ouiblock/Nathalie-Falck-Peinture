@@ -9,7 +9,9 @@ Ce document recense les questions métier, fiscales, juridiques et éditoriales 
 - **L’Atelier de Noé (SIREN 444 427 942)** : clarifier si le site doit uniquement le mentionner dans la démarche/biographie ou proposer des liens vers des ateliers/cours.
 
 ## 2. E-commerce & Logistique (avant Phase 3)
-- **Affichage des prix** : tous les prix sont-ils affichés publiquement, ou certaines pièces monumentales restent-elles « sur demande » ?
+- **PayPal — Conformité CGU** : l’utilisation de « PayPal entre amis / proches » pour une vente commerciale est interdite par les conditions générales PayPal (risque de blocage de compte et de gel des fonds). Utiliser un compte **PayPal Professionnel** (« Biens et services ») ; la mention « entre amis » n’est pas affichée sur le site public.
+- **Affichage des prix** : actuellement « Nous consulter » partout pour la démo ; confirmer les œuvres qui auront un prix affiché lors du lancement e-commerce.
+- **Configurateur sur mesure** : valider avec Nathalie la liste exacte des diamètres ronds et formats carrés proposés, ainsi que les délais indicatifs de réalisation.
 - **Zones et tarifs de livraison** : France métropolitaine uniquement, UE, international ? Forfait par format ou devis transporteur ? Retrait à l’atelier (19 Bd de Nancy, Strasbourg) ?
 - **Délai de réservation par virement** : valider le délai par défaut (7 jours calendaires, relances J+3 et J+6).
 - **Vérification MFA pour changement d’IBAN** : choisir entre ré-authentification Cloudflare Access récente (< 5 min) ou code TOTP applicatif dédié.

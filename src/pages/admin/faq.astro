@@ -1,0 +1,94 @@
+---
+import { env } from 'cloudflare:workers';
+import Admin from '@/layouts/Admin.astro';
+import { listFaqItems } from '@/lib/db';
+
+const items = await listFaqItems(env.DB, false);
+const msg = Astro.url.searchParams.get('msg');
+const err = Astro.url.searchParams.get('err');
+---
+
+<Admin title="FAQ du site public" activeNav="faq">
+  {msg && (
+    <div class="mb-6 border p-4 text-sm" style="border-color: var(--color-gold-decor); background: var(--color-gold-tint);">
+      {msg}
+    </div>
+  )}
+  {err && (
+    <div class="mb-6 border p-4 text-sm" style="border-color: #b91c1c; background: rgba(185,28,28,0.08);">
+      {err}
+    </div>
+  )}
+
+  <div class="grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
+    <!-- Ajouter une question -->
+    <section class="border p-6" style="background: var(--color-surface); border-color: var(--color-border);">
+      <h2 class="font-display text-2xl">Ajouter une question</h2>
+      <p class="mt-1 text-xs" style="color: var(--color-slate-muted);">
+        Chaque question publiée apparaît automatiquement dans la FAQ de la galerie publique.
+      </p>
+
+      <form method="POST" action="/api/admin/faq" class="mt-5 grid gap-4">
+        <div class="grid gap-1.5">
+          <label for="q" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Question *</label>
+          <input id="q" name="question" type="text" required placeholder="Ex. Quel est le délai pour une œuvre sur mesure ?" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);" />
+        </div>
+        <div class="grid gap-1.5">
+          <label for="a" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Réponse *</label>
+          <textarea id="a" name="answer" rows="4" required class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);"></textarea>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div class="grid gap-1.5">
+            <label for="pos" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Ordre d’affichage</label>
+            <input id="pos" name="position" type="number" min="0" value={items.length + 1} class="border px-3 py-2 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);" />
+          </div>
+          <label class="flex items-center gap-2 pt-5 text-sm">
+            <input type="checkbox" name="published" value="1" checked />
+            <span>Publiée sur le site</span>
+          </label>
+        </div>
+        <div>
+          <button type="submit" class="cursor-pointer px-5 py-2.5 text-xs font-medium uppercase tracking-[0.1em]" style="background: var(--btn-primary-bg); color: var(--btn-primary-ink);">
+            Ajouter à la FAQ
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Liste des questions existantes -->
+    <section class="space-y-4">
+      <h2 class="font-display text-2xl">Questions enregistrées ({items.length})</h2>
+      {items.map((item) => (
+        <form
+          method="POST"
+          action={`/api/admin/faq/${item.id}`}
+          class="grid gap-3 border p-5"
+          style="background: var(--color-surface); border-color: var(--color-border);"
+        >
+          <input name="question" type="text" required value={item.question} class="border px-3 py-2 text-sm font-medium" style="border-color: var(--color-border-strong); background: var(--color-bg);" />
+          <textarea name="answer" rows="3" required class="border px-3 py-2 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);">{item.answer}</textarea>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-4 text-xs">
+              <label class="flex items-center gap-1.5">
+                <span>Ordre</span>
+                <input name="position" type="number" min="0" value={item.position} class="w-16 border px-2 py-1" style="border-color: var(--color-border-strong); background: var(--color-bg);" />
+              </label>
+              <label class="flex items-center gap-1.5">
+                <input type="checkbox" name="published" value="1" checked={item.published === 1} />
+                <span>Publiée</span>
+              </label>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="submit" name="intent" value="update" class="cursor-pointer border px-3.5 py-1.5 text-xs uppercase tracking-wider" style="border-color: var(--color-border-strong);">
+                Enregistrer
+              </button>
+              <button type="submit" name="intent" value="delete" class="cursor-pointer border px-3.5 py-1.5 text-xs uppercase tracking-wider" style="border-color: #b91c1c; color: #b91c1c;">
+                Supprimer
+              </button>
+            </div>
+          </div>
+        </form>
+      ))}
+    </section>
+  </div>
+</Admin>

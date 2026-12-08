@@ -57,6 +57,31 @@ const saved = Astro.url.searchParams.get('saved');
       </div>
     </div>
 
+    <div class="grid gap-4 border-t pt-4 sm:grid-cols-2" style="border-color: var(--color-border);">
+      <div class="grid gap-1.5">
+        <label for="custom_round_diameters" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">
+          Configurateur sur mesure — Diamètres ronds (cm, séparés par virgule)
+        </label>
+        <input id="custom_round_diameters" name="custom_round_diameters" type="text" value={settings.custom_round_diameters ?? '50,80,100,120'} class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);" />
+      </div>
+      <div class="grid gap-1.5">
+        <label for="custom_square_sizes" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">
+          Configurateur sur mesure — Formats carrés (cm, séparés par virgule)
+        </label>
+        <input id="custom_square_sizes" name="custom_square_sizes" type="text" value={settings.custom_square_sizes ?? '60x60,80x80,100x100,120x120'} class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);" />
+      </div>
+    </div>
+
+    <div class="grid gap-1.5">
+      <label for="paypal_handle" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">
+        Référence / Identifiant PayPal (compte professionnel recommandé)
+      </label>
+      <input id="paypal_handle" name="paypal_handle" type="text" value={settings.paypal_handle ?? ''} placeholder="ex. paypal.me/nathaliefalck ou email PayPal" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);" />
+      <p class="text-[11px]" style="color: var(--color-slate-muted);">
+        Conformité PayPal : utiliser un compte PayPal Professionnel (paiement « Biens et services ») pour les ventes d’œuvres ; l’option « Entre proches / amis » est interdite par les CGU PayPal pour une activité commerciale.
+      </p>
+    </div>
+
     <div class="grid gap-1.5 border-t pt-4" style="border-color: var(--color-border);">
       <label for="iban_locked" class="text-xs uppercase tracking-wider" style="color: var(--color-slate-muted);">
         IBAN pour virements bancaires (verrouillé : MFA requis — Phase 3/4)

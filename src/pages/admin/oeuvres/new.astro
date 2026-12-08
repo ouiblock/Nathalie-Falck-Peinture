@@ -1,7 +1,18 @@
 ---
+import { env } from 'cloudflare:workers';
 import Admin from '@/layouts/Admin.astro';
+import { getSettingsMap } from '@/lib/db';
 
 const error = Astro.url.searchParams.get('error');
+const settings = await getSettingsMap(env.DB);
+const roundPresets = (settings.custom_round_diameters ?? '50,80,100,120')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
+const squarePresets = (settings.custom_square_sizes ?? '60x60,80x80,100x100,120x120')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
 ---
 
 <Admin title="Poster une nouvelle œuvre" activeNav="artworks">
@@ -62,6 +73,20 @@ const error = Astro.url.searchParams.get('error');
       </div>
     </div>
 
+    <div class="flex flex-wrap items-center gap-2 text-xs" style="color: var(--color-slate-muted);">
+      <span>Formats rapides :</span>
+      {roundPresets.map((d) => (
+        <button type="button" data-preset-round={d} class="cursor-pointer border px-2 py-1" style="border-color: var(--color-border-strong);">
+          Rond Ø {d} cm
+        </button>
+      ))}
+      {squarePresets.map((sq) => (
+        <button type="button" data-preset-square={sq} class="cursor-pointer border px-2 py-1" style="border-color: var(--color-border-strong);">
+          Carré {sq} cm
+        </button>
+      ))}
+    </div>
+
     <div class="grid gap-4 sm:grid-cols-2">
       <div class="grid gap-1.5">
         <label for="price_eur" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Prix TTC (€) *</label>
@@ -107,4 +132,29 @@ const error = Astro.url.searchParams.get('error');
       <a href="/admin/oeuvres" class="text-xs underline" style="color: var(--color-slate-muted);">Annuler</a>
     </div>
   </form>
+
+  <script is:inline>
+    const fmt = document.getElementById('format');
+    const dia = document.getElementById('diameter_cm');
+    const wid = document.getElementById('width_cm');
+    const hei = document.getElementById('height_cm');
+
+    document.querySelectorAll('[data-preset-round]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (fmt) fmt.value = 'rond';
+        if (dia) dia.value = btn.getAttribute('data-preset-round') || '';
+        if (wid) wid.value = '';
+        if (hei) hei.value = '';
+      });
+    });
+    document.querySelectorAll('[data-preset-square]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const [w, h] = (btn.getAttribute('data-preset-square') || '').split('x');
+        if (fmt) fmt.value = 'carre';
+        if (dia) dia.value = '';
+        if (wid) wid.value = w || '';
+        if (hei) hei.value = h || w || '';
+      });
+    });
+  </script>
 </Admin>

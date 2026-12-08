@@ -58,7 +58,19 @@ export const settingsInputSchema = z.object({
   legal_siren: z.string().trim().min(9).max(30),
   legal_siret: z.string().trim().min(14).max(30),
   legal_vat: z.string().trim().min(4).max(30),
+  custom_round_diameters: z.string().trim().min(2).max(120).optional(),
+  custom_square_sizes: z.string().trim().min(2).max(120).optional(),
+  paypal_handle: z.string().trim().max(160).optional(),
 });
+
+export const faqInputSchema = z.object({
+  question: z.string().trim().min(5, 'Question requise (5 caractères min)').max(260),
+  answer: z.string().trim().min(5, 'Réponse requise (5 caractères min)').max(2000),
+  position: z.number().int().min(0).max(999).default(10),
+  published: z.boolean().default(true),
+});
+
+export type FaqInput = z.infer<typeof faqInputSchema>;
 
 export const ALLOWED_ORDER_TRANSITIONS: Record<OrderStatus, readonly OrderStatus[]> = {
   pending_payment: ['paid', 'cancelled'],

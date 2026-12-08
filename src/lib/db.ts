@@ -86,6 +86,24 @@ export interface ShipmentRow {
   created_at: string;
 }
 
+export interface FaqItemRow {
+  id: string;
+  question: string;
+  answer: string;
+  position: number;
+  published: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export async function listFaqItems(db: D1Database, onlyPublished = false): Promise<FaqItemRow[]> {
+  const sql = onlyPublished
+    ? 'SELECT * FROM faq_items WHERE published = 1 ORDER BY position ASC, created_at ASC'
+    : 'SELECT * FROM faq_items ORDER BY position ASC, created_at ASC';
+  const { results } = await db.prepare(sql).all<FaqItemRow>();
+  return results;
+}
+
 export async function listArtworks(db: D1Database, status?: ArtworkStatus): Promise<ArtworkRow[]> {
   const query = status
     ? `SELECT a.*, (SELECT r2_key FROM artwork_images WHERE artwork_id = a.id ORDER BY position ASC LIMIT 1) AS primary_image,
