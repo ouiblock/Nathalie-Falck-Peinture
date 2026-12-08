@@ -1,0 +1,123 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nathalie-falck",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-01-01",
+  "assets": {
+    "binding": "ASSETS",
+    "directory": "./dist/client"
+  },
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "ENVIRONMENT": "development",
+    "SITE_URL": "http://localhost:4321",
+    "MAIL_FROM": "atelier@nathaliefalck.fr"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "nf-db-local",
+      "database_id": "REPLACE_ME_D1_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "nf-media-local"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "CONFIG",
+      "id": "REPLACE_ME_KV_ID"
+    }
+  ],
+  "queues": {
+    "producers": [
+      {
+        "binding": "JOBS",
+        "queue": "nf-jobs"
+      }
+    ],
+    "consumers": [
+      {
+        "queue": "nf-jobs",
+        "max_batch_size": 10,
+        "max_retries": 5,
+        "dead_letter_queue": "nf-jobs-dlq"
+      }
+    ]
+  },
+  "ratelimits": [
+    {
+      "name": "RATE_LIMITER",
+      "namespace_id": "1001",
+      "simple": {
+        "limit": 20,
+        "period": 60
+      }
+    }
+  ],
+  "triggers": {
+    "crons": ["0 * * * *"]
+  },
+  "env": {
+    "preview": {
+      "vars": {
+        "ENVIRONMENT": "preview",
+        "SITE_URL": "https://preview.nathaliefalck.fr",
+        "MAIL_FROM": "atelier@nathaliefalck.fr"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "nf-db-preview",
+          "database_id": "REPLACE_ME_PREVIEW_D1_ID",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "MEDIA",
+          "bucket_name": "nf-media-preview"
+        }
+      ],
+      "kv_namespaces": [
+        {
+          "binding": "CONFIG",
+          "id": "REPLACE_ME_PREVIEW_KV_ID"
+        }
+      ]
+    },
+    "production": {
+      "vars": {
+        "ENVIRONMENT": "production",
+        "SITE_URL": "https://nathaliefalck.fr",
+        "MAIL_FROM": "atelier@nathaliefalck.fr"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "nf-db-prod",
+          "database_id": "REPLACE_ME_PROD_D1_ID",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "MEDIA",
+          "bucket_name": "nf-media-prod"
+        }
+      ],
+      "kv_namespaces": [
+        {
+          "binding": "CONFIG",
+          "id": "REPLACE_ME_PROD_KV_ID"
+        }
+      ]
+    }
+  }
+}

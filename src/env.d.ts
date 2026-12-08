@@ -1,0 +1,32 @@
+/// <reference path="../worker-configuration.d.ts" />
+/// <reference types="astro/client" />
+
+import type { AccessIdentity } from './lib/security/access';
+
+declare global {
+  interface Env {
+    RESEND_API_KEY?: string;
+    ARTIST_EMAIL?: string;
+    CF_ACCESS_TEAM_DOMAIN?: string;
+    CF_ACCESS_AUD?: string;
+    DEV_ADMIN_BYPASS?: string;
+  }
+
+  namespace Cloudflare {
+    interface Env {
+      RESEND_API_KEY?: string;
+      ARTIST_EMAIL?: string;
+      CF_ACCESS_TEAM_DOMAIN?: string;
+      CF_ACCESS_AUD?: string;
+      DEV_ADMIN_BYPASS?: string;
+    }
+  }
+
+  namespace App {
+    interface Locals {
+      admin?: AccessIdentity;
+    }
+  }
+}
+
+export {};

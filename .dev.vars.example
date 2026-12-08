@@ -1,0 +1,31 @@
+# Copy to .dev.vars for local development (never commit .dev.vars)
+
+# Email (Resend)
+RESEND_API_KEY=re_xxxxxxxxx
+MAIL_FROM="Nathalie Falck <atelier@nathaliefalck.fr>"
+ARTIST_EMAIL=nathalie@nathaliefalck.fr
+
+# Cloudflare Access (Admin protection)
+CF_ACCESS_TEAM_DOMAIN=artean.cloudflareaccess.com
+CF_ACCESS_AUD=replace_with_access_aud
+
+# Local development bypass (NEVER set to 1 in production)
+DEV_ADMIN_BYPASS=1
+
+# Stripe (Phase 3)
+STRIPE_SECRET_KEY=sk_test_xxxxxxxxx
+STRIPE_WEBHOOK_SECRET=whsec_xxxxxxxxx
+
+# PayPal (Phase 3)
+PAYPAL_CLIENT_ID=replace_with_paypal_client_id
+PAYPAL_SECRET=replace_with_paypal_secret
+PAYPAL_WEBHOOK_ID=replace_with_paypal_webhook_id
+
+# AI Agent (Phase 5)
+GEMINI_MODEL=gemini-2.5-flash-lite
+AI_GATEWAY_URL=https://gateway.ai.cloudflare.com/v1/account/gateway/google-ai-studio
+
+# Security & Web Push (Phase 4/5)
+TURNSTILE_SECRET=replace_with_turnstile_secret
+VAPID_PUBLIC_KEY=replace_with_vapid_public
+VAPID_PRIVATE_KEY=replace_with_vapid_private
