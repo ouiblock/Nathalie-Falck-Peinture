@@ -1,0 +1,105 @@
+/* ==========================================================================
+   Design Tokens — Nathalie Falck Galerie & Boutique
+   Source of truth: .agents/rules/design.md
+   Palette: Dominant white, slate blue-grey, gold. Artworks = only strong color.
+   ========================================================================== */
+
+:root {
+  /* Surfaces */
+  --color-bg: #FFFFFF;
+  --color-bg-alt: #F7F6F3;
+  --color-surface: #FFFFFF;
+  --color-border: rgba(62, 74, 89, 0.12);
+  --color-border-strong: rgba(62, 74, 89, 0.24);
+
+  /* Ink & Slate */
+  --color-ink: #232B35;
+  --color-slate: #3E4A59;
+  --color-slate-light: #8A97A6;
+  --color-slate-muted: #5C6978; /* AA contrast on #FFFFFF and #F7F6F3 */
+
+  /* Gold */
+  --color-gold-decor: #B8923A;
+  --color-gold-text: #8F6F22; /* WCAG AA on #FFFFFF */
+  --color-gold-tint: rgba(184, 146, 58, 0.08);
+
+  /* Status (restrained gallery palette) */
+  --color-status-available: #232B35;
+  --color-status-reserved: #8F6F22;
+  --color-status-sold: #5C6978;
+
+  /* Typography */
+  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Type scale */
+  --text-xs: 0.75rem;     /* 12px */
+  --text-sm: 0.875rem;    /* 14px */
+  --text-base: 1rem;      /* 16px */
+  --text-lg: 1.125rem;    /* 18px */
+  --text-xl: 1.375rem;    /* 22px */
+  --text-2xl: clamp(1.75rem, 2.8vw, 2.5rem);
+  --text-3xl: clamp(2.25rem, 4.2vw, 3.75rem);
+  --text-hero: clamp(2.75rem, 5.4vw, 4.75rem);
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: clamp(4.5rem, 9vw, 8rem);
+
+  /* Layout */
+  --container-max: 1240px;
+  --container-narrow: 760px;
+  --header-height: 76px;
+
+  /* Motion */
+  --ease-gallery: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 220ms;
+  --duration-base: 500ms;
+  --duration-reveal: 950ms;
+
+  /* Theme-specific semantic surfaces */
+  --header-bg: rgba(255, 255, 255, 0.94);
+  --badge-bg: rgba(255, 255, 255, 0.94);
+  --modal-backdrop: rgba(35, 43, 53, 0.55);
+  --btn-primary-bg: var(--color-ink);
+  --btn-primary-ink: var(--color-bg);
+  --btn-primary-hover: var(--color-slate);
+}
+
+/* ==========================================================================
+   Mode Nuit & Or — Deep Midnight Slate & Luminous Gold (WCAG 2.2 AA)
+   ========================================================================== */
+[data-theme="night"] {
+  --color-bg: #0E131A;
+  --color-bg-alt: #151C26;
+  --color-surface: #1A222E;
+  --color-border: rgba(212, 175, 90, 0.16);
+  --color-border-strong: rgba(212, 175, 90, 0.34);
+
+  --color-ink: #F4F1EA;
+  --color-slate: #CBD2DC;
+  --color-slate-light: #9AA6B6;
+  --color-slate-muted: #98A4B4;
+
+  --color-gold-decor: #D4AF5A;
+  --color-gold-text: #DFBE6F; /* > 9:1 contrast on #0E131A */
+  --color-gold-tint: rgba(212, 175, 90, 0.10);
+
+  --color-status-available: #F4F1EA;
+  --color-status-reserved: #DFBE6F;
+  --color-status-sold: #98A4B4;
+
+  --header-bg: rgba(14, 19, 26, 0.92);
+  --badge-bg: rgba(14, 19, 26, 0.88);
+  --modal-backdrop: rgba(4, 7, 11, 0.78);
+  --btn-primary-bg: #D4AF5A;
+  --btn-primary-ink: #0E131A;
+  --btn-primary-hover: #E3C272;
+}

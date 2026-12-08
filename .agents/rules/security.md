@@ -1,0 +1,13 @@
+# Rule — Sécurité
+- /admin et /api/admin/* : Cloudflare Access + vérification du JWT dans le middleware. Rôles owner | readonly.
+- Zod sur toutes les entrées. SQL paramétré uniquement.
+- Webhooks Stripe : HMAC-SHA-256 de `{t}.{corps brut}` avec le secret whsec_, comparaison en temps constant, rejet si timestamp > 5 min.
+- Webhooks PayPal : vérifier chaque message (certificat paypal-cert-url + CRC32, ou verify-webhook-signature). Rejeter si non SUCCESS.
+- Idempotence : table payments_events(event_id UNIQUE). Répondre 2xx vite, traiter via Queue.
+- PayPal : création et capture côté serveur uniquement. Vérifier montant et devise avant de marquer payé.
+- Checkout : CSP stricte, aucun script tiers sur les pages de paiement, SRI, HSTS, en-têtes de sécurité.
+- Turnstile sur formulaires et agent IA. Rate limiting sur /api/contact, /api/agent, /api/checkout.
+- Journal d'audit de toute action admin (dont validation d'un virement et changement d'IBAN).
+- Changement d'IBAN : MFA + notification immédiate à l'artiste.
+- Aucune donnée de carte stockée. IBAN lu depuis les paramètres admin, jamais codé en dur.
+- Secrets : Workers Secrets, rotation planifiée. Sauvegardes D1 vers R2.

@@ -1,0 +1,12 @@
+# Rule — Commerce de pièces uniques
+- Statuts œuvre : draft | available | reserved | sold | archived.
+- Réservation atomique à la création du paiement :
+  - carte/PayPal : 15-30 min ;
+  - virement : 7 jours (paramétrable), relance J+3 et J+6, libération automatique à l'expiration.
+- Passage à `sold` : webhook validé (carte/PayPal) ou validation manuelle par l'artiste (virement), avec journal d'audit.
+- Statuts commande : pending_payment | awaiting_transfer | paid | preparing | shipped | delivered | completed | cancelled | refunded.
+- Prix en centimes (entiers). TVA et port calculés côté serveur uniquement.
+- Œuvre vendue : visible, badge "Collection privée", sans bouton d'achat.
+- Test de concurrence obligatoire : deux paiements simultanés → un seul gagne.
+- Facture numérotée sans trou. Référence de virement unique, ex. NF-2026-0001.
+- Montant du virement : le montant reçu doit égaler le total ; sinon statut `payment_mismatch` et alerte artiste.

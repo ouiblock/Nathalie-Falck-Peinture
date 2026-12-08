@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Build & Cloudflare
+dist/
+.astro/
+.wrangler/
+
+# Secrets (NEVER commit)
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+!.dev.vars.example
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+*.log
