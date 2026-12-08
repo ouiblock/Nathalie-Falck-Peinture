@@ -226,18 +226,31 @@ const defaultFaq = [
 
         <div class="flex justify-center">
           <div
-            class="hero-circle-anim aspect-square w-full max-w-[470px] rounded-full border p-4"
+            class="hero-circle-anim group relative aspect-square w-full max-w-[470px] cursor-pointer rounded-full border p-4"
             style="border-color: var(--color-border-strong);"
           >
-            <div class="h-full w-full overflow-hidden rounded-full" style="background-color: var(--color-bg-alt);">
+            <div class="relative h-full w-full overflow-hidden rounded-full bg-white">
               <img
-                src="/demo/oeuvre-glacier.jpg"
-                alt="Œuvre circulaire originale de Nathalie Falck en bleu glacier, reliefs sculptés et feuille d’or"
+                src="/demo/hero-artwork-white.jpg"
+                alt="Œuvre circulaire originale de Nathalie Falck en bleu glacier, reliefs sculptés et feuille d’or sur fond blanc"
                 width="900"
                 height="900"
-                class="h-full w-full scale-[1.44] object-cover object-[50%_47%]"
+                class="h-full w-full object-cover transition-all duration-700 ease-out group-hover:scale-105 group-hover:opacity-0"
+              />
+              <img
+                src="/demo/detail-matiere-3.jpg"
+                alt="Gros plan sur la matière, les reliefs sculptés et les reflets d’or"
+                width="900"
+                height="900"
+                class="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover opacity-0 transition-all duration-700 ease-out group-hover:scale-110 group-hover:opacity-100"
               />
             </div>
+            <span
+              class="pointer-events-none absolute -bottom-7 left-1/2 -translate-x-1/2 whitespace-nowrap text-[11px] uppercase tracking-[0.14em]"
+              style="color: var(--color-slate-muted);"
+            >
+              Survolez l’œuvre pour explorer la matière
+            </span>
           </div>
         </div>
       </div>
