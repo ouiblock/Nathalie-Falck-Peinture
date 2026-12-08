@@ -4,6 +4,7 @@ import Base from '@/layouts/Base.astro';
 export const prerender = true;
 
 const FACEBOOK_URL = 'https://www.facebook.com/nathaliefalckpeintre/?locale=fr_FR';
+const FACEBOOK_GROUP_URL = 'https://www.facebook.com/groups/1543226833121507/?locale=fr_FR';
 const INSTAGRAM_URL = 'https://www.instagram.com/nathaliefalck.art/';
 
 const artworks = [
@@ -612,8 +613,11 @@ const defaultFaq = [
           </div>
 
           <div class="flex flex-wrap items-center gap-4 md:justify-end" data-reveal>
+            <a href={FACEBOOK_GROUP_URL} target="_blank" rel="noopener noreferrer" class="btn-cta">
+              Rejoindre le groupe ventes privées
+            </a>
             <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer" class="btn-soft">
-              Rejoindre la communauté Facebook
+              Page Facebook
             </a>
             <a
               href={INSTAGRAM_URL}
@@ -629,8 +633,8 @@ const defaultFaq = [
 
         <div class="mb-14 grid gap-6 border-y py-8 sm:grid-cols-3" style="border-color: var(--color-border);" data-reveal>
           <div>
-            <p class="font-display text-3xl font-normal" style="color: var(--color-ink);">[X XXX abonnés]</p>
-            <p class="mt-1 text-xs" style="color: var(--color-slate-muted);">Communauté Facebook active (chiffre réel à compléter)</p>
+            <p class="font-display text-3xl font-normal" style="color: var(--color-ink);">Près de 20 000</p>
+            <p class="mt-1 text-xs" style="color: var(--color-slate-muted);">Abonnés cumulés sur Facebook &amp; Instagram</p>
           </div>
           <div>
             <p class="font-display text-3xl font-normal" style="color: var(--color-ink);">Depuis 1999</p>
@@ -744,8 +748,8 @@ const defaultFaq = [
               Nathalie prend connaissance de chaque demande personnellement et vous répondra sous 48 h. En attendant, vous pouvez suivre les dernières créations à l’atelier.
             </p>
             <div class="mt-6 flex flex-wrap gap-4">
-              <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer" class="btn-soft">
-                Rejoindre la communauté Facebook
+              <a href={FACEBOOK_GROUP_URL} target="_blank" rel="noopener noreferrer" class="btn-soft">
+                Rejoindre le groupe ventes privées
               </a>
               <button type="button" id="contact-reset" class="cursor-pointer border-b pb-0.5 text-xs uppercase tracking-[0.1em]" style="color: var(--color-slate); border-color: var(--color-border-strong);">
                 Envoyer un autre message
@@ -762,6 +766,7 @@ const defaultFaq = [
     <div class="mx-auto flex max-w-[1200px] flex-col justify-between gap-4 px-5 md:flex-row md:items-center md:px-10">
       <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
         <span>© 2026 Nathalie Falck · Strasbourg</span>
+        <a href={FACEBOOK_GROUP_URL} target="_blank" rel="noopener noreferrer" class="underline">Ventes privées Facebook</a>
         <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer" class="underline">Facebook</a>
         <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" class="underline">Instagram</a>
         <a href="#faq" class="underline">FAQ</a>
