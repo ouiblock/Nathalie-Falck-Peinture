@@ -116,3 +116,4 @@ export const POST: APIRoute = async ({ params, request, locals, redirect }) => {
 
   return redirect(`/admin/demandes?msg=${encodeURIComponent(msg)}`, 303);
 };
+

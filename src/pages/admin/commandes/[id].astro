@@ -167,6 +167,26 @@ const statusLabels: Record<string, string> = {
           </button>
         </form>
       </section>
+
+      <section class="border p-6" style="background: var(--color-surface); border-color: #dc2626;">
+        <h2 class="font-display text-xl text-red-700">Supprimer cette commande</h2>
+        <p class="mt-2 text-xs leading-relaxed" style="color: var(--color-slate);">
+          À utiliser uniquement pour une commande passée par erreur. Les œuvres réservées seront remises en disponible. L’historique des emails reste conservé.
+        </p>
+        <form
+          method="POST"
+          action={`/api/admin/orders/${order.id}/delete`}
+          class="mt-4"
+          onsubmit={`return confirm('Supprimer définitivement la commande ${order.number} ? Cette action est irréversible.');`}
+        >
+          <button
+            type="submit"
+            class="cursor-pointer border border-red-700 px-4 py-2 text-xs font-medium uppercase tracking-wider text-red-700 hover:bg-red-700 hover:text-white"
+          >
+            Supprimer définitivement
+          </button>
+        </form>
+      </section>
     </div>
   </div>
 </Admin>

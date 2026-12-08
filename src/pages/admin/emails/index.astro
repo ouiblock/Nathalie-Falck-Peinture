@@ -1,0 +1,206 @@
+---
+import { env } from 'cloudflare:workers';
+import Admin from '@/layouts/Admin.astro';
+
+interface EmailRow {
+  id: string;
+  to_email: string;
+  template: string;
+  subject: string;
+  provider: string;
+  status: string;
+  error: string | null;
+  order_id: string | null;
+  order_number: string | null;
+  created_at: string;
+}
+
+interface OrderOption {
+  id: string;
+  number: string;
+}
+
+const orderFilter = Astro.url.searchParams.get('order') ?? '';
+const statusFilter = Astro.url.searchParams.get('status') ?? '';
+const sortParam = Astro.url.searchParams.get('sort') ?? 'date_desc';
+
+const orderClause =
+  sortParam === 'order_asc'
+    ? 'COALESCE(o.number, "ZZZZ") ASC, e.created_at DESC'
+    : sortParam === 'order_desc'
+    ? 'COALESCE(o.number, "") DESC, e.created_at DESC'
+    : sortParam === 'date_asc'
+    ? 'e.created_at ASC'
+    : 'e.created_at DESC';
+
+const conditions: string[] = [];
+const bindings: string[] = [];
+
+if (orderFilter === 'none') {
+  conditions.push('e.order_id IS NULL');
+} else if (orderFilter) {
+  conditions.push('e.order_id = ?');
+  bindings.push(orderFilter);
+}
+
+if (statusFilter && ['sent', 'failed', 'skipped'].includes(statusFilter)) {
+  conditions.push('e.status = ?');
+  bindings.push(statusFilter);
+}
+
+const whereSql = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+const sql = `
+  SELECT e.id, e.to_email, e.template, e.subject, e.provider, e.status, e.error, e.order_id, e.created_at,
+         o.number AS order_number
+  FROM emails_log e
+  LEFT JOIN orders o ON o.id = e.order_id
+  ${whereSql}
+  ORDER BY ${orderClause}
+  LIMIT 150
+`;
+
+const stmt = env.DB.prepare(sql);
+const [emailsRes, ordersRes] = await Promise.all([
+  (bindings.length > 0 ? stmt.bind(...bindings) : stmt).all<EmailRow>(),
+  env.DB.prepare('SELECT id, number FROM orders ORDER BY created_at DESC LIMIT 100').all<OrderOption>(),
+]);
+
+const emails = emailsRes.results ?? [];
+const orders = ordersRes.results ?? [];
+
+const STATUS_LABELS: Record<string, string> = {
+  sent: 'Envoyé',
+  failed: 'Échec',
+  skipped: 'Ignoré (clé manquante)',
+};
+---
+
+<Admin title="Emails envoyés" activeNav="emails">
+  <form
+    method="GET"
+    action="/admin/emails"
+    class="mb-6 grid gap-3 border p-4 sm:grid-cols-4"
+    style="background: var(--color-surface); border-color: var(--color-border);"
+  >
+    <div>
+      <label class="mb-1 block text-[11px] uppercase tracking-wider" style="color: var(--color-slate-muted);">
+        Filtrer par commande
+      </label>
+      <select
+        name="order"
+        class="w-full border px-3 py-2 text-xs"
+        style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);"
+      >
+        <option value="">Toutes les commandes</option>
+        <option value="none" selected={orderFilter === 'none'}>Sans commande liée (sur-mesure, etc.)</option>
+        {orders.map((o) => (
+          <option value={o.id} selected={orderFilter === o.id}>
+            {o.number}
+          </option>
+        ))}
+      </select>
+    </div>
+
+    <div>
+      <label class="mb-1 block text-[11px] uppercase tracking-wider" style="color: var(--color-slate-muted);">
+        Statut d’envoi
+      </label>
+      <select
+        name="status"
+        class="w-full border px-3 py-2 text-xs"
+        style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);"
+      >
+        <option value="">Tous</option>
+        <option value="sent" selected={statusFilter === 'sent'}>Envoyés</option>
+        <option value="failed" selected={statusFilter === 'failed'}>Échecs</option>
+        <option value="skipped" selected={statusFilter === 'skipped'}>Ignorés</option>
+      </select>
+    </div>
+
+    <div>
+      <label class="mb-1 block text-[11px] uppercase tracking-wider" style="color: var(--color-slate-muted);">
+        Trier par
+      </label>
+      <select
+        name="sort"
+        class="w-full border px-3 py-2 text-xs"
+        style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);"
+      >
+        <option value="date_desc" selected={sortParam === 'date_desc'}>Date (plus récents)</option>
+        <option value="date_asc" selected={sortParam === 'date_asc'}>Date (plus anciens)</option>
+        <option value="order_asc" selected={sortParam === 'order_asc'}>Commande (A → Z)</option>
+        <option value="order_desc" selected={sortParam === 'order_desc'}>Commande (Z → A)</option>
+      </select>
+    </div>
+
+    <div class="flex items-end gap-2">
+      <button
+        type="submit"
+        class="w-full cursor-pointer px-4 py-2 text-xs font-medium uppercase tracking-wider"
+        style="background: var(--btn-primary-bg); color: var(--btn-primary-ink);"
+      >
+        Appliquer
+      </button>
+    </div>
+  </form>
+
+  <div class="overflow-x-auto border" style="background: var(--color-surface); border-color: var(--color-border);">
+    {emails.length === 0 ? (
+      <p class="p-8 text-center text-sm" style="color: var(--color-slate-muted);">
+        Aucun email enregistré pour ces critères.
+      </p>
+    ) : (
+      <table class="w-full border-collapse text-left text-sm">
+        <thead>
+          <tr class="border-b text-xs uppercase tracking-wider" style="border-color: var(--color-border); color: var(--color-slate-muted);">
+            <th class="p-3.5">Date</th>
+            <th class="p-3.5">Commande</th>
+            <th class="p-3.5">Destinataire</th>
+            <th class="p-3.5">Objet</th>
+            <th class="p-3.5">Statut</th>
+          </tr>
+        </thead>
+        <tbody>
+          {emails.map((em) => (
+            <tr class="border-b" style="border-color: var(--color-border);">
+              <td class="p-3.5 text-xs whitespace-nowrap" style="color: var(--color-slate-muted);">
+                {em.created_at.slice(0, 16).replace('T', ' ')}
+              </td>
+              <td class="p-3.5 font-mono text-xs whitespace-nowrap">
+                {em.order_id && em.order_number ? (
+                  <a href={`/admin/commandes/${em.order_id}`} class="underline" style="color: var(--color-gold-text);">
+                    {em.order_number}
+                  </a>
+                ) : (
+                  <span style="color: var(--color-slate-muted);">—</span>
+                )}
+              </td>
+              <td class="p-3.5 text-xs">{em.to_email}</td>
+              <td class="p-3.5">
+                <div class="text-sm">{em.subject}</div>
+                <div class="text-[11px]" style="color: var(--color-slate-muted);">
+                  Modèle : {em.template}
+                  {em.error ? ` · Erreur : ${em.error}` : ''}
+                </div>
+              </td>
+              <td class="p-3.5 text-xs whitespace-nowrap">
+                <span
+                  class="rounded-full border px-2.5 py-0.5"
+                  style={
+                    em.status === 'sent'
+                      ? 'border-color: #16a34a; color: #15803d;'
+                      : em.status === 'failed'
+                      ? 'border-color: #dc2626; color: #b91c1c;'
+                      : 'border-color: var(--color-border-strong); color: var(--color-slate-muted);'
+                  }
+                >
+                  {STATUS_LABELS[em.status] ?? em.status}
+                </span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )}
+  </div>
+</Admin>

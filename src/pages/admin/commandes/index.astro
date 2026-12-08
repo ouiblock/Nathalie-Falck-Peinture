@@ -6,6 +6,7 @@ import { formatEurCents } from '@/lib/invoice';
 import { ORDER_STATUSES, type OrderStatus } from '@/lib/schemas';
 
 const filterParam = Astro.url.searchParams.get('status') ?? '';
+const flashMsg = Astro.url.searchParams.get('msg') ?? '';
 const activeStatus = ORDER_STATUSES.includes(filterParam as OrderStatus)
   ? (filterParam as OrderStatus)
   : undefined;
@@ -27,6 +28,14 @@ const statusLabels: Record<string, string> = {
 ---
 
 <Admin title="Commandes" activeNav="orders">
+  {flashMsg && (
+    <div
+      class="mb-6 border p-4 text-sm"
+      style="background: var(--color-surface); border-color: var(--color-border-strong); color: var(--color-ink);"
+    >
+      {flashMsg}
+    </div>
+  )}
   <div class="mb-6 flex flex-wrap items-center gap-2">
     <a
       href="/admin/commandes"

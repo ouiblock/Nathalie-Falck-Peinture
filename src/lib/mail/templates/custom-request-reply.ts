@@ -153,3 +153,4 @@ export function renderCustomRequestEmailText(data: CustomRequestEmailData): stri
     `Galerie : ${data.siteUrl}`,
   ].join('\n');
 }
+

@@ -222,3 +222,4 @@ export const TRANSLATIONS: Record<SupportedLang, Record<string, string>> = {
     'chat.send': 'Invia',
   },
 };
+
