@@ -156,7 +156,8 @@ const defaultFaq = [
 <Base>
   <!-- Navigation : 5 items max (Hick's law) -->
   <header
-    class="sticky top-0 z-40 h-[76px] border-b backdrop-blur-md"
+    id="site-header"
+    class="sticky top-0 z-40 h-[76px] border-b backdrop-blur-md transition-all duration-500 ease-out"
     style="background-color: var(--header-bg); border-color: var(--color-border);"
   >
     <div class="mx-auto flex h-full max-w-[1200px] items-center justify-between gap-6 px-5 md:px-10">
@@ -1167,6 +1168,34 @@ const defaultFaq = [
         });
       });
       applyLanguage(currentLang);
+
+      // Mobile header smooth fade-out on scroll down, gentle fade-in on scroll up
+      const siteHeader = document.getElementById('site-header');
+      if (siteHeader && !reduced) {
+        let lastY = window.scrollY;
+        let ticking = false;
+        window.addEventListener(
+          'scroll',
+          () => {
+            if (ticking) return;
+            ticking = true;
+            requestAnimationFrame(() => {
+              const y = window.scrollY;
+              const isMobile = window.innerWidth < 768;
+              if (!isMobile || y < 80) {
+                siteHeader.classList.remove('opacity-0', '-translate-y-full', 'pointer-events-none');
+              } else if (y > lastY + 8) {
+                siteHeader.classList.add('opacity-0', '-translate-y-full', 'pointer-events-none');
+              } else if (y < lastY - 6) {
+                siteHeader.classList.remove('opacity-0', '-translate-y-full', 'pointer-events-none');
+              }
+              lastY = y;
+              ticking = false;
+            });
+          },
+          { passive: true }
+        );
+      }
 
       // Theme toggle (no emojis) — desktop + mobile synced
       const themeBtns = [
