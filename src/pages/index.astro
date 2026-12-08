@@ -426,44 +426,94 @@ const defaultFaq = [
       </div>
     </section>
 
-    <!-- SCÈNE 5 : CONFIGURATEUR D'ŒUVRE SUR MESURE (Ronde / Carrée + Diamètres dynamiques D1) -->
+    <!-- SCÈNE 5 : CONFIGURATEUR D'ŒUVRE SUR MESURE (9 rondes / 3 carrées + 3 intérieurs proportionnels) -->
     <section id="sur-mesure" class="py-24 md:py-32" aria-labelledby="custom-title">
       <div class="mx-auto max-w-[1200px] px-5 md:px-10">
-        <div class="grid gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
-          <div>
-            <p class="mb-3 text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);">
-              Commande personnalisée
-            </p>
-            <h2 id="custom-title" class="font-display text-[clamp(2.3rem,4.2vw,3.6rem)] leading-tight font-normal" style="color: var(--color-ink);">
-              Imaginer une œuvre sur mesure pour votre espace
-            </h2>
-            <p class="mt-4 max-w-[46ch] text-base font-light leading-relaxed" style="color: var(--color-slate);">
-              Choisissez la forme et le format qui s’accordent à votre mur. Nathalie échange ensuite avec vous sur les nuances et le relief avant de lancer la création.
-            </p>
+        <div class="mb-12 max-w-[56ch]">
+          <p class="mb-3 text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);">
+            Commande sur mesure
+          </p>
+          <h2 id="custom-title" class="font-display text-[clamp(2.3rem,4.2vw,3.6rem)] leading-tight font-normal" style="color: var(--color-ink);">
+            Visualiser votre œuvre à l’échelle dans un intérieur
+          </h2>
+          <p class="mt-4 text-base font-light leading-relaxed" style="color: var(--color-slate);">
+            Choisissez la forme, l’univers chromatique et les dimensions. La toile s’ajuste automatiquement aux proportions réelles du mur.
+          </p>
+        </div>
 
-            <!-- Aperçu 2D minimaliste de la forme sélectionnée -->
+        <div class="grid gap-10 lg:grid-cols-[1.18fr_0.82fr] lg:items-start">
+          <!-- Scène intérieure interactive à proportions réelles -->
+          <div>
             <div
-              class="mt-8 flex h-56 items-center justify-center border p-6"
+              class="relative aspect-[4/3] w-full overflow-hidden border"
               style="background-color: var(--color-bg-alt); border-color: var(--color-border);"
               aria-live="polite"
             >
-              <div
-                id="custom-preview-shape"
-                class="flex h-36 w-36 items-center justify-center rounded-full border-2 transition-all duration-300"
-                style="border-color: var(--color-ink);"
+              <img
+                id="room-backdrop"
+                src="/demo/configurator/room-galerie.jpg"
+                alt="Intérieur sobre Galerie Lumineuse"
+                class="h-full w-full object-cover transition-opacity duration-300"
+              />
+              <img
+                id="room-artwork"
+                src="/demo/configurator/rond-2.png"
+                alt="Aperçu de l’œuvre sur mesure au mur"
+                class="pointer-events-none absolute aspect-square object-contain transition-[width,top,left] duration-300 ease-out"
+                style="left: 50%; top: 33%; width: 20.5%; transform: translate(-50%, -50%); filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.34));"
+              />
+              <span
+                id="room-scale-badge"
+                class="absolute bottom-3 left-3 border px-2.5 py-1 text-[11px] tracking-wide backdrop-blur-sm"
+                style="background-color: var(--badge-bg); border-color: var(--color-border); color: var(--color-ink);"
               >
-                <span id="custom-preview-label" class="font-display text-xl" style="color: var(--color-ink);">
-                  Ø 80 cm
-                </span>
+                Échelle réaliste · Canapé 220 cm · Toile Ø 80 cm
+              </span>
+            </div>
+
+            <!-- Sélecteur des 3 ambiances intérieures -->
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+              <span class="text-xs uppercase tracking-[0.14em]" style="color: var(--color-slate-muted);">
+                Ambiance intérieure
+              </span>
+              <div class="flex flex-wrap gap-2" role="group" aria-label="Choisir une ambiance intérieure">
+                <button
+                  type="button"
+                  data-room="galerie"
+                  aria-pressed="true"
+                  class="room-btn cursor-pointer border px-3.5 py-1.5 text-xs tracking-wide transition"
+                  style="background-color: var(--color-ink); color: var(--color-bg); border-color: var(--color-ink);"
+                >
+                  Galerie lumineuse
+                </button>
+                <button
+                  type="button"
+                  data-room="haussmann"
+                  aria-pressed="false"
+                  class="room-btn cursor-pointer border px-3.5 py-1.5 text-xs tracking-wide transition"
+                  style="background-color: transparent; color: var(--color-ink); border-color: var(--color-border-strong);"
+                >
+                  Haussmannien
+                </button>
+                <button
+                  type="button"
+                  data-room="nuit"
+                  aria-pressed="false"
+                  class="room-btn cursor-pointer border px-3.5 py-1.5 text-xs tracking-wide transition"
+                  style="background-color: transparent; color: var(--color-ink); border-color: var(--color-border-strong);"
+                >
+                  Nuit &amp; Ardoise
+                </button>
               </div>
             </div>
           </div>
 
-          <div class="border p-7 md:p-10" style="background-color: var(--color-surface); border-color: var(--color-border);">
+          <!-- Panneau de configuration -->
+          <div class="border p-6 md:p-8" style="background-color: var(--color-surface); border-color: var(--color-border);">
             <!-- Étape 1 : Forme -->
             <div>
               <p class="text-xs uppercase tracking-[0.14em]" style="color: var(--color-slate-muted);">
-                1. Choisir la forme
+                1. Forme de la toile
               </p>
               <div class="mt-3 grid grid-cols-2 gap-3" role="group" aria-label="Forme de l’œuvre">
                 <button
@@ -471,47 +521,64 @@ const defaultFaq = [
                   id="shape-rond"
                   data-shape="rond"
                   aria-pressed="true"
-                  class="cursor-pointer border px-4 py-3 text-xs font-medium uppercase tracking-[0.12em] transition"
+                  class="cursor-pointer border px-4 py-2.5 text-xs font-medium uppercase tracking-[0.12em] transition"
                   style="background-color: var(--color-ink); color: var(--color-bg); border-color: var(--color-ink);"
                 >
-                  Œuvre ronde
+                  Œuvre ronde (9)
                 </button>
                 <button
                   type="button"
                   id="shape-carre"
                   data-shape="carre"
                   aria-pressed="false"
-                  class="cursor-pointer border px-4 py-3 text-xs font-medium uppercase tracking-[0.12em] transition"
+                  class="cursor-pointer border px-4 py-2.5 text-xs font-medium uppercase tracking-[0.12em] transition"
                   style="background-color: transparent; color: var(--color-ink); border-color: var(--color-border-strong);"
                 >
-                  Œuvre carrée
+                  Œuvre carrée (3)
                 </button>
               </div>
             </div>
 
-            <!-- Étape 2 : Dimensions (pilotées par le dashboard) -->
-            <div class="mt-7">
+            <!-- Étape 2 : Choix de l'inspiration (9 rondes ou 3 carrées) -->
+            <div class="mt-6">
+              <div class="flex items-baseline justify-between gap-2">
+                <p class="text-xs uppercase tracking-[0.14em]" style="color: var(--color-slate-muted);">
+                  2. Univers &amp; matière
+                </p>
+                <span id="custom-variant-name" class="text-xs font-medium" style="color: var(--color-ink);">
+                  Écume &amp; Or
+                </span>
+              </div>
+              <div id="custom-variant-grid" class="mt-3 grid grid-cols-3 gap-2.5"></div>
+            </div>
+
+            <!-- Étape 3 : Dimensions (pilotées par le dashboard) -->
+            <div class="mt-6">
               <p id="custom-size-heading" class="text-xs uppercase tracking-[0.14em]" style="color: var(--color-slate-muted);">
-                2. Choisir le diamètre (démonstration — paramétrable dans l’espace atelier)
+                3. Choisir le diamètre
               </p>
-              <div id="custom-size-options" class="mt-3 flex flex-wrap gap-2.5"></div>
+              <div id="custom-size-options" class="mt-3 flex flex-wrap gap-2"></div>
             </div>
 
             <!-- Récapitulatif + Tarif "Nous consulter" -->
             <div
-              class="mt-7 flex items-baseline justify-between border-y py-4 text-sm"
-              style="border-color: var(--color-border);"
+              class="mt-6 border-y py-3.5 text-xs leading-relaxed"
+              style="border-color: var(--color-border); color: var(--color-slate);"
             >
-              <span style="color: var(--color-slate-muted);">Configuration choisie</span>
-              <strong id="custom-summary" style="color: var(--color-ink);">Œuvre ronde · Ø 80 cm · Tarif : Nous consulter</strong>
+              <strong id="custom-summary" class="block text-sm font-medium" style="color: var(--color-ink);">
+                Œuvre ronde · Écume &amp; Or · Ø 80 cm
+              </strong>
+              <span class="mt-0.5 block" style="color: var(--color-slate-muted);">
+                Tarif : Nous consulter · Délai de réalisation : 3 à 7 mois
+              </span>
             </div>
 
-            <div class="mt-7">
+            <div class="mt-6">
               <button type="button" id="custom-cta" class="btn-cta w-full">
-                Me renseigner sur cette création sur mesure
+                Me renseigner sur cette création
               </button>
               <p class="mt-3 text-xs" style="color: var(--color-slate-muted);">
-                Gratuit, sans engagement · Réponse personnelle sous 48 h · Œuvre originale + certificat
+                Gratuit, sans engagement · Réponse personnelle sous 48 h
               </p>
             </div>
           </div>
@@ -839,28 +906,92 @@ const defaultFaq = [
         document.querySelectorAll('[data-reveal]').forEach((el) => el.classList.add('is-visible'));
       }
 
-      // Custom artwork configurator (defaults + live hydration from /api/public/config)
+      // Custom artwork configurator (9 round + 3 square variants, 3 proportional interiors)
+      const ROOMS = {
+        galerie: {
+          label: 'Galerie lumineuse',
+          src: '/demo/configurator/room-galerie.jpg',
+          wallWidthCm: 390,
+          refLabel: 'Canapé 220 cm',
+          centerX: 50,
+          centerY: 33,
+        },
+        haussmann: {
+          label: 'Haussmannien',
+          src: '/demo/configurator/room-haussmann.jpg',
+          wallWidthCm: 345,
+          refLabel: 'Console 200 cm',
+          centerX: 51,
+          centerY: 31,
+        },
+        nuit: {
+          label: 'Nuit & Ardoise',
+          src: '/demo/configurator/room-nuit.jpg',
+          wallWidthCm: 400,
+          refLabel: 'Banc 200 cm',
+          centerX: 50,
+          centerY: 41,
+        },
+      };
+
+      const VARIANTS = {
+        rond: [
+          { id: 'rond-1', name: 'Lagon Polaire', src: '/demo/configurator/rond-1.png' },
+          { id: 'rond-2', name: 'Écume & Or', src: '/demo/configurator/rond-2.png' },
+          { id: 'rond-3', name: 'Azur Profond', src: '/demo/configurator/rond-3.png' },
+          { id: 'rond-4', name: 'Terre Émeraude', src: '/demo/configurator/rond-4.png' },
+          { id: 'rond-5', name: 'Relief Solaire', src: '/demo/configurator/rond-5.png' },
+          { id: 'rond-6', name: 'Continent d’Or', src: '/demo/configurator/rond-6.png' },
+          { id: 'rond-7', name: 'Ocre & Océan', src: '/demo/configurator/rond-7.png' },
+          { id: 'rond-8', name: 'Souffle Boréal', src: '/demo/configurator/rond-8.png' },
+          { id: 'rond-9', name: 'Terre Cuivrée', src: '/demo/configurator/rond-9.png' },
+        ],
+        carre: [
+          { id: 'carre-1', name: 'Halo Doré', src: '/demo/configurator/carre-1.png' },
+          { id: 'carre-2', name: 'Sphère de Glace', src: '/demo/configurator/carre-2.png' },
+          { id: 'carre-3', name: 'Nuit Étoilée', src: '/demo/configurator/carre-3.png' },
+        ],
+      };
+
       let roundDiameters = ['50', '80', '100', '120'];
       let squareSizes = ['60x60', '80x80', '100x100', '120x120'];
       let paypalHandle = '';
       let selectedShape = 'rond';
+      let selectedVariantId = 'rond-2';
       let selectedSize = '80';
+      let selectedRoomKey = 'galerie';
 
       const shapeRondBtn = document.getElementById('shape-rond');
       const shapeCarreBtn = document.getElementById('shape-carre');
       const sizeHeading = document.getElementById('custom-size-heading');
       const sizeOptionsEl = document.getElementById('custom-size-options');
-      const previewShape = document.getElementById('custom-preview-shape');
-      const previewLabel = document.getElementById('custom-preview-label');
+      const variantGridEl = document.getElementById('custom-variant-grid');
+      const variantNameEl = document.getElementById('custom-variant-name');
+      const roomBackdropEl = document.getElementById('room-backdrop');
+      const roomArtworkEl = document.getElementById('room-artwork');
+      const roomScaleBadgeEl = document.getElementById('room-scale-badge');
       const summaryEl = document.getElementById('custom-summary');
 
       function formatSizeDisplay(shape, val) {
         return shape === 'rond' ? `Ø ${val} cm` : `${val.replace('x', ' × ')} cm`;
       }
 
+      function parseWidthCm(val) {
+        const first = String(val).split('x')[0];
+        const parsed = Number.parseFloat(first);
+        return Number.isFinite(parsed) && parsed > 0 ? parsed : 80;
+      }
+
       function renderConfigurator() {
         const list = selectedShape === 'rond' ? roundDiameters : squareSizes;
-        if (!list.includes(selectedSize)) selectedSize = list[1] || list[0] || '';
+        if (!list.includes(selectedSize)) selectedSize = list[1] || list[0] || '80';
+
+        const variants = VARIANTS[selectedShape];
+        if (!variants.some((v) => v.id === selectedVariantId)) {
+          selectedVariantId = variants[0].id;
+        }
+        const activeVariant = variants.find((v) => v.id === selectedVariantId) || variants[0];
+        const room = ROOMS[selectedRoomKey] || ROOMS.galerie;
 
         [shapeRondBtn, shapeCarreBtn].forEach((btn) => {
           const active = btn?.getAttribute('data-shape') === selectedShape;
@@ -872,18 +1003,44 @@ const defaultFaq = [
           }
         });
 
+        document.querySelectorAll('.room-btn').forEach((btn) => {
+          const active = btn.getAttribute('data-room') === selectedRoomKey;
+          btn.setAttribute('aria-pressed', String(active));
+          btn.style.backgroundColor = active ? 'var(--color-ink)' : 'transparent';
+          btn.style.color = active ? 'var(--color-bg)' : 'var(--color-ink)';
+          btn.style.borderColor = active ? 'var(--color-ink)' : 'var(--color-border-strong)';
+        });
+
+        if (variantNameEl) variantNameEl.textContent = activeVariant.name;
+
+        if (variantGridEl) {
+          variantGridEl.innerHTML = variants
+            .map((v) => {
+              const active = v.id === activeVariant.id;
+              return `<button type="button" data-variant-id="${v.id}" title="${v.name}" aria-label="${v.name}" aria-pressed="${active}" class="group relative aspect-square cursor-pointer overflow-hidden border p-1.5 transition" style="background-color: var(--color-bg-alt); border-color: ${active ? 'var(--color-ink)' : 'var(--color-border)'}; box-shadow: ${active ? 'inset 0 0 0 1px var(--color-ink)' : 'none'};">
+                <img src="${v.src}" alt="${v.name}" class="h-full w-full object-contain" loading="lazy" />
+              </button>`;
+            })
+            .join('');
+
+          variantGridEl.querySelectorAll('[data-variant-id]').forEach((b) => {
+            b.addEventListener('click', () => {
+              selectedVariantId = b.getAttribute('data-variant-id') || selectedVariantId;
+              renderConfigurator();
+            });
+          });
+        }
+
         if (sizeHeading) {
           sizeHeading.textContent =
-            selectedShape === 'rond'
-              ? '2. Choisir le diamètre'
-              : '2. Choisir le format carré';
+            selectedShape === 'rond' ? '3. Choisir le diamètre' : '3. Choisir le format carré';
         }
 
         if (sizeOptionsEl) {
           sizeOptionsEl.innerHTML = list
             .map((val) => {
               const active = val === selectedSize;
-              return `<button type="button" data-size-val="${val}" class="cursor-pointer border px-4 py-2 text-xs uppercase tracking-wider transition" style="background-color:${active ? 'var(--color-ink)' : 'transparent'};color:${active ? 'var(--color-bg)' : 'var(--color-ink)'};border-color:${active ? 'var(--color-ink)' : 'var(--color-border-strong)'};">${formatSizeDisplay(selectedShape, val)}</button>`;
+              return `<button type="button" data-size-val="${val}" class="cursor-pointer border px-3.5 py-2 text-xs uppercase tracking-wider transition" style="background-color:${active ? 'var(--color-ink)' : 'transparent'};color:${active ? 'var(--color-bg)' : 'var(--color-ink)'};border-color:${active ? 'var(--color-ink)' : 'var(--color-border-strong)'};">${formatSizeDisplay(selectedShape, val)}</button>`;
             })
             .join('');
 
@@ -895,14 +1052,31 @@ const defaultFaq = [
           });
         }
 
+        // Update proportional room preview
+        const sizeCm = parseWidthCm(selectedSize);
+        const widthPct = Math.min(42, Math.max(10, (sizeCm / room.wallWidthCm) * 100));
         const display = formatSizeDisplay(selectedShape, selectedSize);
-        if (previewShape) {
-          previewShape.classList.toggle('rounded-full', selectedShape === 'rond');
-          previewShape.classList.toggle('rounded-none', selectedShape === 'carre');
+
+        if (roomBackdropEl) {
+          roomBackdropEl.src = room.src;
+          roomBackdropEl.alt = `Intérieur ${room.label}`;
         }
-        if (previewLabel) previewLabel.textContent = display;
+        if (roomArtworkEl) {
+          roomArtworkEl.src = activeVariant.src;
+          roomArtworkEl.alt = `${activeVariant.name} (${display}) en situation`;
+          roomArtworkEl.style.left = `${room.centerX}%`;
+          roomArtworkEl.style.top = `${room.centerY}%`;
+          roomArtworkEl.style.width = `${widthPct.toFixed(1)}%`;
+          roomArtworkEl.style.filter =
+            selectedShape === 'rond'
+              ? 'drop-shadow(0 16px 24px rgba(0, 0, 0, 0.36))'
+              : 'drop-shadow(0 18px 28px rgba(0, 0, 0, 0.42))';
+        }
+        if (roomScaleBadgeEl) {
+          roomScaleBadgeEl.textContent = `Échelle réaliste · ${room.refLabel} · Toile ${display}`;
+        }
         if (summaryEl) {
-          summaryEl.textContent = `${selectedShape === 'rond' ? 'Œuvre ronde' : 'Œuvre carrée'} · ${display} · Tarif : Nous consulter`;
+          summaryEl.textContent = `${selectedShape === 'rond' ? 'Œuvre ronde' : 'Œuvre carrée'} · ${activeVariant.name} · ${display}`;
         }
       }
 
@@ -914,16 +1088,24 @@ const defaultFaq = [
         selectedShape = 'carre';
         renderConfigurator();
       });
+      document.querySelectorAll('.room-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedRoomKey = btn.getAttribute('data-room') || 'galerie';
+          renderConfigurator();
+        });
+      });
       renderConfigurator();
 
       document.getElementById('custom-cta')?.addEventListener('click', () => {
         const display = formatSizeDisplay(selectedShape, selectedSize);
         const shapeLabel = selectedShape === 'rond' ? 'Œuvre ronde' : 'Œuvre carrée';
+        const activeVariant =
+          (VARIANTS[selectedShape] || []).find((v) => v.id === selectedVariantId) || VARIANTS[selectedShape][0];
         const subj = document.getElementById('c-artwork');
         const msg = document.getElementById('c-message');
-        if (subj) subj.value = `Commande sur mesure — ${shapeLabel} (${display})`;
+        if (subj) subj.value = `Sur mesure — ${shapeLabel} « ${activeVariant.name} » (${display})`;
         if (msg) {
-          msg.value = `Bonjour Nathalie,\nJe souhaite me renseigner pour une création sur mesure : ${shapeLabel}, format ${display}.\nVoici quelques détails sur mon espace et les teintes qui m’attirent : `;
+          msg.value = `Bonjour Nathalie,\nJe souhaite me renseigner pour une création sur mesure : ${shapeLabel}, univers « ${activeVariant.name} », format ${display}.\nVoici quelques détails sur mon intérieur : `;
         }
         document.getElementById('contact')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
       });
