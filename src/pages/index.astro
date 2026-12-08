@@ -7,6 +7,8 @@ export const prerender = true;
 const FACEBOOK_URL = 'https://www.facebook.com/nathaliefalckpeintre/?locale=fr_FR';
 const FACEBOOK_GROUP_URL = 'https://www.facebook.com/groups/1543226833121507/?locale=fr_FR';
 const INSTAGRAM_URL = 'https://www.instagram.com/nathaliefalck.art/';
+const ATELIER_MAPS_URL =
+  'https://www.bing.com/maps/default.aspx?v=2&where1=48.58077%2C%207.73142&name=19%20bd%20de%20nancy%2C%20Strasbourg%2C%20France&mkt=fr-FR';
 
 const artworks = [
   {
@@ -763,6 +765,23 @@ const defaultFaq = [
           <p class="mt-6 text-xs leading-relaxed" style="color: var(--color-slate-muted);">
             Règlement par virement bancaire ou PayPal (références communiquées lors de la confirmation). Validation directe par l’artiste.
           </p>
+          <div class="mt-8 border-t pt-6 text-sm" style="border-color: var(--color-border);">
+            <p class="text-xs uppercase tracking-[0.16em]" style="color: var(--color-slate-muted);">
+              Atelier sur rendez-vous
+            </p>
+            <p class="mt-2 font-normal" style="color: var(--color-ink);">
+              19 Boulevard de Nancy · 67000 Strasbourg, France
+            </p>
+            <a
+              href={ATELIER_MAPS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="mt-2 inline-block border-b pb-0.5 text-xs uppercase tracking-[0.12em] transition hover:opacity-70"
+              style="color: var(--color-slate); border-color: var(--color-border-strong);"
+            >
+              Voir l’atelier sur la carte →
+            </a>
+          </div>
         </div>
 
         <div class="border p-7 md:p-10" style="background-color: var(--color-surface); border-color: var(--color-border);">
@@ -819,7 +838,7 @@ const defaultFaq = [
   <footer class="border-t py-10 text-xs" style="border-color: var(--color-border); color: var(--color-slate-muted);">
     <div class="mx-auto flex max-w-[1200px] flex-col justify-between gap-4 px-5 md:flex-row md:items-center md:px-10">
       <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
-        <span>© 2026 Nathalie Falck · Strasbourg</span>
+        <span>© 2026 Nathalie Falck · <a href={ATELIER_MAPS_URL} target="_blank" rel="noopener noreferrer" class="underline">19 bd de Nancy, Strasbourg</a></span>
         <a href={FACEBOOK_GROUP_URL} target="_blank" rel="noopener noreferrer" class="underline">Ventes privées Facebook</a>
         <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer" class="underline">Facebook</a>
         <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" class="underline">Instagram</a>
