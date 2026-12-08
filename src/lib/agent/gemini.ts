@@ -15,7 +15,7 @@ export interface GeminiCallOptions {
 }
 
 export async function callGemini(options: GeminiCallOptions): Promise<string> {
-  const model = options.model || 'gemini-2.5-flash-lite';
+  const model = options.model || 'gemini-3.5-flash-lite';
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(options.apiKey)}`;
   const doFetch = options.fetchImpl ?? ((...args: Parameters<typeof fetch>) => globalThis.fetch(...args));
 

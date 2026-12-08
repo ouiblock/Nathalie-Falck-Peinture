@@ -1,0 +1,222 @@
+---
+import Base from '@/layouts/Base.astro';
+
+export const prerender = true;
+---
+
+<Base
+  title="Suivi de commande sécurisé — Nathalie Falck"
+  description="Retrouvez l’avancement de votre commande et vos coordonnées grâce à votre code personnel reçu par email, sans création de compte."
+>
+  <header
+    class="sticky top-0 z-40 h-[76px] border-b backdrop-blur-md"
+    style="background-color: var(--header-bg); border-color: var(--color-border);"
+  >
+    <div class="mx-auto flex h-full max-w-[1200px] items-center justify-between px-5 md:px-10">
+      <a href="/" class="font-display text-2xl font-medium tracking-wide" style="color: var(--color-ink);">
+        Nathalie Falck
+      </a>
+      <nav class="flex items-center gap-6 text-xs uppercase tracking-[0.12em]" style="color: var(--color-slate);">
+        <a href="/" class="hover:opacity-70">Galerie</a>
+        <a href="/donnees-personnelles" class="hover:opacity-70">Données personnelles</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-2xl px-5 py-16 md:py-24">
+    <p class="text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);">
+      Accès sans compte · Protection renforcée
+    </p>
+    <h1 class="mt-3 font-display text-[clamp(2.2rem,4vw,3.4rem)] leading-tight font-normal" style="color: var(--color-ink);">
+      Suivre ma commande
+    </h1>
+    <p class="mt-4 text-sm font-light leading-relaxed" style="color: var(--color-slate);">
+      Pour limiter au maximum les risques liés au stockage de comptes clients et de mots de passe, votre suivi est protégé par un code d’accès unique envoyé par email lors de votre commande.
+    </p>
+
+    <form
+      id="lookup-form"
+      class="mt-8 grid gap-5 border p-6 md:p-8"
+      style="background-color: var(--color-surface); border-color: var(--color-border);"
+    >
+      <div class="grid gap-1.5">
+        <label for="order_number" class="text-xs uppercase tracking-[0.1em]" style="color: var(--color-slate);">
+          Numéro de commande
+        </label>
+        <input
+          id="order_number"
+          name="order_number"
+          type="text"
+          required
+          placeholder="Ex. NF-2026-0011"
+          class="border px-4 py-3 font-mono text-sm uppercase"
+          style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);"
+        />
+      </div>
+
+      <div class="grid gap-1.5">
+        <label for="access_code" class="text-xs uppercase tracking-[0.1em]" style="color: var(--color-slate);">
+          Code d’accès unique (reçu par email)
+        </label>
+        <input
+          id="access_code"
+          name="access_code"
+          type="text"
+          required
+          autocomplete="off"
+          placeholder="Ex. K7M9-P2XQ-4R8V"
+          class="border px-4 py-3 font-mono text-sm uppercase"
+          style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);"
+        />
+      </div>
+
+      <p id="lookup-error" class="hidden text-xs text-red-700" role="alert"></p>
+
+      <div>
+        <button type="submit" id="lookup-submit" class="btn-cta w-full sm:w-auto">
+          Consulter ma commande
+        </button>
+      </div>
+    </form>
+
+    <section
+      id="lookup-result"
+      class="mt-8 hidden space-y-6 border p-6 md:p-8"
+      style="background-color: var(--color-surface); border-color: var(--color-border-strong);"
+      aria-live="polite"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-4" style="border-color: var(--color-border);">
+        <div>
+          <p class="text-xs uppercase tracking-[0.14em]" style="color: var(--color-slate-muted);">Commande</p>
+          <h2 id="res-number" class="font-mono text-xl font-semibold" style="color: var(--color-ink);"></h2>
+        </div>
+        <span
+          id="res-status"
+          class="rounded-full border px-3.5 py-1 text-xs font-medium"
+          style="border-color: var(--color-border-strong); background-color: var(--color-bg-alt); color: var(--color-ink);"
+        ></span>
+      </div>
+
+      <div>
+        <p class="text-xs uppercase tracking-[0.14em]" style="color: var(--color-slate-muted);">Œuvres commandées</p>
+        <ul id="res-items" class="mt-2 space-y-1.5 text-sm" style="color: var(--color-ink);"></ul>
+      </div>
+
+      <div class="grid gap-4 border-t pt-4 sm:grid-cols-2" style="border-color: var(--color-border);">
+        <div>
+          <p class="text-xs uppercase tracking-[0.14em]" style="color: var(--color-slate-muted);">Coordonnées de livraison</p>
+          <div id="res-customer" class="mt-2 space-y-0.5 text-sm font-light" style="color: var(--color-slate);"></div>
+        </div>
+        <div>
+          <p class="text-xs uppercase tracking-[0.14em]" style="color: var(--color-slate-muted);">Suivi d’expédition</p>
+          <div id="res-shipments" class="mt-2 text-sm font-light" style="color: var(--color-slate);"></div>
+        </div>
+      </div>
+
+      <p class="border-t pt-4 text-xs" style="border-color: var(--color-border); color: var(--color-slate-muted);">
+        Vous souhaitez rectifier ou supprimer vos données personnelles ?
+        <a href="/donnees-personnelles" class="underline">Accéder à l’espace RGPD</a>.
+      </p>
+    </section>
+  </main>
+
+  <script is:inline>
+    (() => {
+      const form = document.getElementById('lookup-form');
+      const errEl = document.getElementById('lookup-error');
+      const btn = document.getElementById('lookup-submit');
+      const result = document.getElementById('lookup-result');
+
+      form?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (errEl) {
+          errEl.classList.add('hidden');
+          errEl.textContent = '';
+        }
+        result?.classList.add('hidden');
+
+        const fd = new FormData(form);
+        const order_number = String(fd.get('order_number') || '').trim();
+        const access_code = String(fd.get('access_code') || '').trim();
+
+        if (btn) {
+          btn.setAttribute('disabled', 'true');
+          btn.textContent = 'Vérification...';
+        }
+
+        try {
+          const res = await fetch('/api/orders/lookup', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ order_number, access_code }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error(data.error || 'Numéro de commande ou code d’accès invalide.');
+          }
+
+          const o = data.order;
+          const numEl = document.getElementById('res-number');
+          const statusEl = document.getElementById('res-status');
+          const itemsEl = document.getElementById('res-items');
+          const custEl = document.getElementById('res-customer');
+          const shipEl = document.getElementById('res-shipments');
+
+          if (numEl) numEl.textContent = o.number;
+          if (statusEl) statusEl.textContent = o.status_label;
+
+          if (itemsEl) {
+            itemsEl.innerHTML = '';
+            (o.items || []).forEach((title) => {
+              const li = document.createElement('li');
+              li.textContent = `• ${title}`;
+              itemsEl.appendChild(li);
+            });
+          }
+
+          if (custEl && o.customer) {
+            custEl.innerHTML = '';
+            [
+              o.customer.name,
+              o.customer.address,
+              `${o.customer.postal_code} ${o.customer.city} (${o.customer.country})`,
+              o.customer.email,
+              o.customer.phone || '',
+            ]
+              .filter(Boolean)
+              .forEach((line) => {
+                const p = document.createElement('p');
+                p.textContent = line;
+                custEl.appendChild(p);
+              });
+          }
+
+          if (shipEl) {
+            shipEl.innerHTML = '';
+            if (Array.isArray(o.shipments) && o.shipments.length > 0) {
+              o.shipments.forEach((s) => {
+                const p = document.createElement('p');
+                p.textContent = `${s.carrier} — N° ${s.tracking_number}`;
+                shipEl.appendChild(p);
+              });
+            } else {
+              shipEl.textContent = 'Aucune expédition enregistrée pour le moment.';
+            }
+          }
+
+          result?.classList.remove('hidden');
+        } catch (err) {
+          if (errEl) {
+            errEl.textContent = err instanceof Error ? err.message : 'Erreur réseau.';
+            errEl.classList.remove('hidden');
+          }
+        } finally {
+          if (btn) {
+            btn.removeAttribute('disabled');
+            btn.textContent = 'Consulter ma commande';
+          }
+        }
+      });
+    })();
+  </script>
+</Base>

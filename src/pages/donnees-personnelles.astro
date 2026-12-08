@@ -1,0 +1,187 @@
+---
+import Base from '@/layouts/Base.astro';
+
+export const prerender = true;
+---
+
+<Base
+  title="Données personnelles & Sécurité (RGPD) — Nathalie Falck"
+  description="Politique de minimisation des données, architecture sans compte client et exercice de vos droits RGPD."
+>
+  <header
+    class="sticky top-0 z-40 h-[76px] border-b backdrop-blur-md"
+    style="background-color: var(--header-bg); border-color: var(--color-border);"
+  >
+    <div class="mx-auto flex h-full max-w-[1200px] items-center justify-between px-5 md:px-10">
+      <a href="/" class="font-display text-2xl font-medium tracking-wide" style="color: var(--color-ink);">
+        Nathalie Falck
+      </a>
+      <nav class="flex items-center gap-6 text-xs uppercase tracking-[0.12em]" style="color: var(--color-slate);">
+        <a href="/" class="hover:opacity-70">Galerie</a>
+        <a href="/suivi" class="hover:opacity-70">Suivi commande</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-3xl px-5 py-16 md:py-24">
+    <p class="text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);">
+      Transparence &amp; protection des données
+    </p>
+    <h1 class="mt-3 font-display text-[clamp(2.2rem,4vw,3.4rem)] leading-tight font-normal" style="color: var(--color-ink);">
+      Données personnelles &amp; RGPD
+    </h1>
+    <p class="mt-4 text-base font-light leading-relaxed" style="color: var(--color-slate);">
+      Ce site est conçu selon le principe de <strong>minimisation stricte des données</strong> : nous ne collectons que ce qui est indispensable à la réalisation, au suivi et à la livraison de votre œuvre, afin de réduire au maximum la surface d’attaque.
+    </p>
+
+    <div class="mt-10 space-y-6 text-sm font-light leading-relaxed" style="color: var(--color-slate);">
+      <section class="border p-6" style="background-color: var(--color-surface); border-color: var(--color-border);">
+        <h2 class="font-display text-2xl font-normal" style="color: var(--color-ink);">1. Architecture sans compte client</h2>
+        <ul class="mt-3 list-disc space-y-2 pl-5">
+          <li><strong>Aucun mot de passe client stocké</strong> : vous n’avez pas à créer de compte pour commander une œuvre.</li>
+          <li><strong>Code de suivi haché en SHA-256</strong> : lors d’une commande, un code d’accès aléatoire unique (12 caractères haute entropie) vous est envoyé par email. Seule son empreinte cryptographique SHA-256 est conservée en base de données, jamais le code en clair.</li>
+          <li><strong>Protection anti-bruteforce</strong> : l’accès au suivi de commande (<a href="/suivi" class="underline">/suivi</a>) est protégé par limitation de débit (rate-limiting) et comparaison en temps constant.</li>
+          <li><strong>Aucune donnée bancaire stockée</strong> : aucun numéro de carte bancaire n’est saisi ni conservé sur ce site (règlement par virement bancaire ou PayPal).</li>
+        </ul>
+      </section>
+
+      <section class="border p-6" style="background-color: var(--color-surface); border-color: var(--color-border);">
+        <h2 class="font-display text-2xl font-normal" style="color: var(--color-ink);">2. Responsable de traitement &amp; finalités</h2>
+        <p class="mt-3">
+          <strong>Responsable de traitement :</strong> Nathalie Falck — Entrepreneur individuel (Artiste-Auteur, APE 90.03A), 19 Boulevard de Nancy, 67000 Strasbourg, France (SIREN 429 502 446).
+        </p>
+        <p class="mt-2">
+          <strong>Finalités :</strong> gestion des commandes d’œuvres originales et sur mesure, facturation légale, livraison assurée, réponse aux demandes de contact et assistance IA de l’atelier.
+        </p>
+        <p class="mt-2">
+          <strong>Sous-traitants techniques :</strong> Cloudflare Workers &amp; D1 (hébergement sécurisé), Resend (envoi d’emails transactionnels), Google Gemini API (assistant IA de l’atelier — les échanges publics ne requièrent aucune donnée personnelle). Aucun cookie publicitaire ni traceur tiers n’est déposé.
+        </p>
+        <p class="mt-2">
+          <strong>Durées de conservation :</strong> pièces comptables et factures conservées 10 ans (obligation légale commerciale et fiscale) ; coordonnées de contact et demandes RGPD supprimées sous 3 ans maximum après le dernier échange.
+        </p>
+      </section>
+
+      <section class="border p-6" style="background-color: var(--color-surface); border-color: var(--color-border);">
+        <h2 class="font-display text-2xl font-normal" style="color: var(--color-ink);">3. Exercer vos droits (RGPD)</h2>
+        <p class="mt-2">
+          Conformément au Règlement Général sur la Protection des Données (UE 2016/679), vous disposez d’un droit d’accès, d’export, de rectification et d’effacement de vos données personnelles. Vous pouvez également introduire une réclamation auprès de la CNIL (cnil.fr).
+        </p>
+
+        <form id="rgpd-form" class="mt-6 grid gap-4">
+          <div class="grid gap-1.5">
+            <label for="rgpd-email" class="text-xs uppercase tracking-[0.1em]" style="color: var(--color-slate);">Votre email *</label>
+            <input
+              id="rgpd-email"
+              name="email"
+              type="email"
+              required
+              placeholder="vous@exemple.fr"
+              class="border px-3.5 py-2.5 text-sm"
+              style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);"
+            />
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div class="grid gap-1.5">
+              <label for="rgpd-type" class="text-xs uppercase tracking-[0.1em]" style="color: var(--color-slate);">Type de demande *</label>
+              <select
+                id="rgpd-type"
+                name="request_type"
+                class="border px-3.5 py-2.5 text-sm"
+                style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);"
+              >
+                <option value="export">Accéder / exporter mes données</option>
+                <option value="rectify">Rectifier mes coordonnées</option>
+                <option value="delete">Supprimer mes données</option>
+              </select>
+            </div>
+
+            <div class="grid gap-1.5">
+              <label for="rgpd-order" class="text-xs uppercase tracking-[0.1em]" style="color: var(--color-slate);">N° de commande (optionnel)</label>
+              <input
+                id="rgpd-order"
+                name="order_number"
+                type="text"
+                placeholder="Ex. NF-2026-0011"
+                class="border px-3.5 py-2.5 font-mono text-sm uppercase"
+                style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);"
+              />
+            </div>
+          </div>
+
+          <div class="grid gap-1.5">
+            <label for="rgpd-details" class="text-xs uppercase tracking-[0.1em]" style="color: var(--color-slate);">Précisions (optionnel)</label>
+            <textarea
+              id="rgpd-details"
+              name="details"
+              rows="3"
+              placeholder="Indiquez toute précision utile à votre demande..."
+              class="border px-3.5 py-2.5 text-sm"
+              style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);"
+            ></textarea>
+          </div>
+
+          <p id="rgpd-feedback" class="hidden text-xs"></p>
+
+          <div>
+            <button type="submit" id="rgpd-submit" class="btn-cta w-full sm:w-auto">
+              Envoyer ma demande RGPD
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <script is:inline>
+    (() => {
+      const form = document.getElementById('rgpd-form');
+      const feedback = document.getElementById('rgpd-feedback');
+      const btn = document.getElementById('rgpd-submit');
+
+      form?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (feedback) {
+          feedback.classList.add('hidden');
+          feedback.textContent = '';
+        }
+        if (btn) {
+          btn.setAttribute('disabled', 'true');
+          btn.textContent = 'Envoi en cours...';
+        }
+
+        const fd = new FormData(form);
+        try {
+          const res = await fetch('/api/rgpd/request', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              email: String(fd.get('email') || '').trim(),
+              request_type: String(fd.get('request_type') || 'export'),
+              order_number: String(fd.get('order_number') || '').trim(),
+              details: String(fd.get('details') || '').trim(),
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Erreur lors de l’enregistrement.');
+
+          form.reset();
+          if (feedback) {
+            feedback.className = 'text-xs text-emerald-700';
+            feedback.textContent = `${data.message} (Référence : ${data.reference})`;
+          }
+        } catch (err) {
+          if (feedback) {
+            feedback.className = 'text-xs text-red-700';
+            feedback.textContent = err instanceof Error ? err.message : 'Erreur réseau.';
+          }
+        } finally {
+          if (btn) {
+            btn.removeAttribute('disabled');
+            btn.textContent = 'Envoyer ma demande RGPD';
+          }
+        }
+      });
+    })();
+  </script>
+</Base>

@@ -184,6 +184,15 @@ const defaultFaq = [
         </a>
         <button
           type="button"
+          id="cart-open-btn"
+          class="cursor-pointer rounded-full border px-3.5 py-1 text-[11px] uppercase tracking-[0.1em] transition hover:opacity-80"
+          style="border-color: var(--color-border-strong); color: var(--color-ink);"
+          aria-label="Ouvrir le panier"
+        >
+          Panier (<span id="cart-count">0</span>)
+        </button>
+        <button
+          type="button"
           id="theme-toggle"
           class="cursor-pointer rounded-full border px-3 py-1 text-[11px] uppercase tracking-[0.1em] transition hover:opacity-80"
           style="border-color: var(--color-border-strong); color: var(--color-slate);"
@@ -192,6 +201,15 @@ const defaultFaq = [
           Nuit
         </button>
       </nav>
+      <button
+        type="button"
+        id="cart-open-btn-mobile"
+        class="cursor-pointer rounded-full border px-3 py-1 text-[11px] uppercase tracking-[0.1em] md:hidden"
+        style="border-color: var(--color-border-strong); color: var(--color-ink);"
+        aria-label="Ouvrir le panier"
+      >
+        Panier (<span id="cart-count-mobile">0</span>)
+      </button>
     </div>
   </header>
 
@@ -589,12 +607,15 @@ const defaultFaq = [
               </span>
             </div>
 
-            <div class="mt-6">
-              <button type="button" id="custom-cta" class="btn-cta w-full">
+            <div class="mt-6 grid gap-3">
+              <button type="button" id="custom-add-cart" class="btn-cta w-full">
+                Ajouter cette création au panier
+              </button>
+              <button type="button" id="custom-cta" class="btn-soft w-full">
                 Me renseigner sur cette création
               </button>
-              <p class="mt-3 text-xs" style="color: var(--color-slate-muted);">
-                Gratuit, sans engagement · Réponse personnelle sous 48 h
+              <p class="text-xs" style="color: var(--color-slate-muted);">
+                Sans création de compte · Suivi sécurisé par code unique · Réponse sous 48 h
               </p>
             </div>
           </div>
@@ -773,6 +794,8 @@ const defaultFaq = [
         <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer" class="underline">Facebook</a>
         <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" class="underline">Instagram</a>
         <a href="#faq" class="underline">FAQ</a>
+        <a href="/suivi" class="underline">Suivre ma commande</a>
+        <a href="/donnees-personnelles" class="underline">Données personnelles &amp; RGPD</a>
         <button type="button" id="open-legal-btn" class="cursor-pointer underline">Mentions légales &amp; CGV</button>
       </div>
       <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
@@ -856,6 +879,140 @@ const defaultFaq = [
         </p>
       </div>
     </div>
+  </div>
+
+  <!-- TIROIR PANIER / COMMANDE SANS COMPTE -->
+  <div
+    id="cart-drawer"
+    class="fixed inset-0 z-50 hidden justify-end backdrop-blur-xs"
+    style="background-color: var(--modal-backdrop);"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="cart-drawer-title"
+  >
+    <div
+      class="flex h-full w-full max-w-md flex-col border-l shadow-2xl"
+      style="background-color: var(--color-surface); border-color: var(--color-border-strong);"
+    >
+      <div class="flex items-center justify-between border-b px-6 py-4" style="border-color: var(--color-border);">
+        <div>
+          <h2 id="cart-drawer-title" class="font-display text-2xl font-normal" style="color: var(--color-ink);">
+            Votre sélection
+          </h2>
+          <p class="text-xs" style="color: var(--color-slate-muted);">Pièces uniques &amp; commandes sur mesure</p>
+        </div>
+        <button
+          type="button"
+          id="cart-close-btn"
+          aria-label="Fermer le panier"
+          class="grid h-9 w-9 cursor-pointer place-items-center rounded-full border text-lg"
+          style="border-color: var(--color-border-strong); color: var(--color-ink);"
+        >
+          &times;
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto px-6 py-5">
+        <div id="cart-items-list" class="space-y-3"></div>
+
+        <div id="cart-empty" class="py-10 text-center">
+          <p class="text-sm font-light" style="color: var(--color-slate);">Votre panier est actuellement vide.</p>
+          <p class="mt-2 text-xs" style="color: var(--color-slate-muted);">
+            Ajoutez une œuvre disponible depuis la galerie ou configurez une toile sur mesure.
+          </p>
+        </div>
+
+        <form id="cart-checkout-form" class="mt-6 hidden space-y-4 border-t pt-5" style="border-color: var(--color-border);">
+          <p class="text-xs uppercase tracking-[0.14em]" style="color: var(--color-slate-muted);">
+            Vos coordonnées (sans création de compte)
+          </p>
+          <div class="grid gap-3">
+            <input name="full_name" type="text" required placeholder="Nom complet *" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);" />
+            <input name="email" type="email" required placeholder="Email (pour recevoir votre code de suivi) *" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);" />
+            <input name="phone" type="tel" placeholder="Téléphone (optionnel)" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);" />
+            <input name="address" type="text" required placeholder="Adresse de livraison *" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);" />
+            <div class="grid grid-cols-2 gap-3">
+              <input name="postal_code" type="text" required placeholder="Code postal *" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);" />
+              <input name="city" type="text" required placeholder="Ville *" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);" />
+            </div>
+            <select name="payment_method" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);">
+              <option value="transfer">Virement bancaire (100 % à la commande)</option>
+              <option value="paypal">PayPal (100 % à la commande)</option>
+            </select>
+            <textarea name="notes" rows="2" placeholder="Précisions (retrait atelier, lumière de la pièce...)" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);"></textarea>
+          </div>
+          <p id="cart-checkout-error" class="hidden text-xs text-red-700"></p>
+          <button type="submit" id="cart-submit-btn" class="btn-cta w-full">
+            Valider ma commande
+          </button>
+          <p class="text-[11px] leading-relaxed" style="color: var(--color-slate-muted);">
+            Aucun mot de passe stocké. Vous recevrez un code d’accès unique par email pour retrouver votre commande sur <a href="/suivi" class="underline">/suivi</a>. <a href="/donnees-personnelles" class="underline">Protection des données</a>.
+          </p>
+        </form>
+
+        <div id="cart-checkout-success" class="mt-4 hidden space-y-4 border p-5" style="border-color: var(--color-border-strong); background-color: var(--color-bg-alt);">
+          <p class="text-xs uppercase tracking-[0.16em]" style="color: var(--color-slate-muted);">Commande enregistrée</p>
+          <h3 class="font-display text-2xl font-normal" style="color: var(--color-ink);">
+            Merci pour votre confiance.
+          </h3>
+          <div class="space-y-2 border-y py-3 text-xs" style="border-color: var(--color-border);">
+            <p>Numéro de commande : <strong id="success-order-number" class="font-mono text-sm"></strong></p>
+            <p>Votre code personnel de suivi :</p>
+            <p id="success-access-code" class="border px-3 py-2 text-center font-mono text-base font-semibold tracking-widest" style="background-color: var(--color-surface); border-color: var(--color-border-strong);"></p>
+          </div>
+          <p class="text-xs leading-relaxed" style="color: var(--color-slate);">
+            Conservez ce code (également envoyé par email) : il vous permet de consulter votre commande et vos coordonnées à tout moment sans créer de compte.
+          </p>
+          <a href="/suivi" class="btn-cta block w-full text-center">Accéder au suivi de commande</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Assistant personnel IA discret (bas droite, placé AVANT le script pour liaison DOM immédiate) -->
+  <div class="fixed right-5 bottom-5 z-40 flex flex-col items-end">
+    <div
+      id="chat-panel"
+      class="mb-3 hidden w-[340px] max-w-[calc(100vw-2.5rem)] border shadow-2xl"
+      style="background-color: var(--color-surface); border-color: var(--color-border-strong);"
+      role="dialog"
+      aria-label="Assistant personnel de Nathalie Falck"
+    >
+      <div class="flex items-center justify-between border-b px-4 py-3" style="border-color: var(--color-border);">
+        <div>
+          <p class="font-display text-lg leading-none" style="color: var(--color-ink);">Assistant de l’atelier</p>
+          <p class="mt-0.5 text-[11px]" style="color: var(--color-slate-muted);">IA · Répond sur les œuvres &amp; le sur-mesure</p>
+        </div>
+        <button type="button" id="chat-close" class="cursor-pointer px-2 py-1 text-base" aria-label="Fermer">&times;</button>
+      </div>
+
+      <div id="chat-messages" class="flex max-h-72 flex-col gap-2.5 overflow-y-auto p-4">
+        <div class="mr-auto max-w-[88%] border px-3.5 py-2.5 text-xs leading-relaxed" style="background-color: var(--color-bg-alt); border-color: var(--color-border); color: var(--color-ink);">
+          Bonjour, je suis l’assistant IA de Nathalie Falck. Je peux vous guider parmi les œuvres, préconfigurer un format sur mesure ou transmettre votre message à l’atelier.
+        </div>
+      </div>
+
+      <form id="chat-form" class="flex gap-2 border-t p-3" style="border-color: var(--color-border);">
+        <input
+          id="chat-input"
+          type="text"
+          maxlength="800"
+          placeholder="Ex. Je cherche une toile ronde 100 cm..."
+          class="flex-1 border px-3 py-2 text-xs"
+          style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);"
+        />
+        <button type="submit" class="btn-cta px-3.5 py-2 text-[11px]">Envoyer</button>
+      </form>
+    </div>
+
+    <button
+      type="button"
+      id="chat-toggle"
+      class="btn-cta rounded-full shadow-lg"
+      aria-label="Ouvrir l’assistant de l’atelier"
+    >
+      Parler à l’atelier
+    </button>
   </div>
 
   <script is:inline define:vars={{ artworks, processStages }}>
@@ -1255,7 +1412,13 @@ const defaultFaq = [
               <li class="flex justify-between gap-4"><span style="color: var(--color-slate-muted);">Règlement</span><span class="text-right">Virement bancaire ou PayPal${paypalNote.replace(/</g, '&lt;')}</span></li>
             </ul>
             ${
-              canInquire
+              art.status === 'available'
+                ? `<div class="grid gap-2.5">
+                     <button type="button" id="modal-add-cart-btn" class="btn-cta w-full">Ajouter au panier</button>
+                     <button type="button" id="modal-inquire-btn" class="btn-soft w-full">Me renseigner sur cette œuvre</button>
+                   </div>
+                   <p class="mt-3 text-xs" style="color: var(--color-slate-muted);">Pièce unique · Sans création de compte · Réponse personnelle sous 48 h</p>`
+                : canInquire
                 ? `<button type="button" id="modal-inquire-btn" class="btn-cta w-full">Me renseigner sur cette œuvre</button>
                    <p class="mt-3 text-xs" style="color: var(--color-slate-muted);">Gratuit, sans engagement · Réponse personnelle sous 48 h · Confirmation directe par l’artiste</p>`
                 : `<button type="button" id="modal-inquire-btn" class="btn-soft w-full">Découvrir les œuvres disponibles similaires</button>`
@@ -1289,6 +1452,18 @@ const defaultFaq = [
             mainImg.alt = btn.getAttribute('data-thumb-alt');
             lens.style.backgroundImage = `url('${mainImg.src}')`;
           });
+        });
+
+        document.getElementById('modal-add-cart-btn')?.addEventListener('click', () => {
+          addToCart({
+            key: `art:${art.id}`,
+            type: 'artwork',
+            id: art.id,
+            title: art.title,
+            subtitle: art.formatLabel,
+          });
+          closeModal(artworkModal);
+          openCart();
         });
 
         document.getElementById('modal-inquire-btn')?.addEventListener('click', () => {
@@ -1330,6 +1505,203 @@ const defaultFaq = [
         conf?.classList.add('hidden');
         form?.classList.remove('hidden');
       });
+
+      // Shopping Cart (Caddie) — zero-account checkout
+      const CART_STORAGE_KEY = 'nf-cart-v1';
+      let cartItems = [];
+      try {
+        const raw = localStorage.getItem(CART_STORAGE_KEY);
+        if (raw) cartItems = JSON.parse(raw);
+      } catch {
+        cartItems = [];
+      }
+
+      const cartDrawer = document.getElementById('cart-drawer');
+      const cartItemsList = document.getElementById('cart-items-list');
+      const cartEmpty = document.getElementById('cart-empty');
+      const cartCheckoutForm = document.getElementById('cart-checkout-form');
+      const cartCheckoutError = document.getElementById('cart-checkout-error');
+      const cartCheckoutSuccess = document.getElementById('cart-checkout-success');
+      const cartSubmitBtn = document.getElementById('cart-submit-btn');
+
+      function saveCart() {
+        try {
+          localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
+        } catch { /* ignore */ }
+      }
+
+      function renderCart() {
+        const count = cartItems.length;
+        const c1 = document.getElementById('cart-count');
+        const c2 = document.getElementById('cart-count-mobile');
+        if (c1) c1.textContent = String(count);
+        if (c2) c2.textContent = String(count);
+
+        if (!cartItemsList || !cartEmpty || !cartCheckoutForm) return;
+        cartItemsList.innerHTML = '';
+
+        if (count === 0) {
+          cartEmpty.classList.remove('hidden');
+          cartCheckoutForm.classList.add('hidden');
+          return;
+        }
+
+        cartEmpty.classList.add('hidden');
+        cartCheckoutForm.classList.remove('hidden');
+        cartCheckoutSuccess?.classList.add('hidden');
+
+        cartItems.forEach((item, idx) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-start justify-between gap-3 border p-3.5';
+          row.style.borderColor = 'var(--color-border)';
+          row.style.backgroundColor = 'var(--color-bg-alt)';
+          row.innerHTML = `
+            <div>
+              <p class="text-sm font-medium" style="color: var(--color-ink);">${item.title.replace(/</g, '&lt;')}</p>
+              <p class="mt-0.5 text-xs" style="color: var(--color-slate-muted);">${(item.subtitle || '').replace(/</g, '&lt;')}</p>
+            </div>
+            <button type="button" data-remove-cart="${idx}" class="cursor-pointer text-xs underline" style="color: var(--color-slate-muted);">Retirer</button>
+          `;
+          cartItemsList.appendChild(row);
+        });
+
+        cartItemsList.querySelectorAll('[data-remove-cart]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-remove-cart'));
+            cartItems.splice(idx, 1);
+            saveCart();
+            renderCart();
+          });
+        });
+      }
+
+      function addToCart(item) {
+        if (item.type === 'artwork' && cartItems.some((x) => x.key === item.key)) {
+          return;
+        }
+        cartItems.push(item);
+        saveCart();
+        renderCart();
+      }
+
+      function openCart() {
+        renderCart();
+        if (cartDrawer) {
+          cartDrawer.classList.remove('hidden');
+          cartDrawer.classList.add('flex');
+          document.body.style.overflow = 'hidden';
+        }
+      }
+
+      function closeCart() {
+        if (cartDrawer) {
+          cartDrawer.classList.add('hidden');
+          cartDrawer.classList.remove('flex');
+          document.body.style.overflow = '';
+        }
+      }
+
+      document.getElementById('cart-open-btn')?.addEventListener('click', openCart);
+      document.getElementById('cart-open-btn-mobile')?.addEventListener('click', openCart);
+      document.getElementById('cart-close-btn')?.addEventListener('click', closeCart);
+      cartDrawer?.addEventListener('click', (e) => {
+        if (e.target === cartDrawer) closeCart();
+      });
+
+      document.getElementById('custom-add-cart')?.addEventListener('click', () => {
+        const display = formatSizeDisplay(selectedShape, selectedSize);
+        const shapeLabel = selectedShape === 'rond' ? 'Œuvre ronde' : 'Œuvre carrée';
+        const activeVariant =
+          (VARIANTS[selectedShape] || []).find((v) => v.id === selectedVariantId) || VARIANTS[selectedShape][0];
+        const sizeNum = parseInt(String(selectedSize), 10) || 80;
+        addToCart({
+          key: `custom:${selectedShape}:${activeVariant.id}:${sizeNum}:${Date.now()}`,
+          type: 'custom',
+          shape: selectedShape,
+          variant_name: activeVariant.name,
+          size_label: display,
+          size_cm: sizeNum,
+          title: `Sur mesure · ${activeVariant.name}`,
+          subtitle: `${shapeLabel} · ${display} · Délai 3 à 7 mois`,
+        });
+        openCart();
+      });
+
+      cartCheckoutForm?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!cartCheckoutForm.checkValidity()) {
+          cartCheckoutForm.reportValidity();
+          return;
+        }
+        if (cartCheckoutError) {
+          cartCheckoutError.classList.add('hidden');
+          cartCheckoutError.textContent = '';
+        }
+        if (cartSubmitBtn) {
+          cartSubmitBtn.setAttribute('disabled', 'true');
+          cartSubmitBtn.textContent = 'Enregistrement en cours...';
+        }
+
+        const fd = new FormData(cartCheckoutForm);
+        const payload = {
+          customer: {
+            full_name: String(fd.get('full_name') || '').trim(),
+            email: String(fd.get('email') || '').trim(),
+            phone: String(fd.get('phone') || '').trim(),
+            address: String(fd.get('address') || '').trim(),
+            postal_code: String(fd.get('postal_code') || '').trim(),
+            city: String(fd.get('city') || '').trim(),
+            country: 'FR',
+          },
+          payment_method: String(fd.get('payment_method') || 'transfer'),
+          notes: String(fd.get('notes') || '').trim(),
+          items: cartItems.map((i) =>
+            i.type === 'artwork'
+              ? { type: 'artwork', id: i.id, title: i.title }
+              : {
+                  type: 'custom',
+                  shape: i.shape,
+                  variant_name: i.variant_name,
+                  size_label: i.size_label,
+                  size_cm: i.size_cm,
+                }
+          ),
+        };
+
+        try {
+          const res = await fetch('/api/checkout', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error(data.error || 'Impossible de valider la commande.');
+          }
+          cartItems = [];
+          saveCart();
+          renderCart();
+          cartCheckoutForm.reset();
+          cartEmpty?.classList.add('hidden');
+          const numEl = document.getElementById('success-order-number');
+          const codeEl = document.getElementById('success-access-code');
+          if (numEl) numEl.textContent = data.orderNumber;
+          if (codeEl) codeEl.textContent = data.accessCode;
+          cartCheckoutSuccess?.classList.remove('hidden');
+        } catch (err) {
+          if (cartCheckoutError) {
+            cartCheckoutError.textContent = err instanceof Error ? err.message : 'Erreur réseau.';
+            cartCheckoutError.classList.remove('hidden');
+          }
+        } finally {
+          if (cartSubmitBtn) {
+            cartSubmitBtn.removeAttribute('disabled');
+            cartSubmitBtn.textContent = 'Valider ma commande';
+          }
+        }
+      });
+
+      renderCart();
 
       // Discreet AI Personal Assistant widget
       const chatToggle = document.getElementById('chat-toggle');
@@ -1405,50 +1777,4 @@ const defaultFaq = [
       });
     })();
   </script>
-
-  <!-- Assistant personnel IA discret (bas droite) -->
-  <div class="fixed right-5 bottom-5 z-40">
-    <button
-      type="button"
-      id="chat-toggle"
-      class="btn-cta rounded-full shadow-lg"
-      aria-label="Ouvrir l’assistant de l’atelier"
-    >
-      Parler à l’atelier
-    </button>
-
-    <div
-      id="chat-panel"
-      class="mt-3 hidden w-[340px] max-w-[calc(100vw-2.5rem)] border shadow-2xl"
-      style="background-color: var(--color-surface); border-color: var(--color-border-strong);"
-      role="dialog"
-      aria-label="Assistant personnel de Nathalie Falck"
-    >
-      <div class="flex items-center justify-between border-b px-4 py-3" style="border-color: var(--color-border);">
-        <div>
-          <p class="font-display text-lg leading-none" style="color: var(--color-ink);">Assistant de l’atelier</p>
-          <p class="mt-0.5 text-[11px]" style="color: var(--color-slate-muted);">IA · Répond sur les œuvres &amp; le sur-mesure</p>
-        </div>
-        <button type="button" id="chat-close" class="cursor-pointer px-2 py-1 text-base" aria-label="Fermer">&times;</button>
-      </div>
-
-      <div id="chat-messages" class="flex max-h-72 flex-col gap-2.5 overflow-y-auto p-4">
-        <div class="mr-auto max-w-[88%] border px-3.5 py-2.5 text-xs leading-relaxed" style="background-color: var(--color-bg-alt); border-color: var(--color-border); color: var(--color-ink);">
-          Bonjour, je suis l’assistant IA de Nathalie Falck. Je peux vous guider parmi les œuvres, préconfigurer un format sur mesure ou transmettre votre message à l’atelier.
-        </div>
-      </div>
-
-      <form id="chat-form" class="flex gap-2 border-t p-3" style="border-color: var(--color-border);">
-        <input
-          id="chat-input"
-          type="text"
-          maxlength="800"
-          placeholder="Ex. Je cherche une toile ronde 100 cm..."
-          class="flex-1 border px-3 py-2 text-xs"
-          style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);"
-        />
-        <button type="submit" class="btn-cta px-3.5 py-2 text-[11px]">Envoyer</button>
-      </form>
-    </div>
-  </div>
 </Base>
