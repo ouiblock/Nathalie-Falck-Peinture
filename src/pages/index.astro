@@ -236,6 +236,15 @@ const defaultFaq = [
         </select>
         <button
           type="button"
+          id="theme-toggle-mobile"
+          class="cursor-pointer rounded-full border px-2.5 py-1 text-[11px] uppercase tracking-[0.1em]"
+          style="border-color: var(--color-border-strong); color: var(--color-slate);"
+          aria-label="Changer l’ambiance lumineuse"
+        >
+          Nuit
+        </button>
+        <button
+          type="button"
           id="cart-open-btn-mobile"
           class="cursor-pointer rounded-full border px-3 py-1 text-[11px] uppercase tracking-[0.1em]"
           style="border-color: var(--color-border-strong); color: var(--color-ink);"
@@ -1159,22 +1168,27 @@ const defaultFaq = [
       });
       applyLanguage(currentLang);
 
-      // Theme toggle (no emojis)
-      const themeBtn = document.getElementById('theme-toggle');
+      // Theme toggle (no emojis) — desktop + mobile synced
+      const themeBtns = [
+        document.getElementById('theme-toggle'),
+        document.getElementById('theme-toggle-mobile'),
+      ].filter(Boolean);
       function syncTheme(theme) {
         if (theme === 'night') {
           root.setAttribute('data-theme', 'night');
-          if (themeBtn) themeBtn.textContent = 'Jour';
+          themeBtns.forEach((b) => { b.textContent = 'Jour'; });
         } else {
           root.removeAttribute('data-theme');
-          if (themeBtn) themeBtn.textContent = 'Nuit';
+          themeBtns.forEach((b) => { b.textContent = 'Nuit'; });
         }
       }
       syncTheme(root.getAttribute('data-theme') === 'night' ? 'night' : 'day');
-      themeBtn?.addEventListener('click', () => {
-        const next = root.getAttribute('data-theme') === 'night' ? 'day' : 'night';
-        try { localStorage.setItem('nf-theme', next); } catch { /* ignore */ }
-        syncTheme(next);
+      themeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = root.getAttribute('data-theme') === 'night' ? 'day' : 'night';
+          try { localStorage.setItem('nf-theme', next); } catch { /* ignore */ }
+          syncTheme(next);
+        });
       });
 
       // Scroll reveals + sticky 3-stage progression
