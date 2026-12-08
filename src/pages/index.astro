@@ -495,6 +495,15 @@ const defaultFaq = [
           <p class="mt-4 text-base font-light leading-relaxed" style="color: var(--color-slate);">
             Choisissez la forme, l’univers chromatique et les dimensions. La toile s’ajuste automatiquement aux proportions réelles du mur.
           </p>
+          <div class="mt-5">
+            <button
+              type="button"
+              id="custom-guided-btn"
+              class="btn-soft inline-flex items-center gap-2 text-xs"
+            >
+              <span>Configurer votre œuvre avec notre conseiller →</span>
+            </button>
+          </div>
         </div>
 
         <div class="grid gap-10 lg:grid-cols-[1.18fr_0.82fr] lg:items-start">
@@ -639,6 +648,17 @@ const defaultFaq = [
               <span class="mt-0.5 block" style="color: var(--color-slate-muted);">
                 Tarif : Nous consulter · Délai de réalisation : 3 à 7 mois
               </span>
+            </div>
+
+            <div
+              id="custom-brief-box"
+              class="mt-5 hidden space-y-2 border p-4 text-xs leading-relaxed"
+              style="border-color: var(--color-border-strong); background-color: var(--color-bg-alt); color: var(--color-slate);"
+            >
+              <p class="text-[11px] font-medium uppercase tracking-[0.14em]" style="color: var(--color-ink);">
+                Votre projet préparé avec l’atelier
+              </p>
+              <div id="custom-brief-content" class="space-y-1"></div>
             </div>
 
             <div class="mt-6 grid gap-3">
@@ -1405,6 +1425,51 @@ const defaultFaq = [
       });
       renderConfigurator();
 
+      const customBrief = {
+        room: '',
+        natural_light: '',
+        desired_colors: '',
+        special_requests: '',
+        advice: '',
+      };
+
+      function formatCustomBriefNotes() {
+        const lines = [];
+        if (customBrief.room) lines.push(`Pièce : ${customBrief.room}`);
+        if (customBrief.natural_light) lines.push(`Lumière naturelle : ${customBrief.natural_light}`);
+        if (customBrief.desired_colors) lines.push(`Teintes souhaitées : ${customBrief.desired_colors}`);
+        if (customBrief.special_requests) lines.push(`Demandes particulières : ${customBrief.special_requests}`);
+        return lines.join(' | ');
+      }
+
+      function renderCustomBrief() {
+        const box = document.getElementById('custom-brief-box');
+        const content = document.getElementById('custom-brief-content');
+        if (!box || !content) return;
+        const entries = [
+          ['Pièce', customBrief.room],
+          ['Lumière naturelle', customBrief.natural_light],
+          ['Teintes souhaitées', customBrief.desired_colors],
+          ['Demandes particulières', customBrief.special_requests],
+          ['Conseil de l’atelier', customBrief.advice],
+        ].filter(([, val]) => Boolean(val));
+
+        if (entries.length === 0) {
+          box.classList.add('hidden');
+          return;
+        }
+        content.innerHTML = entries
+          .map(([k, v]) => `<p><strong style="color: var(--color-ink);">${k} :</strong> ${String(v).replace(/</g, '&lt;')}</p>`)
+          .join('');
+        box.classList.remove('hidden');
+
+        // Pre-fill checkout notes if empty
+        const checkoutNotes = document.querySelector('#cart-checkout-form textarea[name="notes"]');
+        if (checkoutNotes && !checkoutNotes.value.trim()) {
+          checkoutNotes.value = formatCustomBriefNotes();
+        }
+      }
+
       document.getElementById('custom-cta')?.addEventListener('click', () => {
         const display = formatSizeDisplay(selectedShape, selectedSize);
         const shapeLabel = selectedShape === 'rond' ? 'Œuvre ronde' : 'Œuvre carrée';
@@ -1412,9 +1477,10 @@ const defaultFaq = [
           (VARIANTS[selectedShape] || []).find((v) => v.id === selectedVariantId) || VARIANTS[selectedShape][0];
         const subj = document.getElementById('c-artwork');
         const msg = document.getElementById('c-message');
+        const briefNotes = formatCustomBriefNotes();
         if (subj) subj.value = `Sur mesure — ${shapeLabel} « ${activeVariant.name} » (${display})`;
         if (msg) {
-          msg.value = `Bonjour Nathalie,\nJe souhaite me renseigner pour une création sur mesure : ${shapeLabel}, univers « ${activeVariant.name} », format ${display}.\nVoici quelques détails sur mon intérieur : `;
+          msg.value = `Bonjour Nathalie,\nJe souhaite me renseigner pour une création sur mesure : ${shapeLabel}, univers « ${activeVariant.name} », format ${display}.${briefNotes ? `\n${briefNotes}` : '\nVoici quelques détails sur mon intérieur : '}`;
         }
         document.getElementById('contact')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
       });
@@ -1847,6 +1913,17 @@ const defaultFaq = [
         chatMessages.scrollTop = chatMessages.scrollHeight;
       }
 
+      document.getElementById('custom-guided-btn')?.addEventListener('click', () => {
+        chatPanel?.classList.remove('hidden');
+        const display = formatSizeDisplay(selectedShape, selectedSize);
+        const shapeLabel = selectedShape === 'rond' ? 'ronde' : 'carrée';
+        appendChatBubble(
+          'assistant',
+          `Avec plaisir ! Partons de votre idée (${shapeLabel} ${display}) ou imaginons-la ensemble. Dans quelle pièce souhaitez-vous l’installer, et comment est la lumière naturelle ?`
+        );
+        chatInput?.focus();
+      });
+
       chatToggle?.addEventListener('click', () => {
         const isHidden = chatPanel?.classList.contains('hidden');
         chatPanel?.classList.toggle('hidden', !isHidden);
@@ -1880,8 +1957,23 @@ const defaultFaq = [
             }
             if (data.action.variantId) selectedVariantId = data.action.variantId;
             if (data.action.size) selectedSize = String(data.action.size);
+            if (data.action.room_backdrop && ROOMS[data.action.room_backdrop]) {
+              selectedRoomKey = data.action.room_backdrop;
+            }
+            if (data.action.room) customBrief.room = data.action.room;
+            if (data.action.natural_light) customBrief.natural_light = data.action.natural_light;
+            if (data.action.desired_colors) customBrief.desired_colors = data.action.desired_colors;
+            if (data.action.special_requests) customBrief.special_requests = data.action.special_requests;
+            if (data.action.advice) customBrief.advice = data.action.advice;
             renderConfigurator();
+            renderCustomBrief();
             document.getElementById('sur-mesure')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+          } else if (data.action?.type === 'submit_custom_request') {
+            if (data.action.room) customBrief.room = data.action.room;
+            if (data.action.natural_light) customBrief.natural_light = data.action.natural_light;
+            if (data.action.desired_colors) customBrief.desired_colors = data.action.desired_colors;
+            if (data.action.special_requests) customBrief.special_requests = data.action.special_requests;
+            renderCustomBrief();
           } else if (data.action?.type === 'scroll_contact') {
             const subj = document.getElementById('c-artwork');
             const cmsg = document.getElementById('c-message');
