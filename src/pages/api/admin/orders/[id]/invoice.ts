@@ -109,12 +109,14 @@ export const POST: APIRoute = async ({ params, locals, redirect }) => {
 
   const html = renderInvoiceHtml(templateData);
   const text = renderInvoiceText(templateData);
-  const r2Key = `invoices/${invoiceNumber}.html`;
+  const r2Key = env.MEDIA ? `invoices/${invoiceNumber}.html` : null;
 
-  await env.MEDIA.put(r2Key, html, {
-    httpMetadata: { contentType: 'text/html; charset=utf-8' },
-  });
-  await env.DB.prepare('UPDATE invoices SET r2_key = ?2 WHERE id = ?1').bind(invoiceId, r2Key).run();
+  if (env.MEDIA && r2Key) {
+    await env.MEDIA.put(r2Key, html, {
+      httpMetadata: { contentType: 'text/html; charset=utf-8' },
+    });
+    await env.DB.prepare('UPDATE invoices SET r2_key = ?2 WHERE id = ?1').bind(invoiceId, r2Key).run();
+  }
 
   const subject = `Facture ${invoiceNumber} — Nathalie Falck (Commande ${detail.order.number})`;
   const mailResult = await mailProvider.send({

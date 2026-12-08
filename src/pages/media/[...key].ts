@@ -7,6 +7,9 @@ export const GET: APIRoute = async ({ params }) => {
     return new Response('Invalid key', { status: 400 });
   }
 
+  if (!env.MEDIA) {
+    return new Response('Media storage not configured', { status: 404 });
+  }
   const object = await env.MEDIA.get(rawKey);
   if (!object) {
     return new Response('Not found', { status: 404 });

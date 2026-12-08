@@ -11,46 +11,24 @@
     "enabled": true
   },
   "vars": {
-    "ENVIRONMENT": "development",
-    "SITE_URL": "http://localhost:4321",
+    "ENVIRONMENT": "production",
+    "SITE_URL": "https://nathaliefalck.fr",
     "MAIL_FROM": "atelier@nathaliefalck.fr"
   },
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "nf-db-local",
-      "database_id": "REPLACE_ME_D1_ID",
+      "database_name": "nf-db",
+      "database_id": "f2dfe5f4-030c-46e1-9f04-0a2b8ee0fd3a",
       "migrations_dir": "migrations"
-    }
-  ],
-  "r2_buckets": [
-    {
-      "binding": "MEDIA",
-      "bucket_name": "nf-media-local"
     }
   ],
   "kv_namespaces": [
     {
       "binding": "CONFIG",
-      "id": "REPLACE_ME_KV_ID"
+      "id": "78216f55e25f42fcb7f7fc5328f5f365"
     }
   ],
-  "queues": {
-    "producers": [
-      {
-        "binding": "JOBS",
-        "queue": "nf-jobs"
-      }
-    ],
-    "consumers": [
-      {
-        "queue": "nf-jobs",
-        "max_batch_size": 10,
-        "max_retries": 5,
-        "dead_letter_queue": "nf-jobs-dlq"
-      }
-    ]
-  },
   "ratelimits": [
     {
       "name": "RATE_LIMITER",
@@ -74,21 +52,15 @@
       "d1_databases": [
         {
           "binding": "DB",
-          "database_name": "nf-db-preview",
-          "database_id": "REPLACE_ME_PREVIEW_D1_ID",
+          "database_name": "nf-db",
+          "database_id": "f2dfe5f4-030c-46e1-9f04-0a2b8ee0fd3a",
           "migrations_dir": "migrations"
-        }
-      ],
-      "r2_buckets": [
-        {
-          "binding": "MEDIA",
-          "bucket_name": "nf-media-preview"
         }
       ],
       "kv_namespaces": [
         {
           "binding": "CONFIG",
-          "id": "REPLACE_ME_PREVIEW_KV_ID"
+          "id": "78216f55e25f42fcb7f7fc5328f5f365"
         }
       ]
     },
@@ -101,21 +73,15 @@
       "d1_databases": [
         {
           "binding": "DB",
-          "database_name": "nf-db-prod",
-          "database_id": "REPLACE_ME_PROD_D1_ID",
+          "database_name": "nf-db",
+          "database_id": "f2dfe5f4-030c-46e1-9f04-0a2b8ee0fd3a",
           "migrations_dir": "migrations"
-        }
-      ],
-      "r2_buckets": [
-        {
-          "binding": "MEDIA",
-          "bucket_name": "nf-media-prod"
         }
       ],
       "kv_namespaces": [
         {
           "binding": "CONFIG",
-          "id": "REPLACE_ME_PROD_KV_ID"
+          "id": "78216f55e25f42fcb7f7fc5328f5f365"
         }
       ]
     }

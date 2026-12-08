@@ -3,7 +3,7 @@ import '@/styles/global.css';
 
 interface Props {
   title: string;
-  activeNav?: 'dashboard' | 'artworks' | 'orders' | 'invoices' | 'faq' | 'blog' | 'assistant' | 'settings';
+  activeNav?: 'dashboard' | 'artworks' | 'orders' | 'custom' | 'invoices' | 'faq' | 'blog' | 'assistant' | 'settings';
 }
 
 const { title, activeNav = 'dashboard' } = Astro.props;
@@ -13,6 +13,7 @@ const navItems = [
   { key: 'dashboard', label: 'Tableau de bord', href: '/admin' },
   { key: 'artworks', label: 'Œuvres', href: '/admin/oeuvres' },
   { key: 'orders', label: 'Commandes', href: '/admin/commandes' },
+  { key: 'custom', label: 'Sur mesure', href: '/admin/demandes' },
   { key: 'invoices', label: 'Factures', href: '/admin/factures' },
   { key: 'blog', label: 'Blog & SEO', href: '/admin/blog' },
   { key: 'faq', label: 'FAQ', href: '/admin/faq' },
@@ -28,6 +29,7 @@ const navItems = [
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
     <title>{title} — Atelier Nathalie Falck</title>
+    <link rel="icon" type="image/png" href="/favicon.png" />
     <script is:inline>
       try {
         const saved = localStorage.getItem('nf-theme');
@@ -46,7 +48,7 @@ const navItems = [
       >
         <div class="flex items-center justify-between border-b px-5 py-4" style="border-color: var(--color-border);">
           <a href="/admin" class="inline-flex items-center gap-2.5">
-            <span class="h-5 w-5 rounded-full border" style="border-color: var(--color-gold-decor);" aria-hidden="true"></span>
+            <img src="/demo/hero-artwork-white.jpg" alt="" width="28" height="28" class="h-7 w-7 rounded-full border object-cover" style="border-color: var(--color-gold-decor);" />
             <span class="font-display text-xl font-medium">Atelier Falck</span>
           </a>
           <button

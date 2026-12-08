@@ -1,0 +1,171 @@
+---
+import { env } from 'cloudflare:workers';
+import Admin from '@/layouts/Admin.astro';
+
+interface CustomRequestRow {
+  id: string;
+  client_name: string;
+  client_email: string;
+  shape: string;
+  variant_name: string;
+  dimensions: string;
+  room: string;
+  natural_light: string;
+  desired_colors: string;
+  special_requests: string;
+  status: string;
+  artist_reply: string;
+  created_at: string;
+  replied_at: string | null;
+}
+
+const statusFilter = Astro.url.searchParams.get('status') ?? '';
+const flashMsg = Astro.url.searchParams.get('msg') ?? '';
+
+const query = statusFilter
+  ? env.DB.prepare('SELECT * FROM custom_requests WHERE status = ?1 ORDER BY created_at DESC LIMIT 100').bind(
+      statusFilter
+    )
+  : env.DB.prepare('SELECT * FROM custom_requests ORDER BY created_at DESC LIMIT 100');
+
+const res = await query.all<CustomRequestRow>();
+const requests = res.results ?? [];
+
+const STATUS_LABELS: Record<string, string> = {
+  pending: 'À valider',
+  approved: 'Validée',
+  rejected: 'Déclinée / à ajuster',
+  replied: 'Répondue',
+};
+---
+
+<Admin title="Demandes sur mesure" activeNav="custom">
+  {flashMsg && (
+    <div
+      class="mb-6 border p-4 text-sm"
+      style="background: var(--color-surface); border-color: var(--color-border-strong); color: var(--color-ink);"
+    >
+      {flashMsg}
+    </div>
+  )}
+
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+    <p class="text-sm font-light" style="color: var(--color-slate);">
+      Briefs sur mesure recueillis par l’assistant de l’atelier (pièce, lumière, teintes, demandes particulières).
+    </p>
+    <div class="flex flex-wrap gap-2">
+      {[
+        { key: '', label: 'Toutes' },
+        { key: 'pending', label: 'À valider' },
+        { key: 'approved', label: 'Validées' },
+        { key: 'replied', label: 'Répondues' },
+        { key: 'rejected', label: 'Déclinées' },
+      ].map((tab) => (
+        <a
+          href={tab.key ? `/admin/demandes?status=${tab.key}` : '/admin/demandes'}
+          class="border px-3 py-1.5 text-xs uppercase tracking-wider"
+          style={
+            statusFilter === tab.key
+              ? 'background: var(--btn-primary-bg); color: var(--btn-primary-ink); border-color: var(--btn-primary-bg);'
+              : 'border-color: var(--color-border); color: var(--color-slate);'
+          }
+        >
+          {tab.label}
+        </a>
+      ))}
+    </div>
+  </div>
+
+  {requests.length === 0 ? (
+    <div class="border p-8 text-center text-sm" style="background: var(--color-surface); border-color: var(--color-border); color: var(--color-slate-muted);">
+      Aucune demande sur mesure dans cette catégorie pour le moment.
+    </div>
+  ) : (
+    <div class="space-y-6">
+      {requests.map((req) => (
+        <article class="border p-6" style="background: var(--color-surface); border-color: var(--color-border);">
+          <div class="flex flex-wrap items-start justify-between gap-4 border-b pb-4" style="border-color: var(--color-border);">
+            <div>
+              <p class="text-xs uppercase tracking-[0.14em]" style="color: var(--color-slate-muted);">
+                {req.created_at.slice(0, 10)} · {req.shape === 'carre' ? 'Format carré' : 'Format rond'}
+                {req.variant_name ? ` · ${req.variant_name}` : ''}
+                {req.dimensions ? ` · ${req.dimensions}` : ''}
+              </p>
+              <h2 class="mt-1 font-display text-2xl font-normal" style="color: var(--color-ink);">
+                {req.client_name || 'Visiteur'} — <span class="text-base font-sans">{req.client_email}</span>
+              </h2>
+            </div>
+            <span
+              class="rounded-full border px-3.5 py-1 text-xs font-medium"
+              style="border-color: var(--color-border-strong); background: var(--color-bg-alt); color: var(--color-ink);"
+            >
+              {STATUS_LABELS[req.status] ?? req.status}
+            </span>
+          </div>
+
+          <div class="mt-4 grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
+            <div class="border p-3" style="border-color: var(--color-border); background: var(--color-bg-alt);">
+              <p class="text-[11px] uppercase tracking-wider" style="color: var(--color-slate-muted);">Pièce / Espace</p>
+              <p class="mt-1 font-light">{req.room || 'Non précisé'}</p>
+            </div>
+            <div class="border p-3" style="border-color: var(--color-border); background: var(--color-bg-alt);">
+              <p class="text-[11px] uppercase tracking-wider" style="color: var(--color-slate-muted);">Lumière naturelle</p>
+              <p class="mt-1 font-light">{req.natural_light || 'Non précisée'}</p>
+            </div>
+            <div class="border p-3" style="border-color: var(--color-border); background: var(--color-bg-alt);">
+              <p class="text-[11px] uppercase tracking-wider" style="color: var(--color-slate-muted);">Teintes souhaitées</p>
+              <p class="mt-1 font-light">{req.desired_colors || 'À définir'}</p>
+            </div>
+            <div class="border p-3" style="border-color: var(--color-border); background: var(--color-bg-alt);">
+              <p class="text-[11px] uppercase tracking-wider" style="color: var(--color-slate-muted);">Demandes particulières</p>
+              <p class="mt-1 font-light">{req.special_requests || 'Aucune'}</p>
+            </div>
+          </div>
+
+          <form method="POST" action={`/api/admin/demandes/${req.id}`} class="mt-5 space-y-3 border-t pt-4" style="border-color: var(--color-border);">
+            <label class="block text-xs uppercase tracking-wider" style="color: var(--color-slate);">
+              Message personnalisé envoyé par email au client (avec récapitulatif mis en page)
+            </label>
+            <textarea
+              name="artist_reply"
+              rows="3"
+              placeholder="Laissez vide pour utiliser le message type adapté, ou rédigez votre réponse personnelle..."
+              class="w-full border px-3.5 py-2.5 text-sm"
+              style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);"
+            >{req.artist_reply}</textarea>
+
+            <div class="flex flex-wrap gap-3">
+              <button
+                type="submit"
+                name="action"
+                value="approved"
+                class="cursor-pointer px-4 py-2 text-xs font-medium uppercase tracking-wider"
+                style="background: var(--btn-primary-bg); color: var(--btn-primary-ink);"
+              >
+                Valider &amp; envoyer le mail
+              </button>
+              <button
+                type="submit"
+                name="action"
+                value="replied"
+                class="cursor-pointer border px-4 py-2 text-xs font-medium uppercase tracking-wider"
+                style="border-color: var(--color-border-strong); color: var(--color-ink);"
+              >
+                Répondre par mail
+              </button>
+              <button
+                type="submit"
+                name="action"
+                value="rejected"
+                class="cursor-pointer border px-4 py-2 text-xs uppercase tracking-wider text-red-700"
+                style="border-color: var(--color-border-strong);"
+              >
+                Invalider &amp; notifier
+              </button>
+            </div>
+          </form>
+        </article>
+      ))}
+    </div>
+  )}
+</Admin>

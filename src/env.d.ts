@@ -13,6 +13,7 @@ declare global {
     GEMINI_API_KEY?: string;
     GEMINI_MODEL?: string;
     GOOGLE_CLOUD_PROJECT?: string;
+    MEDIA?: R2Bucket;
   }
 
   namespace Cloudflare {
@@ -25,6 +26,7 @@ declare global {
       GEMINI_API_KEY?: string;
       GEMINI_MODEL?: string;
       GOOGLE_CLOUD_PROJECT?: string;
+      MEDIA?: R2Bucket;
     }
   }
 
