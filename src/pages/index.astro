@@ -442,7 +442,7 @@ const defaultFaq = [
         </div>
 
         <div class="grid gap-10 lg:grid-cols-[1.18fr_0.82fr] lg:items-start">
-          <!-- Scène intérieure interactive à proportions réelles + loupe au survol -->
+          <!-- Scène intérieure interactive à proportions réelles + aperçu matière au survol -->
           <div>
             <div
               id="room-stage"
@@ -456,25 +456,30 @@ const defaultFaq = [
                 alt="Intérieur sobre Galerie Lumineuse"
                 class="h-full w-full object-cover transition-opacity duration-300"
               />
-              <img
-                id="room-artwork"
-                src="/demo/configurator/rond-2.png"
-                alt="Aperçu de l’œuvre sur mesure au mur"
-                class="absolute aspect-square cursor-zoom-in object-contain transition-[width,top,left] duration-300 ease-out"
-                style="left: 50%; top: 42%; width: 28%; transform: translate(-50%, -50%); filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.34));"
-              />
               <div
-                id="room-loupe"
-                aria-hidden="true"
-                class="pointer-events-none absolute z-20 hidden h-44 w-44 rounded-full border-2 bg-no-repeat shadow-2xl"
-                style="border-color: rgba(255, 255, 255, 0.85); background-color: var(--color-bg-alt);"
-              ></div>
+                id="room-artwork-wrap"
+                class="group absolute aspect-square cursor-pointer overflow-hidden rounded-full transition-[width,top,left] duration-300 ease-out"
+                style="left: 50%; top: 41%; width: 31.6%; transform: translate(-50%, -50%); filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.34));"
+              >
+                <img
+                  id="room-artwork"
+                  src="/demo/configurator/rond-2.png"
+                  alt="Aperçu de l’œuvre sur mesure au mur"
+                  class="h-full w-full object-contain transition-all duration-500 ease-out group-hover:scale-105 group-hover:opacity-0"
+                />
+                <img
+                  id="room-artwork-texture"
+                  src="/demo/detail-matiere-3.jpg"
+                  alt="Aperçu de la matière et des reliefs de l’œuvre"
+                  class="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover opacity-0 transition-all duration-500 ease-out group-hover:scale-110 group-hover:opacity-100"
+                />
+              </div>
               <span
                 id="room-scale-badge"
                 class="pointer-events-none absolute bottom-3 left-3 border px-2.5 py-1 text-[11px] tracking-wide backdrop-blur-sm"
                 style="background-color: var(--badge-bg); border-color: var(--color-border); color: var(--color-ink);"
               >
-                Échelle réaliste · Canapé 210 cm · Toile Ø 80 cm
+                Échelle réaliste · Canapé 185 cm · Toile Ø 80 cm
               </span>
             </div>
 
@@ -913,29 +918,29 @@ const defaultFaq = [
         document.querySelectorAll('[data-reveal]').forEach((el) => el.classList.add('is-visible'));
       }
 
-      // Custom artwork configurator (9 round + 3 square variants, 3 zoomed proportional interiors)
+      // Custom artwork configurator (9 round + 3 square variants, recalibrated real-world cm proportions)
       const ROOMS = {
         galerie: {
           label: 'Galerie lumineuse',
           src: '/demo/configurator/room-galerie.jpg',
-          wallWidthCm: 286,
-          refLabel: 'Canapé 210 cm',
+          wallWidthCm: 253,
+          refLabel: 'Canapé 185 cm',
           centerX: 50,
           furnitureTopPct: 71,
         },
         haussmann: {
           label: 'Haussmannien',
           src: '/demo/configurator/room-haussmann.jpg',
-          wallWidthCm: 266,
-          refLabel: 'Console 180 cm',
+          wallWidthCm: 242,
+          refLabel: 'Console 160 cm',
           centerX: 50,
           furnitureTopPct: 71,
         },
         nuit: {
           label: 'Nuit & Ardoise',
           src: '/demo/configurator/room-nuit.jpg',
-          wallWidthCm: 281,
-          refLabel: 'Banc 180 cm',
+          wallWidthCm: 250,
+          refLabel: 'Banc 160 cm',
           centerX: 50,
           furnitureTopPct: 82,
         },
@@ -943,20 +948,20 @@ const defaultFaq = [
 
       const VARIANTS = {
         rond: [
-          { id: 'rond-1', name: 'Lagon Polaire', src: '/demo/configurator/rond-1.png' },
-          { id: 'rond-2', name: 'Écume & Or', src: '/demo/configurator/rond-2.png' },
-          { id: 'rond-3', name: 'Azur Profond', src: '/demo/configurator/rond-3.png' },
-          { id: 'rond-4', name: 'Terre Émeraude', src: '/demo/configurator/rond-4.png' },
-          { id: 'rond-5', name: 'Relief Solaire', src: '/demo/configurator/rond-5.png' },
-          { id: 'rond-6', name: 'Continent d’Or', src: '/demo/configurator/rond-6.png' },
-          { id: 'rond-7', name: 'Ocre & Océan', src: '/demo/configurator/rond-7.png' },
-          { id: 'rond-8', name: 'Souffle Boréal', src: '/demo/configurator/rond-8.png' },
-          { id: 'rond-9', name: 'Terre Cuivrée', src: '/demo/configurator/rond-9.png' },
+          { id: 'rond-1', name: 'Lagon Polaire', src: '/demo/configurator/rond-1.png', texture: '/demo/detail-matiere-3.jpg' },
+          { id: 'rond-2', name: 'Écume & Or', src: '/demo/configurator/rond-2.png', texture: '/demo/detail-matiere-3.jpg' },
+          { id: 'rond-3', name: 'Azur Profond', src: '/demo/configurator/rond-3.png', texture: '/demo/detail-matiere-1.jpg' },
+          { id: 'rond-4', name: 'Terre Émeraude', src: '/demo/configurator/rond-4.png', texture: '/demo/detail-matiere-2.jpg' },
+          { id: 'rond-5', name: 'Relief Solaire', src: '/demo/configurator/rond-5.png', texture: '/demo/detail-matiere-1.jpg' },
+          { id: 'rond-6', name: 'Continent d’Or', src: '/demo/configurator/rond-6.png', texture: '/demo/detail-matiere-2.jpg' },
+          { id: 'rond-7', name: 'Ocre & Océan', src: '/demo/configurator/rond-7.png', texture: '/demo/detail-matiere-1.jpg' },
+          { id: 'rond-8', name: 'Souffle Boréal', src: '/demo/configurator/rond-8.png', texture: '/demo/detail-matiere-3.jpg' },
+          { id: 'rond-9', name: 'Terre Cuivrée', src: '/demo/configurator/rond-9.png', texture: '/demo/detail-matiere-1.jpg' },
         ],
         carre: [
-          { id: 'carre-1', name: 'Halo Doré', src: '/demo/configurator/carre-1.png' },
-          { id: 'carre-2', name: 'Sphère de Glace', src: '/demo/configurator/carre-2.png' },
-          { id: 'carre-3', name: 'Nuit Étoilée', src: '/demo/configurator/carre-3.png' },
+          { id: 'carre-1', name: 'Halo Doré', src: '/demo/configurator/carre-1.png', texture: '/demo/detail-matiere-2.jpg' },
+          { id: 'carre-2', name: 'Sphère de Glace', src: '/demo/configurator/carre-2.png', texture: '/demo/detail-matiere-3.jpg' },
+          { id: 'carre-3', name: 'Nuit Étoilée', src: '/demo/configurator/carre-3.png', texture: '/demo/detail-matiere-1.jpg' },
         ],
       };
 
@@ -975,7 +980,9 @@ const defaultFaq = [
       const variantGridEl = document.getElementById('custom-variant-grid');
       const variantNameEl = document.getElementById('custom-variant-name');
       const roomBackdropEl = document.getElementById('room-backdrop');
+      const roomArtworkWrapEl = document.getElementById('room-artwork-wrap');
       const roomArtworkEl = document.getElementById('room-artwork');
+      const roomArtworkTextureEl = document.getElementById('room-artwork-texture');
       const roomScaleBadgeEl = document.getElementById('room-scale-badge');
       const summaryEl = document.getElementById('custom-summary');
 
@@ -1059,30 +1066,37 @@ const defaultFaq = [
           });
         }
 
-        // Update proportional room preview (exact cm / wallWidthCm + curatorial hanging height)
+        // Update proportional room preview (recalibrated cm / wallWidthCm + hover texture)
         const sizeCm = parseWidthCm(selectedSize);
-        const widthPct = Math.min(48, Math.max(15, (sizeCm / room.wallWidthCm) * 100));
+        const widthPct = Math.min(49, Math.max(19, (sizeCm / room.wallWidthCm) * 100));
         const heightPct = widthPct * (4 / 3);
-        // Keep natural bottom clearance above furniture (approx 22-30 cm) while never touching ceiling
-        const bottomGapPct = sizeCm <= 60 ? 13 : sizeCm <= 90 ? 10 : 7;
+        const bottomGapPct = sizeCm <= 60 ? 11 : sizeCm <= 90 ? 8 : 5;
         const idealCenterY = room.furnitureTopPct - bottomGapPct - heightPct / 2;
-        const centerY = Math.max(heightPct / 2 + 4, Math.min(room.furnitureTopPct - 6 - heightPct / 2, idealCenterY));
+        const centerY = Math.max(heightPct / 2 + 3, Math.min(room.furnitureTopPct - 4 - heightPct / 2, idealCenterY));
         const display = formatSizeDisplay(selectedShape, selectedSize);
 
         if (roomBackdropEl) {
           roomBackdropEl.src = room.src;
           roomBackdropEl.alt = `Intérieur ${room.label}`;
         }
-        if (roomArtworkEl) {
-          roomArtworkEl.src = activeVariant.src;
-          roomArtworkEl.alt = `${activeVariant.name} (${display}) en situation`;
-          roomArtworkEl.style.left = `${room.centerX}%`;
-          roomArtworkEl.style.top = `${centerY.toFixed(1)}%`;
-          roomArtworkEl.style.width = `${widthPct.toFixed(1)}%`;
-          roomArtworkEl.style.filter =
+        if (roomArtworkWrapEl) {
+          roomArtworkWrapEl.style.left = `${room.centerX}%`;
+          roomArtworkWrapEl.style.top = `${centerY.toFixed(1)}%`;
+          roomArtworkWrapEl.style.width = `${widthPct.toFixed(1)}%`;
+          roomArtworkWrapEl.classList.toggle('rounded-full', selectedShape === 'rond');
+          roomArtworkWrapEl.classList.toggle('rounded-none', selectedShape === 'carre');
+          roomArtworkWrapEl.style.filter =
             selectedShape === 'rond'
               ? 'drop-shadow(0 16px 24px rgba(0, 0, 0, 0.36))'
               : 'drop-shadow(0 18px 28px rgba(0, 0, 0, 0.42))';
+        }
+        if (roomArtworkEl) {
+          roomArtworkEl.src = activeVariant.src;
+          roomArtworkEl.alt = `${activeVariant.name} (${display}) en situation`;
+        }
+        if (roomArtworkTextureEl) {
+          roomArtworkTextureEl.src = activeVariant.texture;
+          roomArtworkTextureEl.alt = `Détail matière de ${activeVariant.name}`;
         }
         if (roomScaleBadgeEl) {
           roomScaleBadgeEl.textContent = `Échelle réaliste · ${room.refLabel} · Toile ${display}`;
@@ -1107,35 +1121,6 @@ const defaultFaq = [
         });
       });
       renderConfigurator();
-
-      // Hover zoom loupe on ALL round & square artworks in the configurator
-      const roomStageEl = document.getElementById('room-stage');
-      const roomLoupeEl = document.getElementById('room-loupe');
-      if (roomStageEl && roomArtworkEl && roomLoupeEl) {
-        const zoomFactor = 2.8;
-        roomArtworkEl.addEventListener('pointermove', (e) => {
-          const artRect = roomArtworkEl.getBoundingClientRect();
-          const stageRect = roomStageEl.getBoundingClientRect();
-          const relX = e.clientX - artRect.left;
-          const relY = e.clientY - artRect.top;
-          if (relX < 0 || relY < 0 || relX > artRect.width || relY > artRect.height) {
-            roomLoupeEl.classList.add('hidden');
-            return;
-          }
-          const lensSize = 176;
-          const posX = e.clientX - stageRect.left - lensSize / 2;
-          const posY = e.clientY - stageRect.top - lensSize / 2;
-          roomLoupeEl.style.backgroundImage = `url('${roomArtworkEl.src}')`;
-          roomLoupeEl.style.backgroundSize = `${artRect.width * zoomFactor}px ${artRect.height * zoomFactor}px`;
-          roomLoupeEl.style.backgroundPosition = `${-(relX * zoomFactor - lensSize / 2)}px ${-(relY * zoomFactor - lensSize / 2)}px`;
-          roomLoupeEl.style.left = `${posX}px`;
-          roomLoupeEl.style.top = `${posY}px`;
-          roomLoupeEl.classList.remove('hidden');
-        });
-        roomArtworkEl.addEventListener('pointerleave', () => {
-          roomLoupeEl.classList.add('hidden');
-        });
-      }
 
       document.getElementById('custom-cta')?.addEventListener('click', () => {
         const display = formatSizeDisplay(selectedShape, selectedSize);
