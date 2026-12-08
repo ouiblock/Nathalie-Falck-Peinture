@@ -18,6 +18,7 @@ const SECTIONS = [
     id: 'toiles',
     title: '2. Vos toiles, formats, dimensions & tarifs',
     fields: [
+      { name: 'collections_en_stock', label: 'Vos collections / séries actuelles et les toiles en stock disponibles immédiatement à la vente', placeholder: 'Listez les noms de vos collections et les toiles actuellement en stock (Titre, collection, format/dimensions, prix, photos HD disponibles)...', rows: 5 },
       { name: 'formats_dimensions', label: 'Quels formats et dimensions exactes proposez-vous ? (ronds, carrés, rectangles, triptyques…)', placeholder: 'Ex. Ronds : Ø 50, 80, 100, 120 cm ; Carrés : 60×60, 80×80, 100×100, 120×120 cm...', rows: 3 },
       { name: 'grille_tarifaire', label: 'Grille tarifaire ou fourchettes de prix par format / dimension', placeholder: 'Ex. Ø 80 cm : ... €, Ø 100 cm : ... €, 100×100 cm : ... €', rows: 4 },
       { name: 'affichage_prix', label: 'Souhaitez-vous afficher les prix publiquement ou garder « Nous consulter » (ou selon les œuvres) ?', placeholder: 'Ex. prix affichés sur les œuvres disponibles, « Nous consulter » sur le sur-mesure...', rows: 2 },
