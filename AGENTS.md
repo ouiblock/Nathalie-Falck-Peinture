@@ -11,7 +11,7 @@ Langue du site/emails : français. Code, commentaires, commits : anglais. Projet
 - Bindings via `import { env } from "cloudflare:workers"` : D1 (DB), R2 (MEDIA), KV (CONFIG), Queues (JOBS)
 - Admin : Cloudflare Access + passkeys/TOTP, JWT vérifié dans src/middleware.ts
 - Paiements : Stripe Checkout, PayPal Orders v2 (fetch serveur), virement bancaire manuel
-- Emails : interface MailProvider (Sender). Notifications artiste : email + dashboard + Web Push
+- Emails : interface MailProvider (Resend). Notifications artiste : email + dashboard + Web Push
 - IA : Gemini Flash-Lite via AI Gateway, modèle dans GEMINI_MODEL
 
 ## Règles absolues
