@@ -10,6 +10,9 @@ declare global {
     CF_ACCESS_TEAM_DOMAIN?: string;
     CF_ACCESS_AUD?: string;
     DEV_ADMIN_BYPASS?: string;
+    GEMINI_API_KEY?: string;
+    GEMINI_MODEL?: string;
+    GOOGLE_CLOUD_PROJECT?: string;
   }
 
   namespace Cloudflare {
@@ -19,6 +22,9 @@ declare global {
       CF_ACCESS_TEAM_DOMAIN?: string;
       CF_ACCESS_AUD?: string;
       DEV_ADMIN_BYPASS?: string;
+      GEMINI_API_KEY?: string;
+      GEMINI_MODEL?: string;
+      GOOGLE_CLOUD_PROJECT?: string;
     }
   }
 

@@ -104,6 +104,41 @@ export async function listFaqItems(db: D1Database, onlyPublished = false): Promi
   return results;
 }
 
+export interface BlogPostRow {
+  id: string;
+  slug: string;
+  title: string;
+  excerpt: string;
+  content: string;
+  cover_r2_key: string | null;
+  cover_alt: string;
+  seo_title: string;
+  seo_description: string;
+  status: 'draft' | 'published';
+  published_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export async function listBlogPosts(db: D1Database, onlyPublished = false): Promise<BlogPostRow[]> {
+  const sql = onlyPublished
+    ? "SELECT * FROM blog_posts WHERE status = 'published' ORDER BY published_at DESC, created_at DESC"
+    : 'SELECT * FROM blog_posts ORDER BY created_at DESC';
+  const { results } = await db.prepare(sql).all<BlogPostRow>();
+  return results;
+}
+
+export async function getBlogPostById(db: D1Database, id: string): Promise<BlogPostRow | null> {
+  return db.prepare('SELECT * FROM blog_posts WHERE id = ?1').bind(id).first<BlogPostRow>();
+}
+
+export async function getBlogPostBySlug(db: D1Database, slug: string): Promise<BlogPostRow | null> {
+  return db
+    .prepare("SELECT * FROM blog_posts WHERE slug = ?1 AND status = 'published'")
+    .bind(slug)
+    .first<BlogPostRow>();
+}
+
 export async function listArtworks(db: D1Database, status?: ArtworkStatus): Promise<ArtworkRow[]> {
   const query = status
     ? `SELECT a.*, (SELECT r2_key FROM artwork_images WHERE artwork_id = a.id ORDER BY position ASC LIMIT 1) AS primary_image,

@@ -72,6 +72,24 @@ export const faqInputSchema = z.object({
 
 export type FaqInput = z.infer<typeof faqInputSchema>;
 
+export const blogPostInputSchema = z.object({
+  title: z.string().trim().min(3, 'Titre requis').max(180),
+  slug: z
+    .string()
+    .trim()
+    .min(2)
+    .max(180)
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Slug invalide'),
+  excerpt: z.string().trim().max(400).default(''),
+  content: z.string().trim().min(10, 'Contenu requis').max(20000),
+  cover_alt: z.string().trim().max(240).default(''),
+  seo_title: z.string().trim().max(120).default(''),
+  seo_description: z.string().trim().max(320).default(''),
+  status: z.enum(['draft', 'published']).default('draft'),
+});
+
+export type BlogPostInput = z.infer<typeof blogPostInputSchema>;
+
 export const ALLOWED_ORDER_TRANSITIONS: Record<OrderStatus, readonly OrderStatus[]> = {
   pending_payment: ['paid', 'cancelled'],
   awaiting_transfer: ['paid', 'payment_mismatch', 'cancelled'],

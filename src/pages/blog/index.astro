@@ -1,0 +1,63 @@
+---
+import { env } from 'cloudflare:workers';
+import Base from '@/layouts/Base.astro';
+import { listBlogPosts } from '@/lib/db';
+
+const posts = await listBlogPosts(env.DB, true);
+---
+
+<Base
+  title="Journal d’atelier — Nathalie Falck"
+  description="Coulisses de création, expositions et réflexions autour de la matière, du cercle et de la lumière par Nathalie Falck à Strasbourg."
+>
+  <header class="border-b py-5" style="border-color: var(--color-border); background: var(--header-bg);">
+    <div class="mx-auto flex max-w-[1100px] items-center justify-between px-5 md:px-10">
+      <a href="/" class="font-display text-2xl font-medium" style="color: var(--color-ink);">Nathalie Falck</a>
+      <a href="/" class="text-xs uppercase tracking-[0.12em] underline" style="color: var(--color-slate);">← Retour à la galerie</a>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-[1100px] px-5 py-16 md:px-10 md:py-24">
+    <p class="text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);">Journal de l’atelier</p>
+    <h1 class="mt-3 font-display text-5xl font-normal" style="color: var(--color-ink);">Récits, matière &amp; expositions</h1>
+
+    {posts.length === 0 ? (
+      <p class="mt-10 text-sm" style="color: var(--color-slate-muted);">
+        Les premiers articles du journal d’atelier arrivent bientôt.
+      </p>
+    ) : (
+      <div class="mt-12 grid gap-10 md:grid-cols-2">
+        {posts.map((post) => (
+          <article class="border" style="background: var(--color-surface); border-color: var(--color-border);">
+            {post.cover_r2_key && (
+              <a href={`/blog/${post.slug}`}>
+                <img
+                  src={`/media/${post.cover_r2_key}`}
+                  alt={post.cover_alt || post.title}
+                  loading="lazy"
+                  class="aspect-[16/10] w-full object-cover"
+                />
+              </a>
+            )}
+            <div class="p-6">
+              <p class="text-xs" style="color: var(--color-slate-muted);">
+                {(post.published_at ?? post.created_at).slice(0, 10)}
+              </p>
+              <h2 class="mt-2 font-display text-3xl font-normal" style="color: var(--color-ink);">
+                <a href={`/blog/${post.slug}`}>{post.title}</a>
+              </h2>
+              {post.excerpt && (
+                <p class="mt-3 text-sm font-light leading-relaxed" style="color: var(--color-slate);">
+                  {post.excerpt}
+                </p>
+              )}
+              <a href={`/blog/${post.slug}`} class="mt-5 inline-block text-xs uppercase tracking-[0.12em] underline" style="color: var(--color-ink);">
+                Lire l’article →
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+    )}
+  </main>
+</Base>

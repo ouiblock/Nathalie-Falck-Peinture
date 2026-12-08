@@ -1,0 +1,54 @@
+---
+import { env } from 'cloudflare:workers';
+import Admin from '@/layouts/Admin.astro';
+import { listBlogPosts } from '@/lib/db';
+
+const posts = await listBlogPosts(env.DB, false);
+---
+
+<Admin title="Blog & SEO" activeNav="blog">
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+    <p class="text-sm" style="color: var(--color-slate-muted);">
+      {posts.length} article(s) — rédaction assistée par Gemini, compression photo automatique et balises SEO intégrées.
+    </p>
+    <a
+      href="/admin/blog/new"
+      class="px-5 py-2.5 text-xs font-medium uppercase tracking-[0.1em]"
+      style="background: var(--btn-primary-bg); color: var(--btn-primary-ink);"
+    >
+      + Nouvel article
+    </a>
+  </div>
+
+  {posts.length === 0 ? (
+    <div class="border p-8 text-center text-sm" style="background: var(--color-surface); border-color: var(--color-border); color: var(--color-slate-muted);">
+      Aucun article pour le moment. Créez votre premier article avec l’aide de Gemini.
+    </div>
+  ) : (
+    <div class="grid gap-4">
+      {posts.map((post) => (
+        <article class="flex flex-wrap items-center justify-between gap-4 border p-5" style="background: var(--color-surface); border-color: var(--color-border);">
+          <div>
+            <span class="text-xs uppercase tracking-wider" style="color: var(--color-gold-text);">
+              {post.status === 'published' ? 'Publié' : 'Brouillon'}
+            </span>
+            <h2 class="mt-1 font-display text-2xl">{post.title}</h2>
+            <p class="mt-1 text-xs" style="color: var(--color-slate-muted);">
+              /blog/{post.slug} · SEO : {post.seo_title || '—'}
+            </p>
+          </div>
+          <div class="flex items-center gap-4 text-xs">
+            {post.status === 'published' && (
+              <a href={`/blog/${post.slug}`} target="_blank" class="underline" style="color: var(--color-slate);">
+                Voir en ligne
+              </a>
+            )}
+            <a href={`/admin/blog/${post.id}`} class="underline" style="color: var(--color-gold-text);">
+              Modifier →
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+  )}
+</Admin>

@@ -3,7 +3,7 @@ import '@/styles/global.css';
 
 interface Props {
   title: string;
-  activeNav?: 'dashboard' | 'artworks' | 'orders' | 'invoices' | 'faq' | 'settings';
+  activeNav?: 'dashboard' | 'artworks' | 'orders' | 'invoices' | 'faq' | 'blog' | 'assistant' | 'settings';
 }
 
 const { title, activeNav = 'dashboard' } = Astro.props;
@@ -14,7 +14,9 @@ const navItems = [
   { key: 'artworks', label: 'Œuvres', href: '/admin/oeuvres' },
   { key: 'orders', label: 'Commandes', href: '/admin/commandes' },
   { key: 'invoices', label: 'Factures', href: '/admin/factures' },
+  { key: 'blog', label: 'Blog & SEO', href: '/admin/blog' },
   { key: 'faq', label: 'FAQ', href: '/admin/faq' },
+  { key: 'assistant', label: 'Assistant IA', href: '/admin/assistant' },
   { key: 'settings', label: 'Paramètres', href: '/admin/parametres' },
 ] as const;
 ---

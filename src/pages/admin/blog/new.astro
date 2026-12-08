@@ -1,0 +1,174 @@
+---
+import Admin from '@/layouts/Admin.astro';
+
+const error = Astro.url.searchParams.get('error');
+---
+
+<Admin title="Nouvel article de blog" activeNav="blog">
+  {error && (
+    <div class="mb-6 border p-4 text-sm" style="border-color: #b91c1c; background: rgba(185,28,28,0.08);">
+      {error}
+    </div>
+  )}
+
+  <div class="grid gap-8 lg:grid-cols-[0.8fr_1.2fr]">
+    <!-- Prédétermination par Gemini -->
+    <section class="h-fit border p-6" style="background: var(--color-surface); border-color: var(--color-border);">
+      <h2 class="font-display text-2xl">Prédétermination par Gemini</h2>
+      <p class="mt-1 text-xs" style="color: var(--color-slate-muted);">
+        Donnez une idée (exposition, nouvelle série, coulisses d’atelier) : Gemini rédige l’article et optimise les balises SEO.
+      </p>
+      <div class="mt-4 grid gap-3">
+        <textarea
+          id="blog-topic"
+          rows="4"
+          placeholder="Ex. Les secrets de la feuille d'or et des glacis bleus sur mes toiles rondes..."
+          class="border p-3 text-sm"
+          style="border-color: var(--color-border-strong); background: var(--color-bg);"
+        ></textarea>
+        <button
+          type="button"
+          id="blog-gen-btn"
+          class="cursor-pointer px-4 py-2.5 text-xs font-medium uppercase tracking-[0.1em]"
+          style="background: var(--btn-primary-bg); color: var(--btn-primary-ink);"
+        >
+          Générer l’article &amp; le SEO
+        </button>
+      </div>
+    </section>
+
+    <!-- Formulaire d'édition + compression photo -->
+    <form
+      id="blog-form"
+      method="POST"
+      action="/api/admin/blog"
+      enctype="multipart/form-data"
+      class="grid gap-5 border p-6"
+      style="background: var(--color-surface); border-color: var(--color-border);"
+    >
+      <div class="grid gap-1.5">
+        <label for="b-title" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Titre *</label>
+        <input id="b-title" name="title" type="text" required class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);" />
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="grid gap-1.5">
+          <label for="b-slug" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Slug URL</label>
+          <input id="b-slug" name="slug" type="text" placeholder="auto si vide" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);" />
+        </div>
+        <div class="grid gap-1.5">
+          <label for="b-status" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Statut</label>
+          <select id="b-status" name="status" class="border px-3 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);">
+            <option value="draft">Brouillon</option>
+            <option value="published">Publié</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid gap-1.5">
+        <label for="b-excerpt" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Chapô / Extrait</label>
+        <textarea id="b-excerpt" name="excerpt" rows="2" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);"></textarea>
+      </div>
+
+      <div class="grid gap-1.5">
+        <label for="b-content" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Contenu *</label>
+        <textarea id="b-content" name="content" rows="9" required class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);"></textarea>
+      </div>
+
+      <div class="grid gap-4 border-t pt-4 sm:grid-cols-2" style="border-color: var(--color-border);">
+        <div class="grid gap-1.5">
+          <label for="b-cover" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Photo de couverture (compressée auto en WebP)</label>
+          <input id="b-cover" name="cover" type="file" accept="image/jpeg,image/png,image/webp,image/avif" class="text-xs" />
+          <p id="b-compress-info" class="text-[11px]" style="color: var(--color-slate-muted);"></p>
+        </div>
+        <div class="grid gap-1.5">
+          <label for="b-alt" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Texte alternatif photo</label>
+          <input id="b-alt" name="cover_alt" type="text" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);" />
+        </div>
+      </div>
+
+      <div class="grid gap-4 border-t pt-4" style="border-color: var(--color-border);">
+        <p class="text-xs font-medium uppercase tracking-wider" style="color: var(--color-gold-text);">SEO intégré</p>
+        <input id="b-seo-title" name="seo_title" type="text" placeholder="Titre SEO (max 60 car.)" class="border px-3.5 py-2 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);" />
+        <textarea id="b-seo-desc" name="seo_description" rows="2" placeholder="Meta description SEO (max 155 car.)" class="border px-3.5 py-2 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);"></textarea>
+      </div>
+
+      <div>
+        <button type="submit" class="cursor-pointer px-6 py-3 text-xs font-medium uppercase tracking-[0.1em]" style="background: var(--btn-primary-bg); color: var(--btn-primary-ink);">
+          Enregistrer l’article
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <script is:inline>
+    document.getElementById('blog-gen-btn')?.addEventListener('click', async () => {
+      const topic = document.getElementById('blog-topic')?.value.trim();
+      if (!topic) return;
+      const btn = document.getElementById('blog-gen-btn');
+      if (btn) btn.textContent = 'Rédaction en cours...';
+      try {
+        const res = await fetch('/api/admin/blog/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ topic }),
+        });
+        const json = await res.json();
+        if (!json.ok) {
+          alert(json.error || 'Erreur');
+          return;
+        }
+        const d = json.data;
+        if (d.title) document.getElementById('b-title').value = d.title;
+        if (d.slug) document.getElementById('b-slug').value = d.slug;
+        if (d.excerpt) document.getElementById('b-excerpt').value = d.excerpt;
+        if (d.content) document.getElementById('b-content').value = d.content;
+        if (d.seo_title) document.getElementById('b-seo-title').value = d.seo_title;
+        if (d.seo_description) document.getElementById('b-seo-desc').value = d.seo_description;
+      } finally {
+        if (btn) btn.textContent = 'Générer l’article & le SEO';
+      }
+    });
+
+    // Automatic client-side WebP compression (max 1600px, quality 0.82)
+    document.getElementById('b-cover')?.addEventListener('change', async (e) => {
+      const input = e.target;
+      const file = input.files?.[0];
+      if (!file) return;
+      const info = document.getElementById('b-compress-info');
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        const maxDim = 1600;
+        let w = img.width;
+        let h = img.height;
+        if (w > maxDim || h > maxDim) {
+          const ratio = Math.min(maxDim / w, maxDim / h);
+          w = Math.round(w * ratio);
+          h = Math.round(h * ratio);
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx?.drawImage(img, 0, 0, w, h);
+        canvas.toBlob(
+          (blob) => {
+            if (!blob) return;
+            const dt = new DataTransfer();
+            const compressed = new File([blob], file.name.replace(/\.[^.]+$/, '.webp'), { type: 'image/webp' });
+            dt.items.add(compressed);
+            input.files = dt.files;
+            if (info) {
+              info.textContent = `Compressée : ${Math.round(file.size / 1024)} Ko → ${Math.round(compressed.size / 1024)} Ko (WebP ${w}×${h})`;
+            }
+          },
+          'image/webp',
+          0.82
+        );
+      };
+      img.src = url;
+    });
+  </script>
+</Admin>

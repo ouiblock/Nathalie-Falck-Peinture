@@ -1,0 +1,92 @@
+---
+import { env } from 'cloudflare:workers';
+import Admin from '@/layouts/Admin.astro';
+import { getBlogPostById } from '@/lib/db';
+
+const id = Astro.params.id ?? '';
+const post = await getBlogPostById(env.DB, id);
+if (!post) {
+  return Astro.redirect('/admin/blog');
+}
+const saved = Astro.url.searchParams.get('saved');
+const error = Astro.url.searchParams.get('error');
+---
+
+<Admin title={`Article · ${post.title}`} activeNav="blog">
+  {saved && (
+    <div class="mb-6 border p-4 text-sm" style="border-color: var(--color-gold-decor); background: var(--color-gold-tint);">
+      Article enregistré.
+    </div>
+  )}
+  {error && (
+    <div class="mb-6 border p-4 text-sm" style="border-color: #b91c1c; background: rgba(185,28,28,0.08);">
+      {error}
+    </div>
+  )}
+
+  <form
+    method="POST"
+    action={`/api/admin/blog/${post.id}`}
+    enctype="multipart/form-data"
+    class="grid max-w-3xl gap-5 border p-6"
+    style="background: var(--color-surface); border-color: var(--color-border);"
+  >
+    <div class="grid gap-1.5">
+      <label for="title" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Titre *</label>
+      <input id="title" name="title" type="text" required value={post.title} class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);" />
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="grid gap-1.5">
+        <label for="slug" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Slug URL *</label>
+        <input id="slug" name="slug" type="text" required value={post.slug} class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);" />
+      </div>
+      <div class="grid gap-1.5">
+        <label for="status" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Statut</label>
+        <select id="status" name="status" class="border px-3 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);">
+          <option value="draft" selected={post.status === 'draft'}>Brouillon</option>
+          <option value="published" selected={post.status === 'published'}>Publié</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid gap-1.5">
+      <label for="excerpt" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Chapô</label>
+      <textarea id="excerpt" name="excerpt" rows="2" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);">{post.excerpt}</textarea>
+    </div>
+
+    <div class="grid gap-1.5">
+      <label for="content" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Contenu *</label>
+      <textarea id="content" name="content" rows="10" required class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);">{post.content}</textarea>
+    </div>
+
+    {post.cover_r2_key && (
+      <div>
+        <img src={`/media/${post.cover_r2_key}`} alt={post.cover_alt} class="max-h-48 object-cover" />
+      </div>
+    )}
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <input name="cover" type="file" accept="image/jpeg,image/png,image/webp,image/avif" class="text-xs" />
+      <input name="cover_alt" type="text" value={post.cover_alt} placeholder="Texte alternatif photo" class="border px-3.5 py-2 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);" />
+    </div>
+
+    <div class="grid gap-3 border-t pt-4" style="border-color: var(--color-border);">
+      <p class="text-xs font-medium uppercase tracking-wider" style="color: var(--color-gold-text);">SEO intégré</p>
+      <input name="seo_title" type="text" value={post.seo_title} placeholder="Titre SEO" class="border px-3.5 py-2 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);" />
+      <textarea name="seo_description" rows="2" placeholder="Meta description SEO" class="border px-3.5 py-2 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);">{post.seo_description}</textarea>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <button type="submit" name="intent" value="update" class="cursor-pointer px-6 py-3 text-xs font-medium uppercase tracking-[0.1em]" style="background: var(--btn-primary-bg); color: var(--btn-primary-ink);">
+          Mettre à jour
+        </button>
+        <a href="/admin/blog" class="text-xs underline" style="color: var(--color-slate-muted);">Retour</a>
+      </div>
+      <button type="submit" name="intent" value="delete" class="cursor-pointer border px-4 py-2 text-xs uppercase tracking-wider" style="border-color: #b91c1c; color: #b91c1c;">
+        Supprimer
+      </button>
+    </div>
+  </form>
+</Admin>
