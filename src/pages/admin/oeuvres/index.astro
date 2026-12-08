@@ -1,0 +1,66 @@
+---
+import { env } from 'cloudflare:workers';
+import Admin from '@/layouts/Admin.astro';
+import { listArtworks } from '@/lib/db';
+import { formatEurCents } from '@/lib/invoice';
+
+const artworks = await listArtworks(env.DB);
+
+function resolveImgSrc(r2Key?: string | null): string {
+  if (!r2Key) return '/demo/oeuvre-glacier.jpg';
+  if (r2Key.startsWith('/demo/')) return r2Key;
+  return `/media/${r2Key}`;
+}
+
+const statusLabels: Record<string, string> = {
+  draft: 'Brouillon',
+  available: 'Disponible',
+  reserved: 'Réservée',
+  sold: 'Vendue',
+  archived: 'Archivée',
+};
+---
+
+<Admin title="Œuvres de la galerie" activeNav="artworks">
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+    <p class="text-sm" style="color: var(--color-slate-muted);">
+      {artworks.length} œuvre(s) enregistrée(s) — chaque pièce est unique (stock = 1).
+    </p>
+    <a
+      href="/admin/oeuvres/new"
+      class="px-5 py-2.5 text-xs font-medium uppercase tracking-[0.1em]"
+      style="background: var(--btn-primary-bg); color: var(--btn-primary-ink);"
+    >
+      + Nouvelle œuvre
+    </a>
+  </div>
+
+  <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    {artworks.map((art) => (
+      <article class="flex flex-col border" style="background: var(--color-surface); border-color: var(--color-border);">
+        <div class="aspect-[4/3] overflow-hidden" style="background: var(--color-bg-alt);">
+          <img
+            src={resolveImgSrc(art.primary_image)}
+            alt={art.primary_alt ?? art.title}
+            class="h-full w-full object-cover"
+          />
+        </div>
+        <div class="flex flex-1 flex-col p-4">
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span class="uppercase tracking-wider" style="color: var(--color-gold-text);">
+              {statusLabels[art.status] ?? art.status}
+            </span>
+            <span style="color: var(--color-slate-muted);">{art.format} · {art.year}</span>
+          </div>
+          <h2 class="mt-1 font-display text-xl font-medium">{art.title}</h2>
+          <p class="mt-1 text-sm font-medium">{formatEurCents(art.price_cents)}</p>
+          <div class="mt-4 border-t pt-3" style="border-color: var(--color-border);">
+            <a href={`/admin/oeuvres/${art.id}`} class="text-xs underline" style="color: var(--color-gold-text);">
+              Modifier / Photos →
+            </a>
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+</Admin>

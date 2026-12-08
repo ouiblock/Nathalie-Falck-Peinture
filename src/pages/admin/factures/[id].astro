@@ -1,0 +1,72 @@
+---
+import { env } from 'cloudflare:workers';
+import Admin from '@/layouts/Admin.astro';
+import { getInvoiceById, getOrderDetail, getSettingsMap } from '@/lib/db';
+import { renderInvoiceHtml } from '@/lib/mail/templates/invoice';
+
+const id = Astro.params.id ?? '';
+const invoice = await getInvoiceById(env.DB, id);
+if (!invoice) {
+  return Astro.redirect('/admin/factures');
+}
+
+const detail = await getOrderDetail(env.DB, invoice.order_id);
+const settings = await getSettingsMap(env.DB);
+
+const html = detail
+  ? renderInvoiceHtml({
+      invoiceNumber: invoice.number,
+      orderNumber: detail.order.number,
+      issuedAtIso: invoice.issued_at,
+      customerName: detail.order.customer_name,
+      customerEmail: detail.order.customer_email,
+      shippingAddress: detail.order.shipping_address,
+      shippingPostalCode: detail.order.shipping_postal_code,
+      shippingCity: detail.order.shipping_city,
+      shippingCountry: detail.order.shipping_country,
+      items: detail.items.map((it) => ({ title: it.title_snapshot, priceCents: it.price_cents })),
+      shippingCents: detail.order.shipping_cents,
+      subtotalHtCents: invoice.subtotal_ht_cents,
+      vatCents: invoice.vat_cents,
+      totalTtcCents: invoice.total_ttc_cents,
+      vatRateBp: invoice.vat_rate_bp,
+      seller: {
+        legalName: settings.legal_name ?? 'Nathalie Falck',
+        address: settings.legal_address ?? '19 Boulevard de Nancy, 67000 Strasbourg',
+        siren: settings.legal_siren ?? '429 502 446',
+        siret: settings.legal_siret ?? '429 502 446 00025',
+        vatNumber: settings.legal_vat ?? 'FR90429502446',
+      },
+    })
+  : '<p>Commande introuvable</p>';
+---
+
+<Admin title={`Facture ${invoice.number}`} activeNav="invoices">
+  <div class="mb-4 flex items-center justify-between">
+    <a href="/admin/factures" class="text-xs underline" style="color: var(--color-gold-text);">← Retour aux factures</a>
+    <button
+      type="button"
+      id="print-invoice-btn"
+      class="cursor-pointer px-5 py-2 text-xs uppercase tracking-wider"
+      style="background: var(--btn-primary-bg); color: var(--btn-primary-ink);"
+    >
+      Imprimer / Enregistrer PDF
+    </button>
+  </div>
+
+  <div class="border bg-white p-2" style="border-color: var(--color-border);">
+    <iframe
+      id="invoice-frame"
+      title={`Facture ${invoice.number}`}
+      srcdoc={html}
+      class="h-[820px] w-full border-0"
+    ></iframe>
+  </div>
+
+  <script is:inline>
+    document.getElementById('print-invoice-btn')?.addEventListener('click', () => {
+      const frame = document.getElementById('invoice-frame');
+      frame?.contentWindow?.print();
+    });
+  </script>
+</Admin>

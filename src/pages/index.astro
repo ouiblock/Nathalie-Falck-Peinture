@@ -1,0 +1,918 @@
+---
+import Base from '@/layouts/Base.astro';
+
+export const prerender = true;
+
+const FACEBOOK_URL = 'https://www.facebook.com/nathaliefalckpeintre/?locale=fr_FR';
+const INSTAGRAM_URL = 'https://www.instagram.com/nathaliefalck.art/';
+
+const artworks = [
+  {
+    id: 'souffle-boreal',
+    title: 'Souffle Boréal [Exemple]',
+    formatLabel: 'Format rond · Ø 80 cm',
+    year: '2025',
+    technique: 'Matière sculptée en relief, pigments minéraux et feuille d’or',
+    price: '2 400 €',
+    status: 'available',
+    statusLabel: 'Disponible',
+    images: [
+      { src: '/demo/oeuvre-glacier.jpg', alt: 'Œuvre ronde bleu glacier et or présentée sur mur clair' },
+      { src: '/demo/detail-matiere-3.jpg', alt: 'Gros plan sur les pigments turquoise et reflets dorés' },
+      { src: '/demo/detail-matiere-1.jpg', alt: 'Gros plan sur le relief sculpté et la feuille d’or' },
+    ],
+  },
+  {
+    id: 'harmonie-doree',
+    title: 'Harmonie Dorée [Exemple]',
+    formatLabel: 'Format rond · Ø 100 cm',
+    year: '2025',
+    technique: 'Acrylique, relief minéral et feuille d’or sur support rond',
+    price: '3 200 €',
+    status: 'available',
+    statusLabel: 'Disponible',
+    images: [
+      { src: '/demo/oeuvre-piano.jpg', alt: 'Œuvre circulaire bleu et or accrochée au-dessus d’un piano à queue' },
+      { src: '/demo/detail-matiere-2.jpg', alt: 'Détail des reliefs dorés et du halo bleu' },
+    ],
+  },
+  {
+    id: 'halo-d-azur',
+    title: 'Halo d’Azur [Exemple]',
+    formatLabel: 'Format carré · 100 × 100 cm',
+    year: '2024',
+    technique: 'Techniques mixtes en relief sur toile, caisse américaine',
+    price: '3 600 €',
+    status: 'available',
+    statusLabel: 'Disponible',
+    images: [
+      { src: '/demo/oeuvre-escalier.jpg', alt: 'Toile carrée représentant la Terre en relief bleu et or' },
+      { src: '/demo/detail-matiere-2.jpg', alt: 'Gros plan sur les nuances bleues et dorées' },
+    ],
+  },
+  {
+    id: 'eclat-intime',
+    title: 'Éclat Intime [Exemple]',
+    formatLabel: 'Format carré · 50 × 50 cm',
+    year: '2025',
+    technique: 'Relief sculpté, pigments et dorure, cadre bois clair',
+    price: '1 350 €',
+    status: 'reserved',
+    statusLabel: 'Réservée',
+    images: [
+      { src: '/demo/oeuvre-etagere.jpg', alt: 'Œuvre carrée encadrée en bois clair posée sur une étagère' },
+      { src: '/demo/detail-matiere-1.jpg', alt: 'Détail de la texture minérale et dorée' },
+    ],
+  },
+  {
+    id: 'origine-iv',
+    title: 'Origine IV [Exemple]',
+    formatLabel: 'Format carré · 100 × 100 cm',
+    year: '2024',
+    technique: 'Matière sculptée, pigments profonds et dorure sur toile',
+    price: '3 400 €',
+    status: 'available',
+    statusLabel: 'Disponible',
+    images: [
+      { src: '/demo/oeuvre-salon.jpg', alt: 'Toile carrée bleue et dorée présentée dans un intérieur chaleureux' },
+      { src: '/demo/detail-matiere-3.jpg', alt: 'Détail des profondeurs turquoise et or' },
+    ],
+  },
+  {
+    id: 'trilogie-planetaire',
+    title: 'Trilogie Planétaire [Exemple]',
+    formatLabel: 'Triptyque · 3 × (80 × 80 cm)',
+    year: '2024',
+    technique: 'Techniques mixtes en relief et feuille d’or sur trois toiles',
+    price: null,
+    status: 'sold',
+    statusLabel: 'Collection privée',
+    images: [
+      { src: '/demo/oeuvre-triptyque.jpg', alt: 'Triptyque de trois toiles carrées bleues et dorées en galerie' },
+      { src: '/demo/detail-matiere-2.jpg', alt: 'Détail de la matière en relief' },
+    ],
+  },
+];
+
+const processStages = [
+  {
+    step: '01',
+    title: 'La matière',
+    text: 'Tout commence par la pâte minérale, façonnée au couteau et à la main. Les reliefs naissent lentement, couche après couche, jusqu’à former une géographie singulière.',
+    image: '/demo/atelier-geste.jpg',
+    alt: 'Nathalie Falck travaillant la matière et les pigments dans son atelier',
+  },
+  {
+    step: '02',
+    title: 'Le cercle',
+    text: 'La forme ronde ou inscrite dans le carré rassemble le regard. Sans angle ni rupture, la toile respire avec la pièce et s’y impose avec calme.',
+    image: '/demo/detail-matiere-1.jpg',
+    alt: 'Gros plan sur les reliefs sculptés et les craquelures minérales',
+  },
+  {
+    step: '03',
+    title: 'La lumière',
+    text: 'Les glacis bleus et la feuille d’or réagissent au fil des heures. Au matin comme le soir, la surface change, s’éclaire et ne se fige jamais.',
+    image: '/demo/detail-matiere-2.jpg',
+    alt: 'Reflets dorés et bleus sur la bordure lumineuse d’une toile',
+  },
+];
+---
+
+<Base>
+  <!-- Navigation : max 5 items (Hick's law) -->
+  <header
+    class="sticky top-0 z-40 h-[76px] border-b backdrop-blur-md"
+    style="background-color: var(--header-bg); border-color: var(--color-border);"
+  >
+    <div class="mx-auto flex h-full max-w-[1200px] items-center justify-between gap-6 px-5 md:px-10">
+      <a href="#top" class="inline-flex items-center gap-3">
+        <span
+          class="h-5 w-5 shrink-0 rounded-full border"
+          style="border-color: var(--color-border-strong);"
+          aria-hidden="true"
+        ></span>
+        <span class="font-display text-2xl font-medium tracking-wide" style="color: var(--color-ink);">
+          Nathalie Falck
+        </span>
+      </a>
+
+      <nav class="hidden items-center gap-7 md:flex" aria-label="Navigation principale">
+        <a href="#oeuvres" class="text-xs uppercase tracking-[0.12em] transition hover:opacity-70" style="color: var(--color-slate);">
+          Œuvres
+        </a>
+        <a href="#demarche" class="text-xs uppercase tracking-[0.12em] transition hover:opacity-70" style="color: var(--color-slate);">
+          Démarche
+        </a>
+        <a href="#communaute" class="text-xs uppercase tracking-[0.12em] transition hover:opacity-70" style="color: var(--color-slate);">
+          Communauté
+        </a>
+        <a href="#contact" class="text-xs uppercase tracking-[0.12em] transition hover:opacity-70" style="color: var(--color-slate);">
+          Contact
+        </a>
+        <button
+          type="button"
+          id="theme-toggle"
+          class="cursor-pointer rounded-full border px-3 py-1 text-[11px] uppercase tracking-[0.1em] transition hover:opacity-80"
+          style="border-color: var(--color-border-strong); color: var(--color-slate);"
+          aria-label="Changer l’ambiance lumineuse"
+        >
+          Nuit
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- SCÈNE 1 : OUVERTURE — H1 éditorial fort, 1 CTA dominant (Isolation Effect), réassurance -->
+    <section class="py-16 md:py-28" aria-labelledby="hero-title">
+      <div class="mx-auto grid max-w-[1200px] items-center gap-14 px-5 md:grid-cols-[1.08fr_0.92fr] md:px-10">
+        <div>
+          <p class="mb-5 text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);">
+            Strasbourg · Peinture en relief · Pièces uniques
+          </p>
+          <h1
+            id="hero-title"
+            aria-label="Des mondes en relief, façonnés à la main."
+            class="font-display text-[clamp(3rem,6.2vw,5.4rem)] leading-[1.04] font-normal tracking-tight"
+            style="color: var(--color-ink);"
+          >
+            <span class="block" aria-hidden="true" data-reveal>Des mondes en relief,</span>
+            <span class="block italic" style="color: var(--color-slate); --reveal-delay: 90ms;" aria-hidden="true" data-reveal>
+              façonnés à la main.
+            </span>
+          </h1>
+          <p class="mt-7 max-w-[46ch] text-lg font-light leading-relaxed" style="color: var(--color-slate);" data-reveal>
+            Chaque toile de Nathalie Falck naît dans son atelier strasbourgeois en un seul exemplaire. Pigments profonds, matière sculptée et feuille d’or dialoguent avec la lumière de votre intérieur.
+          </p>
+
+          <!-- Max 2 actions visibles (Hick's law) : 1 CTA primaire accent + 1 lien sobre -->
+          <div class="mt-9 flex flex-wrap items-center gap-5" data-reveal>
+            <a href="#oeuvres" class="btn-cta">Découvrir les œuvres</a>
+            <a href="#demarche" class="btn-soft">Voir la démarche</a>
+          </div>
+
+          <!-- Risk reduction -->
+          <p class="mt-6 text-xs tracking-wide" style="color: var(--color-slate-muted);">
+            Œuvre originale + certificat d’authenticité · Réponse personnelle sous 48 h
+          </p>
+        </div>
+
+        <div class="flex justify-center">
+          <div
+            class="hero-circle-anim aspect-square w-full max-w-[470px] rounded-full border p-4"
+            style="border-color: var(--color-border-strong);"
+          >
+            <div class="h-full w-full overflow-hidden rounded-full" style="background-color: var(--color-bg-alt);">
+              <img
+                src="/demo/oeuvre-glacier.jpg"
+                alt="Œuvre circulaire originale de Nathalie Falck en bleu glacier, reliefs sculptés et feuille d’or"
+                width="900"
+                height="900"
+                class="h-full w-full object-cover"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCÈNE 2 : RESPIRATION & MATIÈRE — 1 idée courte, visuel macro -->
+    <section class="py-20 md:py-28" style="background-color: var(--color-bg-alt);" aria-label="La présence de la matière">
+      <div class="mx-auto grid max-w-[1200px] items-center gap-12 px-5 md:grid-cols-[0.9fr_1.1fr] md:px-10">
+        <div data-reveal>
+          <p class="mb-4 text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);">
+            Avant l’image, le toucher
+          </p>
+          <h2 class="font-display text-[clamp(2.1rem,3.8vw,3.2rem)] leading-tight font-normal" style="color: var(--color-ink);">
+            Une toile qu’on ne regarde pas deux fois de la même manière.
+          </h2>
+          <p class="mt-5 max-w-[44ch] text-base font-light leading-relaxed" style="color: var(--color-slate);">
+            Ce que l’écran laisse deviner, la lumière naturelle le révèle : l’épaisseur des crêtes, la profondeur des bleus, l’éclat discret de l’or quand on traverse la pièce.
+          </p>
+        </div>
+        <div class="overflow-hidden" data-reveal style="--reveal-delay: 80ms;">
+          <img
+            src="/demo/detail-matiere-3.jpg"
+            alt="Gros plan sur les pigments bleus profonds et la feuille d’or en relief"
+            loading="lazy"
+            class="aspect-[16/10] w-full object-cover"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- SCÈNE 3 : PEAK-END EMOTIONNEL — Démarche + Œuvre phare (épinglée 3 états desktop, empilée mobile) -->
+    <section id="demarche" class="py-24 md:py-32" aria-labelledby="demarche-title">
+      <div class="mx-auto max-w-[1200px] px-5 md:px-10">
+        <div class="mb-14 max-w-[54ch]" data-reveal>
+          <p class="mb-3 text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);">
+            À l’atelier, Strasbourg
+          </p>
+          <h2 id="demarche-title" class="font-display text-[clamp(2.4rem,4.4vw,3.8rem)] leading-tight font-normal" style="color: var(--color-ink);">
+            Trois temps pour donner vie à une pièce unique
+          </h2>
+        </div>
+
+        <div class="grid gap-12 md:grid-cols-[0.95fr_1.05fr] md:items-start">
+          <!-- Colonne gauche : 3 états + indicateur de progression -->
+          <div class="space-y-12 md:space-y-24">
+            {processStages.map((stage, idx) => (
+              <article
+                class="stage-item border-l pl-6 transition-opacity duration-300"
+                style="border-color: var(--color-border-strong);"
+                data-stage-index={idx}
+              >
+                <p class="text-xs uppercase tracking-[0.2em]" style="color: var(--color-slate-muted);">
+                  {stage.step} / 03
+                </p>
+                <h3 class="mt-2 font-display text-3xl font-normal" style="color: var(--color-ink);">
+                  {stage.title}
+                </h3>
+                <p class="mt-3 max-w-[42ch] text-base font-light leading-relaxed" style="color: var(--color-slate);">
+                  {stage.text}
+                </p>
+                <!-- Image visible sur mobile uniquement (version mobile simplifiée sans pinning) -->
+                <img
+                  src={stage.image}
+                  alt={stage.alt}
+                  loading="lazy"
+                  class="mt-5 aspect-[4/3] w-full object-cover md:hidden"
+                />
+              </article>
+            ))}
+
+            <div class="pt-2">
+              <p class="text-xs italic" style="color: var(--color-slate-muted);">
+                [Texte d’atelier provisoire — à personnaliser avec les mots de Nathalie Falck]
+              </p>
+            </div>
+          </div>
+
+          <!-- Colonne droite épinglée sur desktop (pinning doux CSS sticky, zéro scroll-jacking) -->
+          <div class="hidden md:sticky md:top-28 md:block">
+            <div class="relative aspect-[4/5] overflow-hidden" style="background-color: var(--color-bg-alt);">
+              {processStages.map((stage, idx) => (
+                <img
+                  src={stage.image}
+                  alt={stage.alt}
+                  loading={idx === 0 ? 'eager' : 'lazy'}
+                  data-stage-img={idx}
+                  class={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${idx === 0 ? 'opacity-100' : 'opacity-0'}`}
+                />
+              ))}
+            </div>
+            <div class="mt-4 flex items-center justify-between text-xs" style="color: var(--color-slate-muted);">
+              <span id="stage-caption">01 — La matière</span>
+              <div class="flex gap-2" aria-hidden="true">
+                <span data-stage-dot="0" class="h-1.5 w-8 transition-opacity" style="background-color: var(--color-ink); opacity: 1;"></span>
+                <span data-stage-dot="1" class="h-1.5 w-8 transition-opacity" style="background-color: var(--color-ink); opacity: 0.2;"></span>
+                <span data-stage-dot="2" class="h-1.5 w-8 transition-opacity" style="background-color: var(--color-ink); opacity: 0.2;"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCÈNE 4 : GALERIE & ACQUISITION — Max 6 œuvres, statique et lisible, zéro surcharge -->
+    <section id="oeuvres" class="py-24 md:py-32" style="background-color: var(--color-bg-alt);" aria-labelledby="oeuvres-title">
+      <div class="mx-auto max-w-[1200px] px-5 md:px-10">
+        <div class="mb-14 flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <p class="mb-3 text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);">
+              Sélection de l’atelier
+            </p>
+            <h2 id="oeuvres-title" class="font-display text-[clamp(2.4rem,4.4vw,3.8rem)] leading-tight font-normal" style="color: var(--color-ink);">
+              Pièces uniques
+            </h2>
+            <p class="mt-3 max-w-[48ch] text-sm leading-relaxed" style="color: var(--color-slate-muted);">
+              Chaque œuvre existe en un seul exemplaire. Cliquez sur une toile pour observer ses reliefs à la loupe et échanger directement avec Nathalie.
+            </p>
+          </div>
+          <p class="text-xs" style="color: var(--color-slate-muted);">
+            Œuvre originale + certificat · Paiement sécurisé ou virement
+          </p>
+        </div>
+
+        <div class="grid gap-x-9 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+          {artworks.map((art, idx) => (
+            <article
+              class="art-trigger group flex cursor-pointer flex-col"
+              tabindex="0"
+              role="button"
+              aria-label={`Découvrir ${art.title}`}
+              data-artwork-id={art.id}
+              data-reveal
+              style={`--reveal-delay: ${Math.min(idx, 5) * 60}ms;`}
+            >
+              <div class="relative mb-4 aspect-[4/5] overflow-hidden" style="background-color: var(--color-surface);">
+                <img
+                  src={art.images[0].src}
+                  alt={art.images[0].alt}
+                  loading="lazy"
+                  width="600"
+                  height="750"
+                  class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                />
+                <span
+                  class="absolute top-3 left-3 border px-2.5 py-1 text-[11px] uppercase tracking-[0.12em]"
+                  style="background-color: var(--badge-bg); border-color: var(--color-border); color: var(--color-ink);"
+                >
+                  {art.statusLabel}
+                </span>
+              </div>
+
+              <h3 class="font-display text-2xl font-medium" style="color: var(--color-ink);">
+                {art.title}
+              </h3>
+              <p class="mt-1 text-sm" style="color: var(--color-slate-muted);">
+                {art.formatLabel} · {art.year}
+              </p>
+
+              <div
+                class="mt-4 flex items-baseline justify-between border-t pt-3"
+                style="border-color: var(--color-border);"
+              >
+                {art.status === 'sold' ? (
+                  <span class="text-sm italic" style="color: var(--color-slate-muted);">Collection privée</span>
+                ) : (
+                  <span class="text-base font-medium" style="color: var(--color-ink);">{art.price}</span>
+                )}
+                <span class="text-xs uppercase tracking-[0.1em]" style="color: var(--color-slate);">
+                  Explorer →
+                </span>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- SCÈNE 5 : PREUVE SOCIALE & COMMUNAUTÉ — Funnel niveau 1 (soft CTA Facebook) -->
+    <section id="communaute" class="py-24 md:py-32" aria-labelledby="communaute-title">
+      <div class="mx-auto max-w-[1200px] px-5 md:px-10">
+        <div class="mb-14 grid gap-8 md:grid-cols-[1.1fr_0.9fr] md:items-end">
+          <div data-reveal>
+            <p class="mb-3 text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);">
+              Expositions, presse &amp; communauté
+            </p>
+            <h2 id="communaute-title" class="font-display text-[clamp(2.2rem,4vw,3.4rem)] leading-tight font-normal" style="color: var(--color-ink);">
+              Suivre la vie de l’atelier au fil des toiles
+            </h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-4 md:justify-end" data-reveal>
+            <!-- Soft CTA du funnel niveau 1 -->
+            <a
+              href={FACEBOOK_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-soft"
+            >
+              Rejoindre la communauté Facebook
+            </a>
+            <a
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="border-b pb-0.5 text-xs uppercase tracking-[0.12em] transition hover:opacity-70"
+              style="color: var(--color-slate); border-color: var(--color-border-strong);"
+            >
+              Instagram
+            </a>
+          </div>
+        </div>
+
+        <!-- Repères de confiance (chiffre réel à compléter) -->
+        <div
+          class="mb-12 grid gap-6 border-y py-8 sm:grid-cols-3"
+          style="border-color: var(--color-border);"
+          data-reveal
+        >
+          <div>
+            <p class="font-display text-3xl font-normal" style="color: var(--color-ink);">
+              [X XXX abonnés]
+            </p>
+            <p class="mt-1 text-xs" style="color: var(--color-slate-muted);">
+              Communauté Facebook active (chiffre réel à renseigner)
+            </p>
+          </div>
+          <div>
+            <p class="font-display text-3xl font-normal" style="color: var(--color-ink);">
+              Depuis 1999
+            </p>
+            <p class="mt-1 text-xs" style="color: var(--color-slate-muted);">
+              Création artistique &amp; expositions à Strasbourg et en Europe
+            </p>
+          </div>
+          <div>
+            <p class="font-display text-3xl font-normal" style="color: var(--color-ink);">
+              Presse &amp; salons
+            </p>
+            <p class="mt-1 text-xs" style="color: var(--color-slate-muted);">
+              [Mentions presse &amp; expositions récentes à valider par l’artiste]
+            </p>
+          </div>
+        </div>
+
+        <div class="grid gap-8 md:grid-cols-2">
+          <figure class="border" style="border-color: var(--color-border); background-color: var(--color-surface);" data-reveal>
+            <img
+              src="/demo/expo-diptyque.jpg"
+              alt="Nathalie Falck lors d’une exposition devant deux grands formats carrés"
+              loading="lazy"
+              class="aspect-[16/10] w-full object-cover"
+            />
+            <figcaption class="p-6">
+              <p class="font-display text-2xl" style="color: var(--color-ink);">Rencontres &amp; expositions</p>
+              <p class="mt-2 text-sm font-light" style="color: var(--color-slate);">
+                Découvrir les grands formats en vrai, sous la lumière du jour, ou convenir d’un rendez-vous privé à l’atelier.
+              </p>
+            </figcaption>
+          </figure>
+
+          <figure class="border" style="border-color: var(--color-border); background-color: var(--color-surface);" data-reveal style="--reveal-delay: 80ms;">
+            <img
+              src="/demo/collectionneurs.jpg"
+              alt="Collectionneurs à l’atelier présentant deux œuvres circulaires de Nathalie Falck"
+              loading="lazy"
+              class="aspect-[16/10] w-full object-cover"
+            />
+            <figcaption class="p-6">
+              <p class="font-display text-2xl" style="color: var(--color-ink);">Chez les collectionneurs</p>
+              <p class="mt-2 text-sm font-light" style="color: var(--color-slate);">
+                Chaque acquisition s’accompagne d’un conseil d’accrochage, d’un emballage sur mesure et de son certificat signé.
+              </p>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCÈNE 6 : PEAK-END CHALEUREUX & CONTACT — Max 4 champs, 1 CTA fort, état de confirmation soigné -->
+    <section id="contact" class="py-24 md:py-32" style="background-color: var(--color-bg-alt);" aria-labelledby="contact-title">
+      <div class="mx-auto grid max-w-[1200px] gap-14 px-5 md:grid-cols-[0.92fr_1.08fr] md:px-10">
+        <div>
+          <p class="mb-3 text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);">
+            Invitation personnelle
+          </p>
+          <h2 id="contact-title" class="font-display text-[clamp(2.3rem,4vw,3.5rem)] leading-tight font-normal" style="color: var(--color-ink);">
+            Une toile vous parle ? Parlons-en simplement.
+          </h2>
+          <p class="mt-5 max-w-[42ch] text-base font-light leading-relaxed" style="color: var(--color-slate);">
+            Que vous hésitiez sur un format, souhaitiez voir davantage de photos en lumière du jour ou passer à l’atelier à Strasbourg, Nathalie vous répond elle-même.
+          </p>
+          <img
+            src="/demo/atelier-nathalie.jpg"
+            alt="Nathalie Falck dans son atelier entourée de ses toiles rondes et carrées"
+            loading="lazy"
+            class="mt-8 aspect-[4/3] w-full max-w-[400px] object-cover"
+          />
+        </div>
+
+        <div class="border p-7 md:p-10" style="background-color: var(--color-surface); border-color: var(--color-border);">
+          <form id="contact-form" class="grid gap-5" novalidate>
+            <div class="grid gap-1.5">
+              <label for="c-name" class="text-xs uppercase tracking-[0.1em]" style="color: var(--color-slate);">Votre nom</label>
+              <input
+                id="c-name"
+                name="name"
+                type="text"
+                required
+                autocomplete="name"
+                placeholder="Camille Laurent"
+                class="border px-4 py-3 text-sm"
+                style="border-color: var(--color-border-strong); background-color: var(--color-bg);"
+              />
+            </div>
+
+            <div class="grid gap-1.5">
+              <label for="c-email" class="text-xs uppercase tracking-[0.1em]" style="color: var(--color-slate);">Votre email</label>
+              <input
+                id="c-email"
+                name="email"
+                type="email"
+                required
+                autocomplete="email"
+                placeholder="camille@exemple.fr"
+                class="border px-4 py-3 text-sm"
+                style="border-color: var(--color-border-strong); background-color: var(--color-bg);"
+              />
+            </div>
+
+            <div class="grid gap-1.5">
+              <label for="c-artwork" class="text-xs uppercase tracking-[0.1em]" style="color: var(--color-slate);">Œuvre ou sujet</label>
+              <input
+                id="c-artwork"
+                name="subject"
+                type="text"
+                placeholder="Ex. Souffle Boréal · Visite d’atelier"
+                class="border px-4 py-3 text-sm"
+                style="border-color: var(--color-border-strong); background-color: var(--color-bg);"
+              />
+            </div>
+
+            <div class="grid gap-1.5">
+              <label for="c-message" class="text-xs uppercase tracking-[0.1em]" style="color: var(--color-slate);">Votre message</label>
+              <textarea
+                id="c-message"
+                name="message"
+                rows="4"
+                required
+                placeholder="Dites-moi ce qui vous touche ou l’espace dans lequel vous imaginez l’œuvre..."
+                class="border px-4 py-3 text-sm"
+                style="border-color: var(--color-border-strong); background-color: var(--color-bg);"
+              ></textarea>
+            </div>
+
+            <div class="pt-1">
+              <button type="submit" class="btn-cta w-full sm:w-auto">
+                Me renseigner sur cette œuvre
+              </button>
+              <p class="mt-3 text-xs" style="color: var(--color-slate-muted);">
+                Gratuit, sans engagement · Réponse personnelle sous 48 h
+              </p>
+            </div>
+          </form>
+
+          <!-- État de confirmation chaleureux (Peak-End) -->
+          <div id="contact-confirmation" class="hidden py-6" role="status" aria-live="polite">
+            <p class="text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);">
+              Message bien reçu
+            </p>
+            <h3 class="mt-2 font-display text-3xl font-normal" style="color: var(--color-ink);">
+              Merci pour votre message.
+            </h3>
+            <p class="mt-3 text-sm font-light leading-relaxed" style="color: var(--color-slate);">
+              Nathalie prend connaissance de chaque demande personnellement et vous répondra sous 48 h. En attendant, vous pouvez suivre les dernières créations à l’atelier.
+            </p>
+            <div class="mt-6 flex flex-wrap gap-4">
+              <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer" class="btn-soft">
+                Rejoindre la communauté Facebook
+              </a>
+              <button type="button" id="contact-reset" class="cursor-pointer border-b pb-0.5 text-xs uppercase tracking-[0.1em]" style="color: var(--color-slate); border-color: var(--color-border-strong);">
+                Envoyer un autre message
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- SCÈNE 7 : PIED DE PAGE STATIQUE & DISCRET -->
+  <footer class="border-t py-10 text-xs" style="border-color: var(--color-border); color: var(--color-slate-muted);">
+    <div class="mx-auto flex max-w-[1200px] flex-col justify-between gap-4 px-5 md:flex-row md:items-center md:px-10">
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <span>© 2026 Nathalie Falck · Strasbourg</span>
+        <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer" class="underline">Facebook</a>
+        <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" class="underline">Instagram</a>
+        <button type="button" id="open-legal-btn" class="cursor-pointer underline">Mentions légales &amp; CGV</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <a href="/admin" class="underline">Espace atelier</a>
+        <span>
+          Conception :
+          <a href="https://www.arteandigital.fr" target="_blank" rel="noopener noreferrer" class="underline">
+            Artean Digital Studio
+          </a>
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODALE FICHE ŒUVRE + LOUPE SUR LA MATIÈRE -->
+  <div
+    id="artwork-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 backdrop-blur-xs"
+    style="background-color: var(--modal-backdrop);"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Fiche œuvre"
+  >
+    <div
+      class="relative max-h-[92vh] w-full max-w-5xl overflow-y-auto border"
+      style="background-color: var(--color-surface); border-color: var(--color-border);"
+    >
+      <button
+        type="button"
+        data-close-modal
+        aria-label="Fermer"
+        class="sticky top-3 right-3 float-right m-3 grid h-10 w-10 cursor-pointer place-items-center rounded-full border text-lg"
+        style="background-color: var(--badge-bg); border-color: var(--color-border-strong); color: var(--color-ink);"
+      >
+        &times;
+      </button>
+      <div id="artwork-modal-body" class="clear-both grid gap-8 p-6 md:grid-cols-[1.1fr_0.9fr] md:p-10"></div>
+    </div>
+  </div>
+
+  <!-- MODALE MENTIONS LÉGALES & CGV (informations juridiques complètes, hors corps éditorial) -->
+  <div
+    id="legal-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 backdrop-blur-xs"
+    style="background-color: var(--modal-backdrop);"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="legal-title"
+  >
+    <div
+      class="relative max-h-[88vh] w-full max-w-2xl overflow-y-auto border p-7 md:p-10"
+      style="background-color: var(--color-surface); border-color: var(--color-border);"
+    >
+      <button
+        type="button"
+        data-close-modal
+        aria-label="Fermer les mentions légales"
+        class="float-right grid h-9 w-9 cursor-pointer place-items-center rounded-full border text-lg"
+        style="background-color: var(--badge-bg); border-color: var(--color-border-strong); color: var(--color-ink);"
+      >
+        &times;
+      </button>
+      <h2 id="legal-title" class="font-display text-3xl font-normal" style="color: var(--color-ink);">
+        Mentions légales &amp; CGV
+      </h2>
+      <div class="mt-6 space-y-4 text-sm leading-relaxed" style="color: var(--color-slate);">
+        <p>
+          <strong>Éditeur :</strong> Nathalie Falck — Entrepreneur individuel (depuis le 1er juin 1999), régime spécifique des artistes-auteurs (Création artistique relevant des arts plastiques, NAF/APE 90.03A).<br />
+          Atelier : 19 Boulevard de Nancy, 67000 Strasbourg, France.<br />
+          SIREN : 429 502 446 · SIRET : 429 502 446 00025 · TVA : FR90429502446.<br />
+          Direction connexe : L’Atelier de Noé (SIREN 444 427 942).
+        </p>
+        <p>
+          <strong>Œuvres originales &amp; propriété intellectuelle :</strong> Chaque œuvre est une pièce unique (stock = 1), signée et accompagnée d’un certificat d’authenticité. Conformément aux articles L. 111-1 et L. 111-3 du Code de la propriété intellectuelle, la vente du support matériel n’emporte pas cession des droits de reproduction ou de représentation.
+        </p>
+        <p>
+          <strong>Paiement &amp; livraison :</strong> Carte bancaire (Stripe Checkout), PayPal ou virement bancaire (réservation 7 jours, validation manuelle). Expédition assurée depuis Strasbourg ou retrait atelier. Droit de rétractation légal de 14 jours pour les ventes à distance (hors commandes personnalisées).
+        </p>
+        <p>
+          <strong>Conception &amp; développement :</strong> Artean Digital Studio (www.arteandigital.fr) — SAS BASK’IN BIARRITZ, 64210 Bidart. Hébergement : Cloudflare Workers.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script is:inline define:vars={{ artworks, processStages }}>
+    (() => {
+      const root = document.documentElement;
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reduced) root.classList.add('js-motion');
+
+      // Theme toggle (no emojis)
+      const themeBtn = document.getElementById('theme-toggle');
+      function syncTheme(theme) {
+        if (theme === 'night') {
+          root.setAttribute('data-theme', 'night');
+          if (themeBtn) themeBtn.textContent = 'Jour';
+        } else {
+          root.removeAttribute('data-theme');
+          if (themeBtn) themeBtn.textContent = 'Nuit';
+        }
+      }
+      syncTheme(root.getAttribute('data-theme') === 'night' ? 'night' : 'day');
+      themeBtn?.addEventListener('click', () => {
+        const next = root.getAttribute('data-theme') === 'night' ? 'day' : 'night';
+        try { localStorage.setItem('nf-theme', next); } catch { /* ignore */ }
+        syncTheme(next);
+      });
+
+      // Scroll reveals (once: true, margin -60px)
+      if (!reduced && 'IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                io.unobserve(entry.target);
+              }
+            });
+          },
+          { rootMargin: '0px 0px -60px 0px', threshold: 0.08 }
+        );
+        document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+
+        // Sticky 3-stage progression (Scene 3 desktop)
+        const stageItems = document.querySelectorAll('[data-stage-index]');
+        const stageImgs = document.querySelectorAll('[data-stage-img]');
+        const stageDots = document.querySelectorAll('[data-stage-dot]');
+        const stageCaption = document.getElementById('stage-caption');
+
+        const stageObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              const activeIdx = Number(entry.target.getAttribute('data-stage-index'));
+              stageImgs.forEach((img, i) => {
+                img.classList.toggle('opacity-100', i === activeIdx);
+                img.classList.toggle('opacity-0', i !== activeIdx);
+              });
+              stageDots.forEach((dot, i) => {
+                dot.style.opacity = i === activeIdx ? '1' : '0.2';
+              });
+              if (stageCaption && processStages[activeIdx]) {
+                stageCaption.textContent = `${processStages[activeIdx].step} — ${processStages[activeIdx].title}`;
+              }
+            });
+          },
+          { rootMargin: '-35% 0px -45% 0px', threshold: 0.1 }
+        );
+        stageItems.forEach((item) => stageObserver.observe(item));
+      } else {
+        document.querySelectorAll('[data-reveal]').forEach((el) => el.classList.add('is-visible'));
+      }
+
+      // Modals
+      const artworkModal = document.getElementById('artwork-modal');
+      const artworkBody = document.getElementById('artwork-modal-body');
+      const legalModal = document.getElementById('legal-modal');
+
+      function openModal(el) {
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+      }
+      function closeModal(el) {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+        document.body.style.overflow = '';
+      }
+
+      document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          closeModal(artworkModal);
+          closeModal(legalModal);
+        });
+      });
+      [artworkModal, legalModal].forEach((m) => {
+        m?.addEventListener('click', (e) => {
+          if (e.target === m) closeModal(m);
+        });
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeModal(artworkModal);
+          closeModal(legalModal);
+        }
+      });
+
+      document.getElementById('open-legal-btn')?.addEventListener('click', () => openModal(legalModal));
+
+      // Artwork detail modal + interactive loupe
+      function showArtwork(id) {
+        const art = artworks.find((a) => a.id === id);
+        if (!art || !artworkBody) return;
+        const canInquire = art.status !== 'sold';
+
+        artworkBody.innerHTML = `
+          <div>
+            <div id="loupe-stage" class="loupe-stage aspect-square" style="background: var(--color-bg-alt);">
+              <img id="modal-main-img" src="${art.images[0].src}" alt="${art.images[0].alt}" class="h-full w-full object-cover" />
+              <div id="loupe-lens" class="loupe-lens" aria-hidden="true"></div>
+            </div>
+            <p class="mt-2 text-xs" style="color: var(--color-slate-muted);">Survolez la toile pour explorer la matière et les reliefs.</p>
+            <div class="mt-3 flex gap-2">
+              ${art.images
+                .map(
+                  (im, i) => `
+                <button type="button" data-thumb-src="${im.src}" data-thumb-alt="${im.alt}" class="h-16 w-16 cursor-pointer overflow-hidden border p-0 ${i === 0 ? 'opacity-100' : 'opacity-60'}" style="border-color: var(--color-border-strong);">
+                  <img src="${im.src}" alt="" class="h-full w-full object-cover" />
+                </button>`
+                )
+                .join('')}
+            </div>
+          </div>
+          <div class="flex flex-col">
+            <p class="text-xs uppercase tracking-[0.16em]" style="color: var(--color-slate-muted);">${art.statusLabel}</p>
+            <h2 class="mt-2 font-display text-3xl font-normal" style="color: var(--color-ink);">${art.title}</h2>
+            ${
+              art.status === 'sold'
+                ? '<p class="mt-2 text-sm italic" style="color: var(--color-slate-muted);">Œuvre en collection privée</p>'
+                : `<p class="mt-3 text-xl font-medium" style="color: var(--color-ink);">${art.price} <span class="text-xs font-normal" style="color: var(--color-slate-muted);">TTC · Pièce unique</span></p>`
+            }
+            <ul class="my-5 space-y-2 border-y py-4 text-sm" style="border-color: var(--color-border); color: var(--color-slate);">
+              <li class="flex justify-between gap-4"><span style="color: var(--color-slate-muted);">Format</span><span>${art.formatLabel}</span></li>
+              <li class="flex justify-between gap-4"><span style="color: var(--color-slate-muted);">Technique</span><span class="text-right">${art.technique}</span></li>
+              <li class="flex justify-between gap-4"><span style="color: var(--color-slate-muted);">Authenticité</span><span>Certificat signé par l’artiste</span></li>
+              <li class="flex justify-between gap-4"><span style="color: var(--color-slate-muted);">Règlement</span><span>Carte · PayPal · Virement (7 j)</span></li>
+            </ul>
+            ${
+              canInquire
+                ? `<button type="button" id="modal-inquire-btn" class="btn-cta w-full">Me renseigner sur cette œuvre</button>
+                   <p class="mt-3 text-xs" style="color: var(--color-slate-muted);">Gratuit, sans engagement · Réponse personnelle sous 48 h · Œuvre originale + certificat</p>`
+                : `<button type="button" id="modal-inquire-btn" class="btn-soft w-full">Découvrir les œuvres disponibles similaires</button>`
+            }
+          </div>
+        `;
+
+        const stage = document.getElementById('loupe-stage');
+        const mainImg = document.getElementById('modal-main-img');
+        const lens = document.getElementById('loupe-lens');
+        if (stage && mainImg && lens && !reduced) {
+          const zoom = 2.4;
+          lens.style.backgroundImage = `url('${mainImg.src}')`;
+          stage.addEventListener('pointermove', (e) => {
+            const rect = stage.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            stage.classList.add('is-zooming');
+            lens.style.left = `${x - lens.offsetWidth / 2}px`;
+            lens.style.top = `${y - lens.offsetHeight / 2}px`;
+            lens.style.backgroundSize = `${rect.width * zoom}px ${rect.height * zoom}px`;
+            lens.style.backgroundPosition = `${-(x * zoom - lens.offsetWidth / 2)}px ${-(y * zoom - lens.offsetHeight / 2)}px`;
+          });
+          stage.addEventListener('pointerleave', () => stage.classList.remove('is-zooming'));
+        }
+
+        artworkBody.querySelectorAll('[data-thumb-src]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (!mainImg || !lens) return;
+            mainImg.src = btn.getAttribute('data-thumb-src');
+            mainImg.alt = btn.getAttribute('data-thumb-alt');
+            lens.style.backgroundImage = `url('${mainImg.src}')`;
+          });
+        });
+
+        document.getElementById('modal-inquire-btn')?.addEventListener('click', () => {
+          closeModal(artworkModal);
+          const subj = document.getElementById('c-artwork');
+          const msg = document.getElementById('c-message');
+          if (subj) subj.value = art.title;
+          if (msg) msg.value = `Bonjour Nathalie,\nJe souhaite me renseigner au sujet de « ${art.title} ».`;
+          document.getElementById('contact')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+        });
+
+        openModal(artworkModal);
+      }
+
+      document.querySelectorAll('.art-trigger').forEach((card) => {
+        const id = card.getAttribute('data-artwork-id');
+        card.addEventListener('click', () => showArtwork(id));
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            showArtwork(id);
+          }
+        });
+      });
+
+      // Warm form confirmation state (Peak-End)
+      const form = document.getElementById('contact-form');
+      const conf = document.getElementById('contact-confirmation');
+      form?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!form.checkValidity()) {
+          form.reportValidity();
+          return;
+        }
+        form.classList.add('hidden');
+        conf?.classList.remove('hidden');
+      });
+      document.getElementById('contact-reset')?.addEventListener('click', () => {
+        form?.reset();
+        conf?.classList.add('hidden');
+        form?.classList.remove('hidden');
+      });
+    })();
+  </script>
+</Base>

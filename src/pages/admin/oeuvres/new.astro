@@ -1,0 +1,110 @@
+---
+import Admin from '@/layouts/Admin.astro';
+
+const error = Astro.url.searchParams.get('error');
+---
+
+<Admin title="Poster une nouvelle œuvre" activeNav="artworks">
+  {error && (
+    <div class="mb-6 border p-4 text-sm" style="border-color: #b91c1c; background: rgba(185,28,28,0.08);">
+      {error}
+    </div>
+  )}
+
+  <form
+    method="POST"
+    action="/api/admin/artworks"
+    enctype="multipart/form-data"
+    class="grid max-w-2xl gap-5 border p-6"
+    style="background: var(--color-surface); border-color: var(--color-border);"
+  >
+    <div class="grid gap-1.5">
+      <label for="title" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Titre de l’œuvre *</label>
+      <input id="title" name="title" type="text" required class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);" />
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="grid gap-1.5">
+        <label for="slug" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Slug URL (auto si vide)</label>
+        <input id="slug" name="slug" type="text" placeholder="ex. souffle-boreal" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);" />
+      </div>
+      <div class="grid gap-1.5">
+        <label for="year" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Année</label>
+        <input id="year" name="year" type="text" value="2026" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);" />
+      </div>
+    </div>
+
+    <div class="grid gap-1.5">
+      <label for="technique" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Technique *</label>
+      <input id="technique" name="technique" type="text" required placeholder="Ex. Techniques mixtes, pâte de relief, feuille d’or" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);" />
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-4">
+      <div class="grid gap-1.5">
+        <label for="format" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Format *</label>
+        <select id="format" name="format" class="border px-3 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);">
+          <option value="rond">Rond</option>
+          <option value="carre">Carré</option>
+          <option value="rect">Rectangulaire</option>
+        </select>
+      </div>
+      <div class="grid gap-1.5">
+        <label for="diameter_cm" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Ø (cm)</label>
+        <input id="diameter_cm" name="diameter_cm" type="number" step="0.5" min="1" class="border px-3 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);" />
+      </div>
+      <div class="grid gap-1.5">
+        <label for="width_cm" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Largeur (cm)</label>
+        <input id="width_cm" name="width_cm" type="number" step="0.5" min="1" class="border px-3 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);" />
+      </div>
+      <div class="grid gap-1.5">
+        <label for="height_cm" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Hauteur (cm)</label>
+        <input id="height_cm" name="height_cm" type="number" step="0.5" min="1" class="border px-3 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);" />
+      </div>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="grid gap-1.5">
+        <label for="price_eur" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Prix TTC (€) *</label>
+        <input id="price_eur" name="price_eur" type="number" step="0.01" min="0" required placeholder="2400" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);" />
+      </div>
+      <div class="grid gap-1.5">
+        <label for="status" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Statut *</label>
+        <select id="status" name="status" class="border px-3 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);">
+          <option value="draft">Brouillon</option>
+          <option value="available">Disponible</option>
+          <option value="reserved">Réservée</option>
+          <option value="sold">Vendue</option>
+          <option value="archived">Archivée</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid gap-1.5">
+      <label for="description" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Description</label>
+      <textarea id="description" name="description" rows="4" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);"></textarea>
+    </div>
+
+    <div class="border-t pt-4" style="border-color: var(--color-border);">
+      <p class="mb-3 text-xs font-medium uppercase tracking-wider" style="color: var(--color-gold-text);">
+        Photo principale (stockage R2 MEDIA)
+      </p>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="grid gap-1.5">
+          <label for="image" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Fichier image (JPG/PNG/WebP/AVIF)</label>
+          <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp,image/avif" class="text-sm" />
+        </div>
+        <div class="grid gap-1.5">
+          <label for="image_alt" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Texte alternatif (accessibilité)</label>
+          <input id="image_alt" name="image_alt" type="text" placeholder="Description précise de la photo" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);" />
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-4 pt-2">
+      <button type="submit" class="cursor-pointer px-6 py-3 text-xs font-medium uppercase tracking-[0.1em]" style="background: var(--btn-primary-bg); color: var(--btn-primary-ink);">
+        Enregistrer l’œuvre
+      </button>
+      <a href="/admin/oeuvres" class="text-xs underline" style="color: var(--color-slate-muted);">Annuler</a>
+    </div>
+  </form>
+</Admin>

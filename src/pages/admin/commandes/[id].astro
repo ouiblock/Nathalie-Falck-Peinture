@@ -1,0 +1,149 @@
+---
+import { env } from 'cloudflare:workers';
+import Admin from '@/layouts/Admin.astro';
+import { getOrderDetail } from '@/lib/db';
+import { formatEurCents } from '@/lib/invoice';
+import { ALLOWED_ORDER_TRANSITIONS } from '@/lib/schemas';
+
+const id = Astro.params.id ?? '';
+const detail = await getOrderDetail(env.DB, id);
+
+if (!detail) {
+  return Astro.redirect('/admin/commandes');
+}
+
+const { order, items, shipments, invoices } = detail;
+const allowedNext = ALLOWED_ORDER_TRANSITIONS[order.status];
+const msg = Astro.url.searchParams.get('msg');
+const err = Astro.url.searchParams.get('err');
+
+const statusLabels: Record<string, string> = {
+  pending_payment: 'Paiement en cours',
+  awaiting_transfer: 'Virement attendu',
+  payment_mismatch: 'Écart de montant',
+  paid: 'Payée',
+  preparing: 'En préparation',
+  shipped: 'Expédiée',
+  delivered: 'Livrée',
+  completed: 'Réalisée',
+  cancelled: 'Annulée',
+  refunded: 'Remboursée',
+};
+---
+
+<Admin title={`Commande ${order.number}`} activeNav="orders">
+  {msg && (
+    <div class="mb-6 border p-4 text-sm" style="border-color: var(--color-gold-decor); background: var(--color-gold-tint);">
+      {msg}
+    </div>
+  )}
+  {err && (
+    <div class="mb-6 border p-4 text-sm" style="border-color: #b91c1c; background: rgba(185,28,28,0.08);">
+      {err}
+    </div>
+  )}
+
+  <div class="grid gap-6 lg:grid-cols-2">
+    <!-- Résumé commande -->
+    <section class="border p-6" style="background: var(--color-surface); border-color: var(--color-border);">
+      <div class="flex items-center justify-between">
+        <h2 class="font-display text-2xl">{order.number}</h2>
+        <span class="border px-3 py-1 text-xs uppercase tracking-wider" style="border-color: var(--color-gold-decor); color: var(--color-gold-text);">
+          {statusLabels[order.status] ?? order.status}
+        </span>
+      </div>
+
+      <div class="mt-4 space-y-1 text-sm" style="color: var(--color-slate);">
+        <p><strong>Client :</strong> {order.customer_name} ({order.customer_email})</p>
+        <p><strong>Livraison :</strong> {order.shipping_name}, {order.shipping_address}, {order.shipping_postal_code} {order.shipping_city} ({order.shipping_country})</p>
+        <p><strong>Paiement :</strong> {order.payment_method.toUpperCase()}</p>
+      </div>
+
+      <ul class="mt-5 divide-y border-y text-sm" style="border-color: var(--color-border);">
+        {items.map((item) => (
+          <li class="flex justify-between py-3">
+            <span>{item.title_snapshot}</span>
+            <span class="font-medium">{formatEurCents(item.price_cents)}</span>
+          </li>
+        ))}
+        <li class="flex justify-between py-3 font-medium">
+          <span>Total TTC (port : {formatEurCents(order.shipping_cents)})</span>
+          <span>{formatEurCents(order.total_cents)}</span>
+        </li>
+      </ul>
+
+      <!-- Statut -->
+      <form method="POST" action={`/api/admin/orders/${order.id}/status`} class="mt-6 grid gap-3">
+        <label for="status" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">
+          Changer le statut (envoie un email au client via Resend)
+        </label>
+        <div class="flex gap-3">
+          <select id="status" name="status" class="flex-1 border px-3 py-2 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);">
+            <option value={order.status}>{statusLabels[order.status]} (actuel)</option>
+            {allowedNext.map((st) => (
+              <option value={st}>{statusLabels[st] ?? st}</option>
+            ))}
+          </select>
+          <button type="submit" class="cursor-pointer px-4 py-2 text-xs uppercase tracking-wider" style="background: var(--btn-primary-bg); color: var(--btn-primary-ink);">
+            Appliquer
+          </button>
+        </div>
+        <textarea name="notes" rows="2" placeholder="Note interne (optionnelle)" class="border px-3 py-2 text-xs" style="border-color: var(--color-border-strong); background: var(--color-bg);">{order.notes}</textarea>
+      </form>
+    </section>
+
+    <!-- Facturation Resend & Expédition -->
+    <div class="space-y-6">
+      <section class="border p-6" style="background: var(--color-surface); border-color: var(--color-border);">
+        <h2 class="font-display text-2xl">Facturation &amp; Envoi Resend</h2>
+        <p class="mt-1 text-xs" style="color: var(--color-slate-muted);">
+          Numérotation sans trou (F-AAAA-NNNN), archivage R2 et envoi automatique par email via Resend.
+        </p>
+
+        {invoices.length > 0 && (
+          <ul class="mt-4 space-y-2 text-sm">
+            {invoices.map((inv) => (
+              <li class="flex items-center justify-between border p-3" style="border-color: var(--color-border);">
+                <div>
+                  <strong>{inv.number}</strong> · {formatEurCents(inv.total_ttc_cents)}
+                  <span class="block text-xs" style="color: var(--color-slate-muted);">
+                    {inv.sent_at ? `Envoyée le ${inv.sent_at.slice(0, 10)}` : 'Non envoyée'}
+                  </span>
+                </div>
+                <a href={`/admin/factures/${inv.id}`} class="text-xs underline" style="color: var(--color-gold-text);">
+                  Voir / Imprimer
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <form method="POST" action={`/api/admin/orders/${order.id}/invoice`} class="mt-5">
+          <button type="submit" class="w-full cursor-pointer px-5 py-3 text-xs font-medium uppercase tracking-[0.1em]" style="background: var(--btn-primary-bg); color: var(--btn-primary-ink);">
+            Générer et envoyer la facture par email
+          </button>
+        </form>
+      </section>
+
+      <section class="border p-6" style="background: var(--color-surface); border-color: var(--color-border);">
+        <h2 class="font-display text-2xl">Expédition &amp; Suivi</h2>
+        {shipments.length > 0 && (
+          <ul class="mt-3 space-y-2 text-xs">
+            {shipments.map((s) => (
+              <li class="border p-2.5" style="border-color: var(--color-border);">
+                <strong>{s.carrier}</strong> — Suivi : <code>{s.tracking_number}</code> ({s.shipped_at.slice(0, 10)})
+              </li>
+            ))}
+          </ul>
+        )}
+        <form method="POST" action={`/api/admin/orders/${order.id}/shipment`} class="mt-4 grid gap-3">
+          <input name="carrier" type="text" required placeholder="Transporteur (ex. Colissimo, DHL, UPS)" class="border px-3 py-2 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);" />
+          <input name="tracking_number" type="text" required placeholder="Numéro de suivi" class="border px-3 py-2 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);" />
+          <button type="submit" class="cursor-pointer border px-4 py-2.5 text-xs uppercase tracking-wider" style="border-color: var(--color-border-strong);">
+            Enregistrer l’expédition &amp; notifier le client
+          </button>
+        </form>
+      </section>
+    </div>
+  </div>
+</Admin>

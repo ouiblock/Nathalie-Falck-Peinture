@@ -1,0 +1,53 @@
+---
+import { env } from 'cloudflare:workers';
+import Admin from '@/layouts/Admin.astro';
+import { listInvoices } from '@/lib/db';
+import { formatEurCents } from '@/lib/invoice';
+
+const invoices = await listInvoices(env.DB);
+---
+
+<Admin title="Factures" activeNav="invoices">
+  <div class="overflow-x-auto border" style="background: var(--color-surface); border-color: var(--color-border);">
+    <table class="w-full border-collapse text-left text-sm">
+      <thead>
+        <tr class="border-b text-xs uppercase tracking-wider" style="border-color: var(--color-border); color: var(--color-slate-muted);">
+          <th class="p-4">N° Facture</th>
+          <th class="p-4">Commande</th>
+          <th class="p-4">Client</th>
+          <th class="p-4">HT</th>
+          <th class="p-4">TVA</th>
+          <th class="p-4">TTC</th>
+          <th class="p-4">Envoi Resend</th>
+          <th class="p-4 text-right">Document</th>
+        </tr>
+      </thead>
+      <tbody>
+        {invoices.length === 0 ? (
+          <tr>
+            <td colspan="8" class="p-6 text-center text-sm" style="color: var(--color-slate-muted);">
+              Aucune facture émise. Ouvrez une commande pour générer et envoyer la première facture.
+            </td>
+          </tr>
+        ) : (
+          invoices.map((inv) => (
+            <tr class="border-b" style="border-color: var(--color-border);">
+              <td class="p-4 font-medium">{inv.number}</td>
+              <td class="p-4">{inv.order_number}</td>
+              <td class="p-4">{inv.customer_name}</td>
+              <td class="p-4">{formatEurCents(inv.subtotal_ht_cents)}</td>
+              <td class="p-4">{formatEurCents(inv.vat_cents)}</td>
+              <td class="p-4 font-medium">{formatEurCents(inv.total_ttc_cents)}</td>
+              <td class="p-4 text-xs">{inv.sent_at ? `Envoyée (${inv.sent_at.slice(0, 10)})` : 'Archivée (non envoyée)'}</td>
+              <td class="p-4 text-right">
+                <a href={`/admin/factures/${inv.id}`} class="text-xs underline" style="color: var(--color-gold-text);">
+                  Ouvrir →
+                </a>
+              </td>
+            </tr>
+          ))
+        )}
+      </tbody>
+    </table>
+  </div>
+</Admin>

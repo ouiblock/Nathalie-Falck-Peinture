@@ -1,0 +1,118 @@
+---
+import '@/styles/global.css';
+
+interface Props {
+  title: string;
+  activeNav?: 'dashboard' | 'artworks' | 'orders' | 'invoices' | 'settings';
+}
+
+const { title, activeNav = 'dashboard' } = Astro.props;
+const admin = Astro.locals.admin;
+
+const navItems = [
+  { key: 'dashboard', label: 'Tableau de bord', href: '/admin' },
+  { key: 'artworks', label: 'Œuvres', href: '/admin/oeuvres' },
+  { key: 'orders', label: 'Commandes', href: '/admin/commandes' },
+  { key: 'invoices', label: 'Factures', href: '/admin/factures' },
+  { key: 'settings', label: 'Paramètres', href: '/admin/parametres' },
+] as const;
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title} — Atelier Nathalie Falck</title>
+    <script is:inline>
+      try {
+        const saved = localStorage.getItem('nf-theme');
+        if (saved === 'night') document.documentElement.setAttribute('data-theme', 'night');
+      } catch {
+        /* localStorage unavailable */
+      }
+    </script>
+  </head>
+  <body class="min-h-screen antialiased" style="background-color: var(--color-bg-alt); color: var(--color-ink);">
+    <div class="flex min-h-screen flex-col md:flex-row">
+      <!-- Sidebar -->
+      <aside
+        class="w-full shrink-0 border-b md:w-64 md:border-r md:border-b-0"
+        style="background-color: var(--color-surface); border-color: var(--color-border);"
+      >
+        <div class="flex items-center justify-between border-b px-5 py-4" style="border-color: var(--color-border);">
+          <a href="/admin" class="inline-flex items-center gap-2.5">
+            <span class="h-5 w-5 rounded-full border" style="border-color: var(--color-gold-decor);" aria-hidden="true"></span>
+            <span class="font-display text-xl font-medium">Atelier Falck</span>
+          </a>
+          <button
+            type="button"
+            id="admin-theme-toggle"
+            class="cursor-pointer rounded-full border px-2.5 py-1 text-[11px] uppercase tracking-wider"
+            style="border-color: var(--color-border-strong); color: var(--color-slate);"
+            title="Basculer Jour / Nuit"
+          >
+            Nuit
+          </button>
+        </div>
+
+        <nav class="flex gap-1 overflow-x-auto p-3 md:flex-col" aria-label="Navigation atelier">
+          {navItems.map((item) => {
+            const isActive = item.key === activeNav;
+            return (
+              <a
+                href={item.href}
+                class="shrink-0 px-3.5 py-2.5 text-sm transition"
+                style={
+                  isActive
+                    ? 'background-color: var(--btn-primary-bg); color: var(--btn-primary-ink); font-weight: 500;'
+                    : 'color: var(--color-slate);'
+                }
+              >
+                {item.label}
+              </a>
+            );
+          })}
+        </nav>
+
+        <div class="hidden border-t p-4 text-xs md:block" style="border-color: var(--color-border); color: var(--color-slate-muted);">
+          <p class="font-medium" style="color: var(--color-ink);">{admin?.email ?? 'Admin'}</p>
+          <p class="mt-0.5 uppercase tracking-wider">
+            Rôle : {admin?.role ?? 'owner'} {admin?.bypass ? '· Dev local' : ''}
+          </p>
+          <a href="/" class="mt-3 inline-block underline" style="color: var(--color-gold-text);">
+            ← Voir la galerie publique
+          </a>
+        </div>
+      </aside>
+
+      <!-- Main content -->
+      <div class="flex-1">
+        <header
+          class="flex items-center justify-between border-b px-5 py-4 md:px-10"
+          style="background-color: var(--color-surface); border-color: var(--color-border);"
+        >
+          <h1 class="font-display text-2xl font-medium md:text-3xl">{title}</h1>
+          <div class="flex items-center gap-3 md:hidden">
+            <a href="/" class="text-xs underline" style="color: var(--color-gold-text);">Galerie</a>
+          </div>
+        </header>
+
+        <main class="mx-auto max-w-6xl p-5 md:p-10">
+          <slot />
+        </main>
+      </div>
+    </div>
+
+    <script is:inline>
+      document.getElementById('admin-theme-toggle')?.addEventListener('click', () => {
+        const root = document.documentElement;
+        const next = root.getAttribute('data-theme') === 'night' ? 'day' : 'night';
+        if (next === 'night') root.setAttribute('data-theme', 'night');
+        else root.removeAttribute('data-theme');
+        try { localStorage.setItem('nf-theme', next); } catch { /* localStorage unavailable */ }
+      });
+    </script>
+  </body>
+</html>

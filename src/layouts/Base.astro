@@ -1,0 +1,34 @@
+---
+import '@/styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'Nathalie Falck — Artiste Peintre · Œuvres originales & Pièces uniques',
+  description = 'Galerie et boutique officielle de Nathalie Falck, artiste peintre à Strasbourg. Pièces uniques en relief, pigments et feuille d’or.',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <script is:inline>
+      try {
+        const saved = localStorage.getItem('nf-theme');
+        if (saved === 'night') document.documentElement.setAttribute('data-theme', 'night');
+      } catch {
+        /* localStorage unavailable */
+      }
+    </script>
+  </head>
+  <body class="min-h-screen antialiased">
+    <slot />
+  </body>
+</html>

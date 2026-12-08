@@ -1,0 +1,73 @@
+---
+import { env } from 'cloudflare:workers';
+import Admin from '@/layouts/Admin.astro';
+import { getSettingsMap } from '@/lib/db';
+
+const settings = await getSettingsMap(env.DB);
+const saved = Astro.url.searchParams.get('saved');
+---
+
+<Admin title="Paramètres de l’atelier" activeNav="settings">
+  {saved && (
+    <div class="mb-6 border p-4 text-sm" style="border-color: var(--color-gold-decor); background: var(--color-gold-tint);">
+      Paramètres enregistrés et journalisés.
+    </div>
+  )}
+
+  <form
+    method="POST"
+    action="/api/admin/settings"
+    class="grid max-w-2xl gap-5 border p-6"
+    style="background: var(--color-surface); border-color: var(--color-border);"
+  >
+    <div class="grid gap-1.5">
+      <label for="artist_email" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Email de l’artiste (notifications &amp; réponses)</label>
+      <input id="artist_email" name="artist_email" type="email" required value={settings.artist_email ?? 'nathalie@nathaliefalck.fr'} class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);" />
+    </div>
+
+    <div class="grid gap-1.5">
+      <label for="vat_rate_bp" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">
+        Taux de TVA (points de base : 550 = 5,50 % — à confirmer avec l’expert-comptable)
+      </label>
+      <input id="vat_rate_bp" name="vat_rate_bp" type="number" min="0" max="3000" required value={settings.vat_rate_bp ?? '550'} class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);" />
+    </div>
+
+    <div class="grid gap-1.5">
+      <label for="legal_name" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Raison sociale &amp; statut</label>
+      <input id="legal_name" name="legal_name" type="text" required value={settings.legal_name ?? ''} class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);" />
+    </div>
+
+    <div class="grid gap-1.5">
+      <label for="legal_address" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Adresse de l’atelier</label>
+      <input id="legal_address" name="legal_address" type="text" required value={settings.legal_address ?? ''} class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);" />
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-3">
+      <div class="grid gap-1.5">
+        <label for="legal_siren" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">SIREN</label>
+        <input id="legal_siren" name="legal_siren" type="text" required value={settings.legal_siren ?? ''} class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);" />
+      </div>
+      <div class="grid gap-1.5">
+        <label for="legal_siret" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">SIRET</label>
+        <input id="legal_siret" name="legal_siret" type="text" required value={settings.legal_siret ?? ''} class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);" />
+      </div>
+      <div class="grid gap-1.5">
+        <label for="legal_vat" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">N° TVA</label>
+        <input id="legal_vat" name="legal_vat" type="text" required value={settings.legal_vat ?? ''} class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);" />
+      </div>
+    </div>
+
+    <div class="grid gap-1.5 border-t pt-4" style="border-color: var(--color-border);">
+      <label for="iban_locked" class="text-xs uppercase tracking-wider" style="color: var(--color-slate-muted);">
+        IBAN pour virements bancaires (verrouillé : MFA requis — Phase 3/4)
+      </label>
+      <input id="iban_locked" type="text" disabled value="Non configuré — MFA requis (Phase 3/4)" class="border px-3.5 py-2.5 text-sm opacity-60" style="border-color: var(--color-border); background: var(--color-bg-alt);" />
+    </div>
+
+    <div>
+      <button type="submit" class="cursor-pointer px-6 py-3 text-xs font-medium uppercase tracking-[0.1em]" style="background: var(--btn-primary-bg); color: var(--btn-primary-ink);">
+        Enregistrer les paramètres
+      </button>
+    </div>
+  </form>
+</Admin>

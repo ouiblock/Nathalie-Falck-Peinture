@@ -1,0 +1,84 @@
+---
+import { env } from 'cloudflare:workers';
+import Admin from '@/layouts/Admin.astro';
+import { listOrders } from '@/lib/db';
+import { formatEurCents } from '@/lib/invoice';
+import { ORDER_STATUSES, type OrderStatus } from '@/lib/schemas';
+
+const filterParam = Astro.url.searchParams.get('status') ?? '';
+const activeStatus = ORDER_STATUSES.includes(filterParam as OrderStatus)
+  ? (filterParam as OrderStatus)
+  : undefined;
+
+const orders = await listOrders(env.DB, activeStatus);
+
+const statusLabels: Record<string, string> = {
+  pending_payment: 'Paiement en cours',
+  awaiting_transfer: 'Virement attendu',
+  payment_mismatch: 'Écart de montant',
+  paid: 'Payée',
+  preparing: 'En préparation',
+  shipped: 'Expédiée',
+  delivered: 'Livrée',
+  completed: 'Réalisée',
+  cancelled: 'Annulée',
+  refunded: 'Remboursée',
+};
+---
+
+<Admin title="Commandes" activeNav="orders">
+  <div class="mb-6 flex flex-wrap items-center gap-2">
+    <a
+      href="/admin/commandes"
+      class="border px-3 py-1.5 text-xs uppercase tracking-wider"
+      style={!activeStatus ? 'background: var(--btn-primary-bg); color: var(--btn-primary-ink); border-color: var(--btn-primary-bg);' : 'border-color: var(--color-border);'}
+    >
+      Toutes
+    </a>
+    {(['awaiting_transfer', 'paid', 'preparing', 'shipped', 'completed', 'payment_mismatch'] as const).map((st) => (
+      <a
+        href={`/admin/commandes?status=${st}`}
+        class="border px-3 py-1.5 text-xs uppercase tracking-wider"
+        style={activeStatus === st ? 'background: var(--btn-primary-bg); color: var(--btn-primary-ink); border-color: var(--btn-primary-bg);' : 'border-color: var(--color-border);'}
+      >
+        {statusLabels[st]}
+      </a>
+    ))}
+  </div>
+
+  <div class="overflow-x-auto border" style="background: var(--color-surface); border-color: var(--color-border);">
+    <table class="w-full border-collapse text-left text-sm">
+      <thead>
+        <tr class="border-b text-xs uppercase tracking-wider" style="border-color: var(--color-border); color: var(--color-slate-muted);">
+          <th class="p-4">N°</th>
+          <th class="p-4">Client</th>
+          <th class="p-4">Mode</th>
+          <th class="p-4">Statut</th>
+          <th class="p-4">Total TTC</th>
+          <th class="p-4">Date</th>
+          <th class="p-4 text-right">Détail</th>
+        </tr>
+      </thead>
+      <tbody>
+        {orders.map((order) => (
+          <tr class="border-b" style="border-color: var(--color-border);">
+            <td class="p-4 font-medium">{order.number}</td>
+            <td class="p-4">
+              <div>{order.customer_name}</div>
+              <div class="text-xs" style="color: var(--color-slate-muted);">{order.customer_email}</div>
+            </td>
+            <td class="p-4 uppercase text-xs">{order.payment_method}</td>
+            <td class="p-4">{statusLabels[order.status] ?? order.status}</td>
+            <td class="p-4 font-medium">{formatEurCents(order.total_cents)}</td>
+            <td class="p-4 text-xs" style="color: var(--color-slate-muted);">{order.created_at.slice(0, 10)}</td>
+            <td class="p-4 text-right">
+              <a href={`/admin/commandes/${order.id}`} class="text-xs underline" style="color: var(--color-gold-text);">
+                Gérer →
+              </a>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</Admin>
