@@ -1,0 +1,183 @@
+---
+import Admin from '@/layouts/Admin.astro';
+import { SUPPORTED_LANGS, type SupportedLang } from '@/lib/i18n/translations';
+import {
+  getCustomRequestEmailSubject,
+  renderCustomRequestEmailHtml,
+} from '@/lib/mail/templates/custom-request-reply';
+import {
+  normalizeLang,
+  renderOrderCreatedEmail,
+  renderPaymentConfirmedEmail,
+  renderShipmentEmail,
+  renderStatusUpdateEmail,
+} from '@/lib/mail/templates/gallery-emails';
+import { renderInvoiceHtml } from '@/lib/mail/templates/invoice';
+
+const template = Astro.url.searchParams.get('template') ?? 'order_created';
+const lang: SupportedLang = normalizeLang(Astro.url.searchParams.get('lang') ?? 'fr');
+const siteUrl = 'https://nathaliefalck.fr';
+
+const TEMPLATES = [
+  { key: 'order_created', label: '1. Confirmation commande + code /suivi' },
+  { key: 'payment_confirmed', label: '2. Paiement confirmé' },
+  { key: 'shipment', label: '3. Expédition + suivi' },
+  { key: 'status_update', label: '4. Mise à jour statut' },
+  { key: 'custom_approved', label: '5. Sur mesure validé' },
+  { key: 'custom_replied', label: '6. Sur mesure — réponse' },
+  { key: 'invoice', label: '7. Facture officielle (FR)' },
+] as const;
+
+let subject: string;
+let html: string;
+
+if (template === 'payment_confirmed') {
+  const res = renderPaymentConfirmedEmail({
+    lang,
+    customerName: 'Camille Laurent',
+    orderNumber: 'NF-2026-0042',
+    items: ['Souffle Boréal · Format rond Ø 80 cm'],
+    totalCents: 240000,
+    siteUrl,
+  });
+  subject = res.subject;
+  html = res.html;
+} else if (template === 'shipment') {
+  const res = renderShipmentEmail({
+    lang,
+    customerName: 'Camille Laurent',
+    orderNumber: 'NF-2026-0042',
+    items: ['Souffle Boréal · Format rond Ø 80 cm'],
+    carrier: 'DHL Express Assuré',
+    trackingNumber: 'DHL-8945120042FR',
+    siteUrl,
+  });
+  subject = res.subject;
+  html = res.html;
+} else if (template === 'status_update') {
+  const res = renderStatusUpdateEmail({
+    lang,
+    customerName: 'Camille Laurent',
+    orderNumber: 'NF-2026-0042',
+    items: ['Souffle Boréal · Format rond Ø 80 cm'],
+    status: 'preparing',
+    siteUrl,
+  });
+  subject = res.subject;
+  html = res.html;
+} else if (template === 'custom_approved' || template === 'custom_replied') {
+  const st = template === 'custom_approved' ? 'approved' : 'replied';
+  subject = getCustomRequestEmailSubject(st, lang);
+  html = renderCustomRequestEmailHtml({
+    clientName: 'Camille Laurent',
+    lang,
+    status: st,
+    artistReply:
+      'Votre projet sur mesure s’accorde parfaitement avec la lumière naturelle de votre salon. Les nuances bleu glacier et la feuille d’or réagiront magnifiquement au fil de la journée.',
+    shape: 'rond',
+    variantName: 'Écume & Or',
+    dimensions: 'Ø 100 cm',
+    room: 'Salon principal, au-dessus du canapé',
+    naturalLight: 'Grande baie vitrée plein sud',
+    desiredColors: 'Bleu glacier, turquoise profond et feuille d’or',
+    specialRequests: 'Système d’accroche invisible souhaité',
+    siteUrl,
+  });
+} else if (template === 'invoice') {
+  subject = 'Facture F-2026-0042 — Nathalie Falck (Commande NF-2026-0042)';
+  html = renderInvoiceHtml({
+    invoiceNumber: 'F-2026-0042',
+    orderNumber: 'NF-2026-0042',
+    issuedAtIso: '2026-12-09T12:00:00Z',
+    customerName: 'Camille Laurent',
+    customerEmail: 'camille@exemple.fr',
+    shippingAddress: '12 Rue des Orfèvres',
+    shippingPostalCode: '67000',
+    shippingCity: 'Strasbourg',
+    shippingCountry: 'FR',
+    items: [{ title: 'Souffle Boréal · Format rond Ø 80 cm', priceCents: 240000 }],
+    shippingCents: 0,
+    subtotalHtCents: 227488,
+    vatCents: 12512,
+    totalTtcCents: 240000,
+    vatRateBp: 550,
+    seller: {
+      legalName: 'Nathalie Falck — Entrepreneur individuel (Artiste-Auteur, APE 90.03A)',
+      address: '19 Boulevard de Nancy, 67000 Strasbourg, France',
+      siren: '429 502 446',
+      siret: '429 502 446 00025',
+      vatNumber: 'FR90429502446',
+    },
+  });
+} else {
+  const res = renderOrderCreatedEmail({
+    lang,
+    customerName: 'Camille Laurent',
+    orderNumber: 'NF-2026-0042',
+    items: ['Souffle Boréal · Format rond Ø 80 cm'],
+    paymentMethod: 'transfer',
+    accessCode: 'K7M9-P2XQ-4R8V',
+    siteUrl,
+  });
+  subject = res.subject;
+  html = res.html;
+}
+---
+
+<Admin title="Aperçu des trames d’emails" activeNav="emails">
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <p class="text-sm font-light" style="color: var(--color-slate);">
+      Visualisez en un clic chaque trame d’email automatique envoyée aux clients dans les 7 langues.
+    </p>
+    <a href="/admin/emails" class="text-xs underline" style="color: var(--color-slate);">
+      ← Retour aux emails envoyés
+    </a>
+  </div>
+
+  <!-- Sélecteur de langue -->
+  <div class="mb-4 flex flex-wrap items-center gap-2">
+    <span class="text-xs uppercase tracking-wider" style="color: var(--color-slate-muted);">Langue :</span>
+    {SUPPORTED_LANGS.map((l) => (
+      <a
+        href={`/admin/emails/preview?template=${template}&lang=${l}`}
+        class="border px-3 py-1 text-xs uppercase tracking-wider"
+        style={
+          lang === l
+            ? 'background: var(--btn-primary-bg); color: var(--btn-primary-ink); border-color: var(--btn-primary-bg);'
+            : 'border-color: var(--color-border-strong); color: var(--color-slate);'
+        }
+      >
+        {l === 'zh' ? 'ZH (中文)' : l}
+      </a>
+    ))}
+  </div>
+
+  <!-- Sélecteur de trame -->
+  <div class="mb-6 flex flex-wrap gap-2">
+    {TEMPLATES.map((tpl) => (
+      <a
+        href={`/admin/emails/preview?template=${tpl.key}&lang=${lang}`}
+        class="border px-3.5 py-2 text-xs"
+        style={
+          template === tpl.key
+            ? 'background: var(--color-ink); color: var(--color-bg); border-color: var(--color-ink);'
+            : 'background: var(--color-surface); border-color: var(--color-border-strong); color: var(--color-ink);'
+        }
+      >
+        {tpl.label}
+      </a>
+    ))}
+  </div>
+
+  <div class="border" style="background: var(--color-surface); border-color: var(--color-border-strong);">
+    <div class="border-b px-5 py-3 text-xs" style="border-color: var(--color-border); color: var(--color-slate);">
+      <strong>Objet :</strong> <span style="color: var(--color-ink);">{subject}</span>
+    </div>
+    <iframe
+      title="Aperçu HTML de l’email"
+      srcdoc={html}
+      class="h-[720px] w-full bg-[#f4f2ee]"
+      sandbox="allow-same-origin"
+    ></iframe>
+  </div>
+</Admin>

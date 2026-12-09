@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { z } from 'zod';
 import { ResendMailProvider, logEmailAttempt } from '@/lib/mail/resend';
-import type { SupportedLang } from '@/lib/i18n/translations';
+import { renderOrderCreatedEmail } from '@/lib/mail/templates/gallery-emails';
 import { generateOrderAccessCode, sha256Hex } from '@/lib/security/crypto';
 
 export const prerender = false;
@@ -42,15 +42,6 @@ function json(data: unknown, status = 200): Response {
     status,
     headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
   });
-}
-
-function escapeHtml(text: string): string {
-  return text
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
 }
 
 export const POST: APIRoute = async ({ request }) => {
@@ -221,7 +212,7 @@ export const POST: APIRoute = async ({ request }) => {
 
   statements.push(
     env.DB.prepare(
-      "INSERT INTO orders (id, number, customer_id, status, payment_method, subtotal_cents, shipping_cents, vat_cents, total_cents, currency, shipping_name, shipping_address, shipping_postal_code, shipping_city, shipping_country, notes, lookup_code_hash, created_at, updated_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, 0, 0, ?6, 'EUR', ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?14)"
+      "INSERT INTO orders (id, number, customer_id, status, payment_method, subtotal_cents, shipping_cents, vat_cents, total_cents, currency, shipping_name, shipping_address, shipping_postal_code, shipping_city, shipping_country, notes, lookup_code_hash, client_lang, created_at, updated_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, 0, 0, ?6, 'EUR', ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?15)"
     ).bind(
       orderId,
       orderNumber,
@@ -236,6 +227,7 @@ export const POST: APIRoute = async ({ request }) => {
       customer.country,
       notes,
       lookupCodeHash,
+      lang,
       now
     )
   );
@@ -256,159 +248,30 @@ export const POST: APIRoute = async ({ request }) => {
     .catch(() => null);
   const paypalHandle = paypalSetting?.value ?? '';
 
-  // Send confirmation email containing the unique access code (in client's language)
+  // Send confirmation email containing the unique access code (unified gallery design, 7 languages)
   const siteUrl = env.SITE_URL ?? 'https://nathaliefalck.fr';
-  const trackingUrl = `${siteUrl.replace(/\/$/, '')}/suivi`;
-
-  const CHECKOUT_MAIL: Record<
-    SupportedLang,
-    {
-      subject: (num: string) => string;
-      greeting: (name: string) => string;
-      intro: (num: string) => string;
-      worksLabel: string;
-      paymentTitle: string;
-      payTransfer: string;
-      payPaypal: string;
-      codeLabel: string;
-      codeNote: string;
-      closing: string;
-    }
-  > = {
-    fr: {
-      subject: (n) => `Confirmation de votre commande ${n} — Atelier Nathalie Falck`,
-      greeting: (name) => `Bonjour ${name},`,
-      intro: (n) => `Votre demande de commande ${n} a bien été enregistrée auprès de l’atelier de Nathalie Falck.`,
-      worksLabel: 'Œuvres concernées :',
-      paymentTitle: 'Mode de règlement souhaité :',
-      payTransfer: 'Virement bancaire (100 % à la commande)',
-      payPaypal: 'PayPal (100 % à la commande)',
-      codeLabel: 'Votre code personnel de suivi sécurisé',
-      codeNote: 'Conservez ce code précieusement : il vous permet de consulter à tout moment l’avancement de votre commande et vos coordonnées sans création de compte :',
-      closing: 'Nathalie vous recontactera personnellement sous 48 h avec les instructions de règlement et le calendrier précis.',
-    },
-    en: {
-      subject: (n) => `Order confirmation ${n} — Atelier Nathalie Falck`,
-      greeting: (name) => `Hello ${name},`,
-      intro: (n) => `Your order request ${n} has been registered with Nathalie Falck’s studio.`,
-      worksLabel: 'Artworks:',
-      paymentTitle: 'Preferred payment method:',
-      payTransfer: 'Bank transfer (100% upon order)',
-      payPaypal: 'PayPal (100% upon order)',
-      codeLabel: 'Your personal secure tracking code',
-      codeNote: 'Keep this code safely: it lets you view your order status and details at any time without creating an account:',
-      closing: 'Nathalie will contact you personally within 48 hours with payment instructions and schedule.',
-    },
-    de: {
-      subject: (n) => `Bestellbestätigung ${n} — Atelier Nathalie Falck`,
-      greeting: (name) => `Guten Tag ${name},`,
-      intro: (n) => `Ihre Bestellung ${n} wurde im Atelier von Nathalie Falck registriert.`,
-      worksLabel: 'Werke:',
-      paymentTitle: 'Gewünschte Zahlungsart:',
-      payTransfer: 'Banküberweisung (100 % bei Bestellung)',
-      payPaypal: 'PayPal (100 % bei Bestellung)',
-      codeLabel: 'Ihr persönlicher Tracking-Code',
-      codeNote: 'Bewahren Sie diesen Code auf: Damit können Sie den Status Ihrer Bestellung jederzeit ohne Konto einsehen:',
-      closing: 'Nathalie meldet sich innerhalb von 48 Stunden persönlich bei Ihnen.',
-    },
-    es: {
-      subject: (n) => `Confirmación de pedido ${n} — Atelier Nathalie Falck`,
-      greeting: (name) => `Hola ${name},`,
-      intro: (n) => `Su solicitud de pedido ${n} ha sido registrada en el taller de Nathalie Falck.`,
-      worksLabel: 'Obras:',
-      paymentTitle: 'Forma de pago elegida:',
-      payTransfer: 'Transferencia bancaria (100 % al realizar el pedido)',
-      payPaypal: 'PayPal (100 % al realizar el pedido)',
-      codeLabel: 'Su código personal de seguimiento seguro',
-      codeNote: 'Guarde este código: le permite consultar el estado de su pedido y sus datos en cualquier momento sin crear cuenta:',
-      closing: 'Nathalie se pondrá en contacto personalmente en menos de 48 h.',
-    },
-    it: {
-      subject: (n) => `Conferma ordine ${n} — Atelier Nathalie Falck`,
-      greeting: (name) => `Buongiorno ${name},`,
-      intro: (n) => `La sua richiesta d’ordine ${n} è stata registrata presso l’atelier di Nathalie Falck.`,
-      worksLabel: 'Opere:',
-      paymentTitle: 'Metodo di pagamento scelto:',
-      payTransfer: 'Bonifico bancario (100% all’ordine)',
-      payPaypal: 'PayPal (100% all’ordine)',
-      codeLabel: 'Il suo codice personale di tracciamento sicuro',
-      codeNote: 'Conservi questo codice: le permette di consultare lo stato dell’ordine e i suoi dati in qualsiasi momento senza creare un account:',
-      closing: 'Nathalie la ricontatterà personalmente entro 48 ore.',
-    },
-    ru: {
-      subject: (n) => `Подтверждение заказа ${n} — Atelier Nathalie Falck`,
-      greeting: (name) => `Здравствуйте, ${name}!`,
-      intro: (n) => `Ваш заказ ${n} успешно зарегистрирован в мастерской Натали Фальк.`,
-      worksLabel: 'Выбранные работы:',
-      paymentTitle: 'Способ оплаты:',
-      payTransfer: 'Банковский перевод (100% при заказе)',
-      payPaypal: 'PayPal (100% при заказе)',
-      codeLabel: 'Ваш персональный код отслеживания',
-      codeNote: 'Сохраните этот код: он позволяет в любой момент проверить статус заказа без регистрации:',
-      closing: 'Натали свяжется с вами лично в течение 48 часов.',
-    },
-    zh: {
-      subject: (n) => `订单确认 ${n} — Atelier Nathalie Falck`,
-      greeting: (name) => `您好 ${name}，`,
-      intro: (n) => `您的订单 ${n} 已在 Nathalie Falck 工作室成功登记。`,
-      worksLabel: '所选作品：',
-      paymentTitle: '付款方式：',
-      payTransfer: '银行转账（下单时支付 100%）',
-      payPaypal: 'PayPal（下单时支付 100%）',
-      codeLabel: '您的专属安全查询码',
-      codeNote: '请妥善保存此查询码，无需注册账户即可随时查看订单进度与收货信息：',
-      closing: 'Nathalie 将在 48 小时内亲自与您联系确认付款与制作周期。',
-    },
-  };
-
-  const cm = CHECKOUT_MAIL[lang] ?? CHECKOUT_MAIL.fr;
-  const paymentLabel = payment_method === 'transfer' ? cm.payTransfer : cm.payPaypal;
-  const itemsListHtml = resolvedItems.map((i) => `<li>${escapeHtml(i.titleSnapshot)}</li>`).join('');
-  const itemsListText = resolvedItems.map((i) => `- ${i.titleSnapshot}`).join('\n');
+  const rendered = renderOrderCreatedEmail({
+    lang,
+    customerName: customer.full_name,
+    orderNumber,
+    items: resolvedItems.map((i) => i.titleSnapshot),
+    paymentMethod: payment_method,
+    accessCode,
+    siteUrl,
+  });
 
   const mailProvider = new ResendMailProvider({
     apiKey: env.RESEND_API_KEY,
     from: env.MAIL_FROM ?? 'Atelier Nathalie Falck <contact@nathaliefalck.fr>',
   });
 
-  const subject = cm.subject(orderNumber);
+  const subject = rendered.subject;
   const mailResult = await mailProvider.send({
     to: customer.email.toLowerCase(),
     template: 'order_confirmation_access_code',
     subject,
-    html: `
-      <div style="font-family: Georgia, serif; color: #1c1917; max-width: 580px; margin: 0 auto; line-height: 1.6;">
-        <p>${escapeHtml(cm.greeting(customer.full_name))}</p>
-        <p>${escapeHtml(cm.intro(orderNumber))}</p>
-        <p><strong>${escapeHtml(cm.worksLabel)}</strong></p>
-        <ul>${itemsListHtml}</ul>
-        <p><strong>${escapeHtml(cm.paymentTitle)}</strong> ${escapeHtml(paymentLabel)}</p>
-        <div style="margin: 24px 0; padding: 16px; border: 1px solid #d6d3d1; background: #fafaf9;">
-          <p style="margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: #57534e;">${escapeHtml(cm.codeLabel)}</p>
-          <p style="margin: 0; font-family: monospace; font-size: 20px; letter-spacing: 0.12em; font-weight: bold;">${escapeHtml(accessCode)}</p>
-          <p style="margin: 8px 0 0; font-size: 13px; color: #57534e;">
-            ${escapeHtml(cm.codeNote)} <a href="${escapeHtml(trackingUrl)}">${escapeHtml(trackingUrl)}</a>
-          </p>
-        </div>
-        <p>${escapeHtml(cm.closing)}</p>
-        <p style="font-size: 12px; color: #78716c;">Atelier Nathalie Falck — 19 Boulevard de Nancy, 67000 Strasbourg</p>
-      </div>
-    `,
-    text: [
-      cm.greeting(customer.full_name),
-      '',
-      cm.intro(orderNumber),
-      '',
-      cm.worksLabel,
-      itemsListText,
-      '',
-      `${cm.paymentTitle} ${paymentLabel}`,
-      '',
-      `${cm.codeLabel} : ${accessCode}`,
-      `${trackingUrl}`,
-      '',
-      cm.closing,
-    ].join('\n'),
+    html: rendered.html,
+    text: rendered.text,
   });
 
   await logEmailAttempt(env.DB, {

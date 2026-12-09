@@ -2,19 +2,11 @@ import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { recordAdminAudit } from '@/lib/audit';
 import { logEmailAttempt, ResendMailProvider } from '@/lib/mail/resend';
+import { normalizeLang, renderOrderCreatedEmail } from '@/lib/mail/templates/gallery-emails';
 import { ORDER_STATUSES, type OrderStatus } from '@/lib/schemas';
 import { generateOrderAccessCode, sha256Hex } from '@/lib/security/crypto';
 
 export const prerender = false;
-
-function escapeHtml(text: string): string {
-  return text
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
-}
 
 export const POST: APIRoute = async ({ request, locals, redirect }) => {
   const form = await request.formData();
@@ -44,6 +36,7 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
   const rawStatus = String(form.get('status') ?? 'awaiting_transfer') as OrderStatus;
   const status: OrderStatus = ORDER_STATUSES.includes(rawStatus) ? rawStatus : 'awaiting_transfer';
   const notes = String(form.get('notes') ?? '').trim();
+  const clientLang = normalizeLang(String(form.get('client_lang') ?? 'fr'));
   const sendEmail = form.get('send_email') === '1';
 
   if (fullName.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || address.length < 3 || !postalCode || !city) {
@@ -133,7 +126,7 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
 
   statements.push(
     env.DB.prepare(
-      "INSERT INTO orders (id, number, customer_id, status, payment_method, subtotal_cents, shipping_cents, vat_cents, total_cents, currency, shipping_name, shipping_address, shipping_postal_code, shipping_city, shipping_country, notes, lookup_code_hash, created_at, updated_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 0, ?8, 'EUR', ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?16)"
+      "INSERT INTO orders (id, number, customer_id, status, payment_method, subtotal_cents, shipping_cents, vat_cents, total_cents, currency, shipping_name, shipping_address, shipping_postal_code, shipping_city, shipping_country, notes, lookup_code_hash, client_lang, created_at, updated_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 0, ?8, 'EUR', ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?17)"
     ).bind(
       orderId,
       orderNumber,
@@ -150,6 +143,7 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
       country,
       notes,
       lookupCodeHash,
+      clientLang,
       now
     )
   );
@@ -165,38 +159,31 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
   let emailNote = '';
   if (sendEmail) {
     const siteUrl = (env.SITE_URL ?? 'https://nathaliefalck.fr').replace(/\/$/, '');
-    const trackingUrl = `${siteUrl}/suivi`;
+    const rendered = renderOrderCreatedEmail({
+      lang: clientLang,
+      customerName: fullName,
+      orderNumber,
+      items: [titleSnapshot],
+      paymentMethod,
+      accessCode,
+      siteUrl,
+    });
     const mailProvider = new ResendMailProvider({
       apiKey: env.RESEND_API_KEY,
       from: env.MAIL_FROM ?? 'Atelier Nathalie Falck <atelier@nathaliefalck.fr>',
     });
-    const subject = `Confirmation de votre commande ${orderNumber} — Atelier Nathalie Falck`;
     const mailResult = await mailProvider.send({
       to: email,
       template: 'manual_order_confirmation',
-      subject,
-      html: `
-        <div style="font-family: Georgia, serif; color: #1c1917; max-width: 580px; margin: 0 auto; line-height: 1.6;">
-          <p>Bonjour ${escapeHtml(fullName)},</p>
-          <p>Votre commande <strong>${escapeHtml(orderNumber)}</strong> a bien été enregistrée à l’atelier de Nathalie Falck.</p>
-          <p><strong>Œuvre :</strong> ${escapeHtml(titleSnapshot)}</p>
-          <div style="margin: 24px 0; padding: 16px; border: 1px solid #d6d3d1; background: #fafaf9;">
-            <p style="margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: #57534e;">Votre code personnel de suivi sécurisé</p>
-            <p style="margin: 0; font-family: monospace; font-size: 20px; letter-spacing: 0.12em; font-weight: bold;">${escapeHtml(accessCode)}</p>
-            <p style="margin: 8px 0 0; font-size: 13px; color: #57534e;">
-              Suivez votre commande à tout moment sur <a href="${escapeHtml(trackingUrl)}">${escapeHtml(trackingUrl)}</a>.
-            </p>
-          </div>
-          <p style="font-size: 12px; color: #78716c;">Atelier Nathalie Falck — 19 Boulevard de Nancy, 67000 Strasbourg</p>
-        </div>
-      `,
-      text: `Bonjour ${fullName},\n\nVotre commande ${orderNumber} (${titleSnapshot}) a bien été enregistrée.\nCode personnel de suivi : ${accessCode}\nSuivi : ${trackingUrl}`,
+      subject: rendered.subject,
+      html: rendered.html,
+      text: rendered.text,
     });
 
     await logEmailAttempt(env.DB, {
       to: email,
       template: 'manual_order_confirmation',
-      subject,
+      subject: rendered.subject,
       result: mailResult,
       orderId,
     });

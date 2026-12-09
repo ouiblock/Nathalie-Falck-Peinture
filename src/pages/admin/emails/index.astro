@@ -76,6 +76,18 @@ const STATUS_LABELS: Record<string, string> = {
 ---
 
 <Admin title="Emails envoyés" activeNav="emails">
+  <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+    <p class="text-sm font-light" style="color: var(--color-slate);">
+      Historique des emails envoyés automatiquement par l’atelier (Resend).
+    </p>
+    <a
+      href="/admin/emails/preview"
+      class="border px-4 py-2 text-xs font-medium uppercase tracking-wider"
+      style="border-color: var(--color-border-strong); color: var(--color-ink);"
+    >
+      Aperçu des trames d’emails (7 langues) →
+    </a>
+  </div>
   <form
     method="GET"
     action="/admin/emails"

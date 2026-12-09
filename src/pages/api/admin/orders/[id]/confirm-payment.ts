@@ -3,7 +3,7 @@ import { env } from 'cloudflare:workers';
 import { recordAdminAudit } from '@/lib/audit';
 import { getOrderDetail } from '@/lib/db';
 import { logEmailAttempt, ResendMailProvider } from '@/lib/mail/resend';
-import { renderOrderStatusHtml, renderOrderStatusText } from '@/lib/mail/templates/order_confirmed';
+import { renderPaymentConfirmedEmail } from '@/lib/mail/templates/gallery-emails';
 
 export const POST: APIRoute = async ({ params, locals, redirect }) => {
   const id = params.id ?? '';
@@ -33,19 +33,20 @@ export const POST: APIRoute = async ({ params, locals, redirect }) => {
     apiKey: env.RESEND_API_KEY,
     from: env.MAIL_FROM ?? 'Nathalie Falck <atelier@nathaliefalck.fr>',
   });
-  const mailData = {
-    orderNumber: order.number,
+  const rendered = renderPaymentConfirmedEmail({
+    lang: order.client_lang,
     customerName: order.customer_name,
-    artworkTitles: items.map((i) => i.title_snapshot),
+    orderNumber: order.number,
+    items: items.map((i) => i.title_snapshot),
     totalCents: order.total_cents,
-    statusLabel: 'Paiement reçu et confirmé par l’artiste',
-  };
-  const subject = `Paiement confirmé — Commande ${order.number}`;
+    siteUrl: env.SITE_URL ?? 'https://nathaliefalck.fr',
+  });
+  const subject = rendered.subject;
   const result = await mailProvider.send({
     to: order.customer_email,
     subject,
-    html: renderOrderStatusHtml(mailData),
-    text: renderOrderStatusText(mailData),
+    html: rendered.html,
+    text: rendered.text,
     template: 'payment_received',
     replyTo: env.ARTIST_EMAIL,
   });

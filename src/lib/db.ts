@@ -45,6 +45,7 @@ export interface OrderSummaryRow {
   shipping_city: string;
   shipping_country: string;
   notes: string;
+  client_lang?: string;
   created_at: string;
   updated_at: string;
   customer_email: string;

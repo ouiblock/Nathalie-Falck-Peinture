@@ -3,21 +3,8 @@ import { env } from 'cloudflare:workers';
 import { recordAdminAudit } from '@/lib/audit';
 import { getOrderDetail } from '@/lib/db';
 import { logEmailAttempt, ResendMailProvider } from '@/lib/mail/resend';
-import { renderOrderStatusHtml, renderOrderStatusText } from '@/lib/mail/templates/order_confirmed';
+import { renderStatusUpdateEmail } from '@/lib/mail/templates/gallery-emails';
 import { canTransitionOrderStatus, orderStatusUpdateSchema } from '@/lib/schemas';
-
-const STATUS_LABELS: Record<string, string> = {
-  pending_payment: 'Paiement en cours',
-  awaiting_transfer: 'Virement attendu',
-  payment_mismatch: 'Écart de montant détecté',
-  paid: 'Payée',
-  preparing: 'En préparation à l’atelier',
-  shipped: 'Expédiée',
-  delivered: 'Livrée',
-  completed: 'Réalisée',
-  cancelled: 'Annulée',
-  refunded: 'Remboursée',
-};
 
 export const POST: APIRoute = async ({ params, request, locals, redirect }) => {
   const id = params.id ?? '';
@@ -54,19 +41,20 @@ export const POST: APIRoute = async ({ params, request, locals, redirect }) => {
       apiKey: env.RESEND_API_KEY,
       from: env.MAIL_FROM ?? 'Nathalie Falck <atelier@nathaliefalck.fr>',
     });
-    const mailData = {
-      orderNumber: detail.order.number,
+    const rendered = renderStatusUpdateEmail({
+      lang: detail.order.client_lang,
       customerName: detail.order.customer_name,
-      artworkTitles: detail.items.map((i) => i.title_snapshot),
-      totalCents: detail.order.total_cents,
-      statusLabel: STATUS_LABELS[nextStatus] ?? nextStatus,
-    };
-    const subject = `Commande ${detail.order.number} — ${mailData.statusLabel}`;
+      orderNumber: detail.order.number,
+      items: detail.items.map((i) => i.title_snapshot),
+      status: nextStatus,
+      siteUrl: env.SITE_URL ?? 'https://nathaliefalck.fr',
+    });
+    const subject = rendered.subject;
     const result = await mailProvider.send({
       to: detail.order.customer_email,
       subject,
-      html: renderOrderStatusHtml(mailData),
-      text: renderOrderStatusText(mailData),
+      html: rendered.html,
+      text: rendered.text,
       template: 'order_status_update',
       replyTo: env.ARTIST_EMAIL,
     });

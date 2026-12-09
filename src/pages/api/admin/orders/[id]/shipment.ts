@@ -3,7 +3,7 @@ import { env } from 'cloudflare:workers';
 import { recordAdminAudit } from '@/lib/audit';
 import { getOrderDetail } from '@/lib/db';
 import { logEmailAttempt, ResendMailProvider } from '@/lib/mail/resend';
-import { renderOrderStatusHtml, renderOrderStatusText } from '@/lib/mail/templates/order_confirmed';
+import { renderShipmentEmail } from '@/lib/mail/templates/gallery-emails';
 import { canTransitionOrderStatus, shipmentInputSchema } from '@/lib/schemas';
 
 export const POST: APIRoute = async ({ params, request, locals, redirect }) => {
@@ -44,21 +44,21 @@ export const POST: APIRoute = async ({ params, request, locals, redirect }) => {
     apiKey: env.RESEND_API_KEY,
     from: env.MAIL_FROM ?? 'Nathalie Falck <atelier@nathaliefalck.fr>',
   });
-  const trackingNote = `Transporteur : ${parsed.data.carrier} · N° de suivi : ${parsed.data.tracking_number}`;
-  const mailData = {
-    orderNumber: detail.order.number,
+  const rendered = renderShipmentEmail({
+    lang: detail.order.client_lang,
     customerName: detail.order.customer_name,
-    artworkTitles: detail.items.map((i) => i.title_snapshot),
-    totalCents: detail.order.total_cents,
-    statusLabel: 'Expédiée',
-    trackingNote,
-  };
-  const subject = `Votre œuvre est expédiée — Commande ${detail.order.number}`;
+    orderNumber: detail.order.number,
+    items: detail.items.map((i) => i.title_snapshot),
+    carrier: parsed.data.carrier,
+    trackingNumber: parsed.data.tracking_number,
+    siteUrl: env.SITE_URL ?? 'https://nathaliefalck.fr',
+  });
+  const subject = rendered.subject;
   const result = await mailProvider.send({
     to: detail.order.customer_email,
     subject,
-    html: renderOrderStatusHtml(mailData),
-    text: renderOrderStatusText(mailData),
+    html: rendered.html,
+    text: rendered.text,
     template: 'shipped',
     replyTo: env.ARTIST_EMAIL,
   });

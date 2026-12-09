@@ -133,6 +133,18 @@ const errorMsg = Astro.url.searchParams.get('error') ?? '';
             <option value="completed">Réalisée</option>
           </select>
         </div>
+        <div class="grid gap-1.5">
+          <label for="client_lang" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Langue des emails client</label>
+          <select id="client_lang" name="client_lang" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);">
+            <option value="fr">Français (FR)</option>
+            <option value="en">English (EN)</option>
+            <option value="de">Deutsch (DE)</option>
+            <option value="es">Español (ES)</option>
+            <option value="it">Italiano (IT)</option>
+            <option value="ru">Русский (RU)</option>
+            <option value="zh">简体中文 (ZH)</option>
+          </select>
+        </div>
       </div>
 
       <div class="grid gap-1.5">
