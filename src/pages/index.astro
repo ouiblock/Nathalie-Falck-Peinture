@@ -507,6 +507,15 @@ const defaultFaq = [
             </article>
           ))}
         </div>
+
+        <div class="mt-14 border-t pt-8 text-center" style="border-color: var(--color-border);">
+          <p class="mb-3 text-xs uppercase tracking-[0.16em]" style="color: var(--color-slate-muted);" data-i18n="portfolio.eyebrow">
+            Galeries, curateurs &amp; professionnels
+          </p>
+          <a href="/portfolio" class="btn-soft inline-flex items-center gap-2" data-i18n="portfolio.link">
+            Découvrir le portfolio →
+          </a>
+        </div>
       </div>
     </section>
 
@@ -925,6 +934,7 @@ const defaultFaq = [
           <p class="mb-4 text-[11px] uppercase tracking-[0.16em]" style="color: var(--color-ink);">Explorer</p>
           <ul class="space-y-2.5">
             <li><a href="#oeuvres" class="transition hover:opacity-70" data-i18n="nav.artworks">Œuvres</a></li>
+            <li><a href="/portfolio" class="transition hover:opacity-70">Portfolio</a></li>
             <li><a href="#sur-mesure" class="transition hover:opacity-70" data-i18n="nav.custom">Sur mesure</a></li>
             <li><a href="/blog" class="transition hover:opacity-70" data-i18n="nav.blog">Journal</a></li>
             <li><a href="#faq" class="transition hover:opacity-70">FAQ</a></li>
@@ -1789,6 +1799,12 @@ const defaultFaq = [
       const form = document.getElementById('contact-form');
       const conf = document.getElementById('contact-confirmation');
       const formLoadedAt = Date.now();
+      const contactParams = new URLSearchParams(window.location.search);
+      const sujetParam = contactParams.get('sujet');
+      if (sujetParam) {
+        const subjInput = document.getElementById('c-artwork');
+        if (subjInput && !subjInput.value) subjInput.value = sujetParam;
+      }
       form?.addEventListener('submit', (e) => {
         e.preventDefault();
         const hp = document.getElementById('c-company');

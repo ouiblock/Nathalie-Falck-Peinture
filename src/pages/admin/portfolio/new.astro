@@ -1,0 +1,25 @@
+---
+import Admin from '@/layouts/Admin.astro';
+import PortfolioForm from '@/components/admin/PortfolioForm.astro';
+
+const errorMsg = Astro.url.searchParams.get('error') ?? '';
+---
+
+<Admin title="Ajouter une œuvre au portfolio" activeNav="portfolio">
+  <div class="mb-6 flex items-center justify-between">
+    <p class="text-sm font-light" style="color: var(--color-slate);">
+      Ajoutez une nouvelle toile (jusqu’à 4 photos) au portfolio destiné aux galeries.
+    </p>
+    <a href="/admin/portfolio" class="text-xs underline" style="color: var(--color-slate);">
+      ← Retour au portfolio
+    </a>
+  </div>
+
+  {errorMsg && (
+    <div class="mb-6 border border-red-600 p-4 text-sm text-red-700" style="background: var(--color-surface);">
+      {errorMsg}
+    </div>
+  )}
+
+  <PortfolioForm action="/api/admin/portfolio" submitLabel="Ajouter au portfolio" />
+</Admin>

@@ -1,0 +1,585 @@
+---
+import { env } from 'cloudflare:workers';
+import Base from '@/layouts/Base.astro';
+import { getSettingsMap } from '@/lib/db';
+import { listPortfolio } from '@/lib/portfolio';
+
+export const prerender = false;
+
+const [works, settings] = await Promise.all([
+  listPortfolio(env.DB, { includeHidden: false }),
+  getSettingsMap(env.DB),
+]);
+
+const introText =
+  settings.portfolio_intro ||
+  'Depuis plus de vingt-cinq ans, Nathalie Falck sculpte la Terre vue de loin : reliefs minéraux, bleus profonds et feuille d’or composent des œuvres uniques où la matière dialogue avec la lumière.';
+const cvText = settings.portfolio_cv || '';
+const seriesList = Array.from(new Set(works.map((w) => w.series).filter(Boolean)));
+
+const AVAILABILITY_LABELS: Record<string, string> = {
+  available: 'Disponible',
+  private: 'Collection privée',
+  exhibited: 'Exposée',
+};
+---
+
+<Base
+  title="Portfolio — Nathalie Falck · Œuvres en relief"
+  description="Portfolio professionnel de Nathalie Falck destiné aux galeries d’art, curateurs et collectionneurs : séries thématiques, reliefs sculptés, feuille d’or et démarche artistique."
+>
+  <header
+    class="sticky top-0 z-40 h-[76px] border-b backdrop-blur-md"
+    style="background-color: var(--header-bg); border-color: var(--color-border);"
+  >
+    <div class="mx-auto flex h-full max-w-[1200px] items-center justify-between px-5 md:px-10">
+      <a href="/" class="inline-flex items-center gap-3 font-display text-2xl font-medium tracking-wide" style="color: var(--color-ink);">
+        <img
+          src="/demo/hero-artwork-white.jpg"
+          alt="Nathalie Falck"
+          width="34"
+          height="34"
+          class="h-8 w-8 rounded-full border object-cover"
+          style="border-color: var(--color-border-strong);"
+        />
+        <span>Nathalie Falck</span>
+      </a>
+
+      <div class="flex items-center gap-5">
+        <a href="/" class="text-xs uppercase tracking-[0.12em] transition hover:opacity-70" style="color: var(--color-slate);">
+          ← Galerie
+        </a>
+        <button
+          type="button"
+          id="pf-theme-toggle"
+          class="cursor-pointer rounded-full border px-3 py-1 text-[11px] uppercase tracking-[0.1em] transition hover:opacity-80"
+          style="border-color: var(--color-border-strong); color: var(--color-slate);"
+          aria-label="Changer l’ambiance lumineuse"
+        >
+          Nuit
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- En-tête éditorial & portrait -->
+    <section class="py-16 md:py-24" aria-labelledby="portfolio-title">
+      <div class="mx-auto grid max-w-[1200px] items-center gap-12 px-5 md:grid-cols-[0.88fr_1.12fr] md:gap-16 md:px-10">
+        <div class="overflow-hidden" style="background-color: var(--color-bg-alt);">
+          <img
+            src="/demo/portfolio/artiste-exposition.jpg"
+            alt="Nathalie Falck devant deux grands formats carrés en exposition"
+            width="900"
+            height="1000"
+            class="aspect-[4/4.4] w-full object-cover"
+          />
+        </div>
+
+        <div>
+          <p class="mb-3 text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);">
+            Portfolio · Galeries &amp; professionnels
+          </p>
+          <h1
+            id="portfolio-title"
+            class="font-display text-[clamp(2.6rem,4.6vw,4.2rem)] leading-[1.06] font-normal"
+            style="color: var(--color-ink);"
+          >
+            Nathalie Falck
+          </h1>
+          <p class="mt-6 max-w-[54ch] text-base font-light leading-relaxed" style="color: var(--color-slate);">
+            {introText}
+          </p>
+
+          {cvText && (
+            <details class="mt-6 border-y py-3.5" style="border-color: var(--color-border);">
+              <summary class="flex cursor-pointer list-none items-center justify-between text-xs uppercase tracking-[0.14em]" style="color: var(--color-ink);">
+                <span>Parcours, expositions &amp; presse (CV)</span>
+                <span aria-hidden="true">+</span>
+              </summary>
+              <p class="mt-3 whitespace-pre-line text-sm font-light leading-relaxed" style="color: var(--color-slate);">
+                {cvText}
+              </p>
+            </details>
+          )}
+
+          <div class="mt-8 flex flex-wrap items-center gap-4">
+            <a href="/#contact?sujet=Galerie" class="btn-soft">
+              Contact galeries &amp; professionnels
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Grille des œuvres + filtres par série -->
+    <section class="border-t py-20 md:py-28" style="border-color: var(--color-border); background-color: var(--color-bg-alt);">
+      <div class="mx-auto max-w-[1200px] px-5 md:px-10">
+        {seriesList.length > 0 && (
+          <div class="mb-12 flex flex-wrap items-center gap-2.5" role="group" aria-label="Filtrer par série">
+            <button
+              type="button"
+              data-series-filter=""
+              class="pf-filter-btn cursor-pointer border px-4 py-1.5 text-xs uppercase tracking-[0.12em] transition"
+              style="background-color: var(--color-ink); color: var(--color-bg); border-color: var(--color-ink);"
+            >
+              Toutes
+            </button>
+            {seriesList.map((serie) => (
+              <button
+                type="button"
+                data-series-filter={serie}
+                class="pf-filter-btn cursor-pointer border px-4 py-1.5 text-xs uppercase tracking-[0.12em] transition hover:opacity-80"
+                style="border-color: var(--color-border-strong); color: var(--color-slate);"
+              >
+                {serie}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {works.length === 0 ? (
+          <div class="py-20 text-center">
+            <p class="font-display text-3xl font-normal" style="color: var(--color-ink);">
+              Portfolio en cours de mise à jour
+            </p>
+            <p class="mt-3 text-sm font-light" style="color: var(--color-slate-muted);">
+              Les nouvelles œuvres seront présentées très prochainement.
+            </p>
+          </div>
+        ) : (
+          <div id="portfolio-grid" class="grid grid-cols-1 gap-x-10 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+            {works.map((work, idx) => {
+              const primary = work.images[0];
+              const secondary = work.images[1];
+              return (
+                <article
+                  class="pf-card group flex cursor-pointer flex-col transition-all duration-500"
+                  tabindex="0"
+                  role="button"
+                  aria-label={`Découvrir ${work.title}`}
+                  data-work-id={work.id}
+                  data-series={work.series}
+                  data-pf-reveal
+                  style={`--pf-delay: ${Math.min(idx, 8) * 60}ms;`}
+                >
+                  <div class="relative mb-4 aspect-[4/5] overflow-hidden" style="background-color: var(--color-surface);">
+                    {primary ? (
+                      <img
+                        src={primary.src}
+                        alt={primary.alt || work.title}
+                        loading={idx < 3 ? 'eager' : 'lazy'}
+                        class="pf-primary-img h-full w-full object-cover transition-all duration-700 ease-out group-hover:scale-[1.03]"
+                      />
+                    ) : (
+                      <div class="grid h-full w-full place-items-center text-xs" style="color: var(--color-slate-muted);">
+                        Visuel à venir
+                      </div>
+                    )}
+                    {secondary && (
+                      <img
+                        src={secondary.src}
+                        alt={secondary.alt || `${work.title} — détail matière`}
+                        loading="lazy"
+                        class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-700 ease-out group-hover:opacity-100"
+                      />
+                    )}
+                  </div>
+
+                  <h2 class="font-display text-2xl font-medium" style="color: var(--color-ink);">
+                    {work.title}
+                  </h2>
+                  <p class="mt-1 text-xs" style="color: var(--color-slate-muted);">
+                    {[work.series, work.year, work.dimensions].filter(Boolean).join(' · ') || AVAILABILITY_LABELS[work.availability]}
+                  </p>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </section>
+  </main>
+
+  <!-- Lightbox plein écran avec loupe, miniatures & FLIP -->
+  <div
+    id="pf-lightbox"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 transition-opacity duration-300 backdrop-blur-xs"
+    style="background-color: var(--modal-backdrop);"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="pf-lb-title"
+  >
+    <div
+      class="relative max-h-[92vh] w-full max-w-5xl overflow-y-auto border p-6 md:p-10"
+      style="background-color: var(--color-surface); border-color: var(--color-border-strong);"
+    >
+      <div class="mb-4 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            id="pf-prev-btn"
+            aria-label="Œuvre précédente"
+            class="grid h-9 w-9 cursor-pointer place-items-center border text-sm transition hover:opacity-75"
+            style="border-color: var(--color-border-strong); color: var(--color-ink);"
+          >
+            ←
+          </button>
+          <button
+            type="button"
+            id="pf-next-btn"
+            aria-label="Œuvre suivante"
+            class="grid h-9 w-9 cursor-pointer place-items-center border text-sm transition hover:opacity-75"
+            style="border-color: var(--color-border-strong); color: var(--color-ink);"
+          >
+            →
+          </button>
+        </div>
+
+        <button
+          type="button"
+          id="pf-close-btn"
+          aria-label="Fermer la fiche œuvre"
+          class="grid h-10 w-10 cursor-pointer place-items-center rounded-full border text-lg"
+          style="background-color: var(--badge-bg); border-color: var(--color-border-strong); color: var(--color-ink);"
+        >
+          &times;
+        </button>
+      </div>
+
+      <div class="grid gap-8 md:grid-cols-[1.12fr_0.88fr] md:items-start">
+        <div>
+          <div id="pf-loupe-stage" class="loupe-stage aspect-[4/4.5] overflow-hidden" style="background: var(--color-bg-alt);">
+            <img
+              id="pf-lb-main-img"
+              src=""
+              alt=""
+              class="h-full w-full object-cover transition-opacity duration-300"
+            />
+            <div id="pf-loupe-lens" class="loupe-lens" aria-hidden="true"></div>
+          </div>
+          <p class="mt-2 text-xs" style="color: var(--color-slate-muted);">
+            Survolez l’image pour explorer la matière et les reliefs.
+          </p>
+          <div id="pf-lb-thumbs" class="mt-3 flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="flex flex-col">
+          <p id="pf-lb-status" class="text-xs uppercase tracking-[0.16em]" style="color: var(--color-slate-muted);"></p>
+          <h2 id="pf-lb-title" class="mt-2 font-display text-3xl font-normal" style="color: var(--color-ink);"></h2>
+
+          <ul class="my-5 space-y-2 border-y py-4 text-sm" style="border-color: var(--color-border); color: var(--color-slate);">
+            <li id="pf-row-series" class="flex justify-between gap-4">
+              <span style="color: var(--color-slate-muted);">Série</span>
+              <span id="pf-lb-series" class="text-right"></span>
+            </li>
+            <li id="pf-row-year" class="flex justify-between gap-4">
+              <span style="color: var(--color-slate-muted);">Année</span>
+              <span id="pf-lb-year" class="text-right"></span>
+            </li>
+            <li id="pf-row-technique" class="flex justify-between gap-4">
+              <span style="color: var(--color-slate-muted);">Technique</span>
+              <span id="pf-lb-technique" class="text-right"></span>
+            </li>
+            <li id="pf-row-dimensions" class="flex justify-between gap-4">
+              <span style="color: var(--color-slate-muted);">Dimensions</span>
+              <span id="pf-lb-dimensions" class="text-right"></span>
+            </li>
+          </ul>
+
+          <p id="pf-lb-description" class="text-sm font-light leading-relaxed" style="color: var(--color-slate);"></p>
+
+          <div class="mt-6 flex flex-wrap items-center gap-5">
+            <a id="pf-lb-price-link" href="/#contact?sujet=Galerie" class="hidden text-xs underline" style="color: var(--color-slate-muted);">
+              Prix sur demande
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .js-pf-motion [data-pf-reveal] {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 550ms cubic-bezier(0.2, 0.7, 0.2, 1), transform 550ms cubic-bezier(0.2, 0.7, 0.2, 1);
+      transition-delay: var(--pf-delay, 0ms);
+    }
+    .js-pf-motion [data-pf-reveal].is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+
+  <script is:inline define:vars={{ works }}>
+    (() => {
+      const root = document.documentElement;
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reduced) root.classList.add('js-pf-motion');
+
+      // Theme sync
+      const themeBtn = document.getElementById('pf-theme-toggle');
+      function syncTheme(theme) {
+        if (theme === 'night') {
+          root.setAttribute('data-theme', 'night');
+          if (themeBtn) themeBtn.textContent = 'Jour';
+        } else {
+          root.removeAttribute('data-theme');
+          if (themeBtn) themeBtn.textContent = 'Nuit';
+        }
+      }
+      syncTheme(root.getAttribute('data-theme') === 'night' ? 'night' : 'day');
+      themeBtn?.addEventListener('click', () => {
+        const next = root.getAttribute('data-theme') === 'night' ? 'day' : 'night';
+        try { localStorage.setItem('nf-theme', next); } catch { /* ignore */ }
+        syncTheme(next);
+      });
+
+      // Staggered scroll reveal
+      if (!reduced && 'IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                io.unobserve(entry.target);
+              }
+            });
+          },
+          { rootMargin: '0px 0px -40px 0px', threshold: 0.05 }
+        );
+        document.querySelectorAll('[data-pf-reveal]').forEach((el) => io.observe(el));
+      } else {
+        document.querySelectorAll('[data-pf-reveal]').forEach((el) => el.classList.add('is-visible'));
+      }
+
+      // Series filter
+      const cards = Array.from(document.querySelectorAll('.pf-card'));
+      const filterBtns = Array.from(document.querySelectorAll('.pf-filter-btn'));
+      let activeSeries = '';
+
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeSeries = btn.getAttribute('data-series-filter') || '';
+          filterBtns.forEach((b) => {
+            const isActive = (b.getAttribute('data-series-filter') || '') === activeSeries;
+            b.style.backgroundColor = isActive ? 'var(--color-ink)' : 'transparent';
+            b.style.color = isActive ? 'var(--color-bg)' : 'var(--color-slate)';
+            b.style.borderColor = isActive ? 'var(--color-ink)' : 'var(--color-border-strong)';
+          });
+
+          cards.forEach((card) => {
+            const match = !activeSeries || card.getAttribute('data-series') === activeSeries;
+            card.classList.toggle('hidden', !match);
+          });
+        });
+      });
+
+      // Lightbox + FLIP + loupe + swipe
+      const lightbox = document.getElementById('pf-lightbox');
+      const closeBtn = document.getElementById('pf-close-btn');
+      const prevBtn = document.getElementById('pf-prev-btn');
+      const nextBtn = document.getElementById('pf-next-btn');
+      const stage = document.getElementById('pf-loupe-stage');
+      const mainImg = document.getElementById('pf-lb-main-img');
+      const lens = document.getElementById('pf-loupe-lens');
+      const thumbsEl = document.getElementById('pf-lb-thumbs');
+
+      const AVAILABILITY = {
+        available: 'Disponible',
+        private: 'Collection privée',
+        exhibited: 'Exposée',
+      };
+
+      let currentWorkIndex = -1;
+      let lastTriggerEl = null;
+
+      function getVisibleWorks() {
+        return works.filter((w) => !activeSeries || w.series === activeSeries);
+      }
+
+      function setMainImage(src, alt) {
+        if (!mainImg || !lens) return;
+        mainImg.style.opacity = '0';
+        setTimeout(() => {
+          mainImg.src = src;
+          mainImg.alt = alt || '';
+          lens.style.backgroundImage = `url('${src}')`;
+          mainImg.style.opacity = '1';
+        }, reduced ? 0 : 120);
+      }
+
+      function renderLightboxWork(work) {
+        if (!work) return;
+        const statusEl = document.getElementById('pf-lb-status');
+        const titleEl = document.getElementById('pf-lb-title');
+        const seriesEl = document.getElementById('pf-lb-series');
+        const yearEl = document.getElementById('pf-lb-year');
+        const techEl = document.getElementById('pf-lb-technique');
+        const dimEl = document.getElementById('pf-lb-dimensions');
+        const descEl = document.getElementById('pf-lb-description');
+        const priceLink = document.getElementById('pf-lb-price-link');
+
+        if (statusEl) statusEl.textContent = AVAILABILITY[work.availability] || work.availability;
+        if (titleEl) titleEl.textContent = work.title || '';
+        if (seriesEl) seriesEl.textContent = work.series || '—';
+        if (yearEl) yearEl.textContent = work.year || '—';
+        if (techEl) techEl.textContent = work.technique || '—';
+        if (dimEl) dimEl.textContent = work.dimensions || '—';
+        if (descEl) descEl.textContent = work.description || '';
+
+        if (priceLink) {
+          priceLink.classList.toggle('hidden', !work.price_on_request);
+        }
+
+        const imgs = Array.isArray(work.images) ? work.images : [];
+        if (mainImg && lens && imgs[0]) {
+          mainImg.src = imgs[0].src;
+          mainImg.alt = imgs[0].alt || work.title || '';
+          lens.style.backgroundImage = `url('${imgs[0].src}')`;
+        } else if (mainImg) {
+          mainImg.removeAttribute('src');
+        }
+
+        if (thumbsEl) {
+          thumbsEl.innerHTML = '';
+          imgs.forEach((im, i) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `h-16 w-16 cursor-pointer overflow-hidden border p-0 transition ${i === 0 ? 'opacity-100' : 'opacity-60 hover:opacity-90'}`;
+            btn.style.borderColor = 'var(--color-border-strong)';
+            const thumb = document.createElement('img');
+            thumb.src = im.src;
+            thumb.alt = im.alt || '';
+            thumb.className = 'h-full w-full object-cover';
+            btn.appendChild(thumb);
+            btn.addEventListener('click', () => {
+              setMainImage(im.src, im.alt || work.title);
+              thumbsEl.querySelectorAll('button').forEach((b) => b.classList.replace('opacity-100', 'opacity-60'));
+              btn.classList.replace('opacity-60', 'opacity-100');
+            });
+            thumbsEl.appendChild(btn);
+          });
+        }
+      }
+
+      function openLightbox(workId, triggerCard) {
+        const visible = getVisibleWorks();
+        const idx = visible.findIndex((w) => w.id === workId);
+        if (idx === -1 || !lightbox) return;
+
+        currentWorkIndex = idx;
+        lastTriggerEl = triggerCard || null;
+        const firstRect = triggerCard?.querySelector('img')?.getBoundingClientRect() || null;
+
+        renderLightboxWork(visible[idx]);
+        lightbox.classList.remove('hidden');
+        lightbox.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+
+        if (!reduced && firstRect && mainImg) {
+          requestAnimationFrame(() => {
+            const lastRect = mainImg.getBoundingClientRect();
+            if (lastRect.width > 0 && lastRect.height > 0) {
+              const dx = firstRect.left - lastRect.left;
+              const dy = firstRect.top - lastRect.top;
+              const sx = firstRect.width / lastRect.width;
+              const sy = firstRect.height / lastRect.height;
+              mainImg.style.transformOrigin = 'top left';
+              mainImg.style.transform = `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`;
+              requestAnimationFrame(() => {
+                mainImg.style.transition = 'transform 450ms cubic-bezier(.2,.7,.2,1), opacity 300ms ease';
+                mainImg.style.transform = 'translate(0, 0) scale(1, 1)';
+                setTimeout(() => {
+                  mainImg.style.transition = '';
+                  mainImg.style.transform = '';
+                }, 460);
+              });
+            }
+          });
+        }
+
+        closeBtn?.focus();
+      }
+
+      function closeLightbox() {
+        if (!lightbox) return;
+        lightbox.classList.add('hidden');
+        lightbox.classList.remove('flex');
+        document.body.style.overflow = '';
+        lastTriggerEl?.focus();
+      }
+
+      function stepWork(delta) {
+        const visible = getVisibleWorks();
+        if (visible.length === 0) return;
+        currentWorkIndex = (currentWorkIndex + delta + visible.length) % visible.length;
+        renderLightboxWork(visible[currentWorkIndex]);
+      }
+
+      cards.forEach((card) => {
+        const id = card.getAttribute('data-work-id');
+        card.addEventListener('click', () => openLightbox(id, card));
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openLightbox(id, card);
+          }
+        });
+      });
+
+      closeBtn?.addEventListener('click', closeLightbox);
+      prevBtn?.addEventListener('click', () => stepWork(-1));
+      nextBtn?.addEventListener('click', () => stepWork(1));
+      lightbox?.addEventListener('click', (e) => {
+        if (e.target === lightbox) closeLightbox();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (!lightbox || lightbox.classList.contains('hidden')) return;
+        if (e.key === 'Escape') closeLightbox();
+        else if (e.key === 'ArrowLeft') stepWork(-1);
+        else if (e.key === 'ArrowRight') stepWork(1);
+      });
+
+      // Swipe horizontal mobile
+      let touchStartX = 0;
+      lightbox?.addEventListener(
+        'touchstart',
+        (e) => {
+          touchStartX = e.changedTouches[0]?.clientX ?? 0;
+        },
+        { passive: true }
+      );
+      lightbox?.addEventListener(
+        'touchend',
+        (e) => {
+          const endX = e.changedTouches[0]?.clientX ?? 0;
+          const diff = endX - touchStartX;
+          if (Math.abs(diff) > 50) {
+            stepWork(diff > 0 ? -1 : 1);
+          }
+        },
+        { passive: true }
+      );
+
+      // Loupe zoom
+      if (stage && mainImg && lens && !reduced) {
+        const zoom = 2.3;
+        stage.addEventListener('pointermove', (e) => {
+          if (!mainImg.src) return;
+          const rect = stage.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          stage.classList.add('is-zooming');
+          lens.style.left = `${x - lens.offsetWidth / 2}px`;
+          lens.style.top = `${y - lens.offsetHeight / 2}px`;
+          lens.style.backgroundSize = `${rect.width * zoom}px ${rect.height * zoom}px`;
+          lens.style.backgroundPosition = `${-(x * zoom - lens.offsetWidth / 2)}px ${-(y * zoom - lens.offsetHeight / 2)}px`;
+        });
+        stage.addEventListener('pointerleave', () => stage.classList.remove('is-zooming'));
+      }
+    })();
+  </script>
+</Base>

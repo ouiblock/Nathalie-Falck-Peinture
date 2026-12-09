@@ -1,0 +1,255 @@
+---
+import type { PortfolioWork } from '@/lib/portfolio';
+
+interface Props {
+  work?: PortfolioWork | null;
+  action: string;
+  submitLabel: string;
+}
+
+const { work = null, action, submitLabel } = Astro.props;
+const existingImagesCount = work?.images.length ?? 0;
+const remainingSlots = Math.max(0, 4 - existingImagesCount);
+---
+
+<form
+  method="POST"
+  action={action}
+  enctype="multipart/form-data"
+  class="space-y-6 border p-6 md:p-8"
+  style="background: var(--color-surface); border-color: var(--color-border);"
+>
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div class="grid gap-1.5">
+      <label for="pf-title" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">
+        Titre de l’œuvre *
+      </label>
+      <input
+        id="pf-title"
+        name="title"
+        type="text"
+        required
+        maxlength="160"
+        value={work?.title ?? ''}
+        placeholder="Ex. Halo Atlantique"
+        class="border px-3.5 py-2.5 text-sm"
+        style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);"
+      />
+    </div>
+
+    <div class="grid gap-1.5">
+      <label for="pf-series" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">
+        Série
+      </label>
+      <input
+        id="pf-series"
+        name="series"
+        type="text"
+        maxlength="100"
+        value={work?.series ?? ''}
+        placeholder="Ex. Halos, Terres d’or, Océans..."
+        class="border px-3.5 py-2.5 text-sm"
+        style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);"
+      />
+    </div>
+
+    <div class="grid gap-1.5">
+      <label for="pf-year" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">
+        Année
+      </label>
+      <input
+        id="pf-year"
+        name="year"
+        type="text"
+        maxlength="10"
+        value={work?.year ?? '2026'}
+        placeholder="2026"
+        class="border px-3.5 py-2.5 text-sm"
+        style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);"
+      />
+    </div>
+
+    <div class="grid gap-1.5">
+      <label for="pf-dimensions" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">
+        Dimensions
+      </label>
+      <input
+        id="pf-dimensions"
+        name="dimensions"
+        type="text"
+        maxlength="100"
+        value={work?.dimensions ?? ''}
+        placeholder="Ex. Ø 100 cm ou 100 × 100 cm"
+        class="border px-3.5 py-2.5 text-sm"
+        style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);"
+      />
+    </div>
+
+    <div class="grid gap-1.5 sm:col-span-2">
+      <label for="pf-technique" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">
+        Technique
+      </label>
+      <input
+        id="pf-technique"
+        name="technique"
+        type="text"
+        maxlength="240"
+        value={work?.technique ?? 'Techniques mixtes en relief, pigments minéraux et feuille d’or sur toile'}
+        class="border px-3.5 py-2.5 text-sm"
+        style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);"
+      />
+    </div>
+
+    <div class="grid gap-1.5">
+      <label for="pf-availability" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">
+        Disponibilité
+      </label>
+      <select
+        id="pf-availability"
+        name="availability"
+        class="border px-3.5 py-2.5 text-sm"
+        style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);"
+      >
+        <option value="available" selected={(work?.availability ?? 'available') === 'available'}>Disponible</option>
+        <option value="private" selected={work?.availability === 'private'}>Collection privée</option>
+        <option value="exhibited" selected={work?.availability === 'exhibited'}>Exposée</option>
+      </select>
+    </div>
+
+    <div class="flex flex-col justify-end gap-2.5 pt-2">
+      <label class="flex cursor-pointer items-center gap-2.5 text-sm">
+        <input type="checkbox" name="price_on_request" value="1" checked={work?.price_on_request ?? false} class="h-4 w-4" />
+        <span>Afficher discrètement « Prix sur demande »</span>
+      </label>
+      <label class="flex cursor-pointer items-center gap-2.5 text-sm">
+        <input type="checkbox" name="visible" value="1" checked={work ? work.visible : true} class="h-4 w-4" />
+        <span>Visible sur le portfolio public</span>
+      </label>
+    </div>
+  </div>
+
+  <div class="grid gap-1.5">
+    <label for="pf-description" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">
+      Texte d’intention (3 à 5 lignes affichées au clic)
+    </label>
+    <textarea
+      id="pf-description"
+      name="description"
+      rows="4"
+      maxlength="2000"
+      placeholder="Décrivez la lumière, la matière, le relief et l’intention de cette pièce..."
+      class="border px-3.5 py-2.5 text-sm leading-relaxed"
+      style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);"
+    >{work?.description ?? ''}</textarea>
+  </div>
+
+  <div class="border p-4" style="border-color: var(--color-border); background: var(--color-bg-alt);">
+    <p class="text-xs font-medium uppercase tracking-wider" style="color: var(--color-ink);">
+      Photos de l’œuvre ({existingImagesCount} / 4 maximum)
+    </p>
+    <p class="mt-1 text-xs" style="color: var(--color-slate-muted);">
+      Ordre conseillé pour les galeries : 1. Vue de face · 2. Détail matière · 3. Profil / épaisseur · 4. Mise en situation.
+    </p>
+
+    {remainingSlots > 0 ? (
+      <div class="mt-3 grid gap-2">
+        <input
+          id="pf-images-input"
+          name="images"
+          type="file"
+          multiple
+          accept="image/jpeg,image/png,image/webp,image/avif"
+          class="text-xs"
+        />
+        <p id="pf-compress-info" class="text-xs" style="color: var(--color-slate-muted);">
+          Vous pouvez sélectionner jusqu’à {remainingSlots} photo(s) supplémentaire(s). Compression automatique WebP (max 1600 px) avant envoi.
+        </p>
+      </div>
+    ) : (
+      <p class="mt-2 text-xs text-amber-700">
+        Maximum de 4 photos atteint. Supprimez une photo ci-dessous pour en ajouter une autre.
+      </p>
+    )}
+  </div>
+
+  <div>
+    <button
+      type="submit"
+      class="cursor-pointer px-6 py-3 text-xs font-medium uppercase tracking-[0.1em]"
+      style="background: var(--btn-primary-bg); color: var(--btn-primary-ink);"
+    >
+      {submitLabel}
+    </button>
+  </div>
+</form>
+
+<script is:inline define:vars={{ remainingSlots }}>
+  (() => {
+    const input = document.getElementById('pf-images-input');
+    const info = document.getElementById('pf-compress-info');
+    if (!input) return;
+
+    function compressToWebp(file) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          const maxDim = 1600;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            const ratio = Math.min(maxDim / w, maxDim / h);
+            w = Math.round(w * ratio);
+            h = Math.round(h * ratio);
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx?.drawImage(img, 0, 0, w, h);
+          canvas.toBlob(
+            (blob) => {
+              if (!blob) {
+                resolve(file);
+                return;
+              }
+              resolve(
+                new File([blob], file.name.replace(/\.[^.]+$/, '.webp'), {
+                  type: 'image/webp',
+                })
+              );
+            },
+            'image/webp',
+            0.82
+          );
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          resolve(file);
+        };
+        img.src = url;
+      });
+    }
+
+    input.addEventListener('change', async () => {
+      const files = Array.from(input.files || []).slice(0, Math.max(1, remainingSlots));
+      if (files.length === 0) return;
+      if (info) info.textContent = `Compression WebP de ${files.length} image(s) en cours...`;
+
+      const dt = new DataTransfer();
+      let rawKb = 0;
+      let outKb = 0;
+      for (const f of files) {
+        rawKb += Math.round(f.size / 1024);
+        const webp = await compressToWebp(f);
+        outKb += Math.round(webp.size / 1024);
+        dt.items.add(webp);
+      }
+      input.files = dt.files;
+      if (info) {
+        info.textContent = `${files.length} photo(s) compressée(s) : ${rawKb} Ko → ${outKb} Ko (WebP).`;
+      }
+    });
+  })();
+</script>

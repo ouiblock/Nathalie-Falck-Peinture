@@ -1,0 +1,233 @@
+---
+import { env } from 'cloudflare:workers';
+import Admin from '@/layouts/Admin.astro';
+import { getSettingsMap } from '@/lib/db';
+import { listPortfolio } from '@/lib/portfolio';
+
+const [works, settings] = await Promise.all([
+  listPortfolio(env.DB, { includeHidden: true }),
+  getSettingsMap(env.DB),
+]);
+
+const hasDemo = works.some((w) => w.is_demo);
+const flashMsg = Astro.url.searchParams.get('msg') ?? '';
+const errorMsg = Astro.url.searchParams.get('error') ?? '';
+
+const AVAILABILITY_LABELS: Record<string, string> = {
+  available: 'Disponible',
+  private: 'Collection privée',
+  exhibited: 'Exposée',
+};
+---
+
+<Admin title="Portfolio galeries" activeNav="portfolio">
+  {flashMsg && (
+    <div
+      class="mb-6 border p-4 text-sm"
+      style="background: var(--color-surface); border-color: var(--color-border-strong); color: var(--color-ink);"
+    >
+      {flashMsg}
+    </div>
+  )}
+  {errorMsg && (
+    <div class="mb-6 border border-red-600 p-4 text-sm text-red-700" style="background: var(--color-surface);">
+      {errorMsg}
+    </div>
+  )}
+
+  <!-- Texte de démarche & CV -->
+  <section class="mb-8 border p-6" style="background: var(--color-surface); border-color: var(--color-border);">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="font-display text-2xl font-normal">Texte de démarche &amp; CV</h2>
+        <p class="text-xs" style="color: var(--color-slate-muted);">
+          Affichés en tête de la page <a href="/portfolio" target="_blank" class="underline">/portfolio</a> destinée aux galeries d’art.
+        </p>
+      </div>
+      <a href="/portfolio" target="_blank" class="border px-3.5 py-1.5 text-xs uppercase tracking-wider" style="border-color: var(--color-border-strong);">
+        Voir /portfolio ↗
+      </a>
+    </div>
+
+    <form method="POST" action="/api/admin/portfolio/settings" class="grid gap-4 md:grid-cols-2">
+      <div class="grid gap-1.5">
+        <label for="pf-intro" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">
+          Texte de démarche (150 mots max conseillés)
+        </label>
+        <textarea
+          id="pf-intro"
+          name="portfolio_intro"
+          rows="4"
+          class="border px-3.5 py-2.5 text-sm leading-relaxed"
+          style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);"
+        >{settings.portfolio_intro ?? ''}</textarea>
+      </div>
+
+      <div class="grid gap-1.5">
+        <label for="pf-cv" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">
+          CV artistique (expositions, salons, presse, collections)
+        </label>
+        <textarea
+          id="pf-cv"
+          name="portfolio_cv"
+          rows="4"
+          class="border px-3.5 py-2.5 text-sm leading-relaxed"
+          style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);"
+        >{settings.portfolio_cv ?? ''}</textarea>
+      </div>
+
+      <div class="md:col-span-2">
+        <button
+          type="submit"
+          class="cursor-pointer border px-5 py-2.5 text-xs font-medium uppercase tracking-wider"
+          style="border-color: var(--color-border-strong); color: var(--color-ink);"
+        >
+          Enregistrer démarche &amp; CV
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Barre d'actions liste -->
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+    <p class="text-sm" style="color: var(--color-slate-muted);">
+      {works.length} œuvre(s) dans le portfolio ({works.filter((w) => w.visible).length} visible(s)).
+    </p>
+    <div class="flex flex-wrap items-center gap-3">
+      {hasDemo && (
+        <form
+          method="POST"
+          action="/api/admin/portfolio/purge-demo"
+          onsubmit="return confirm('Supprimer toutes les œuvres de démonstration ? Cette action est définitive.');"
+        >
+          <button
+            type="submit"
+            class="cursor-pointer border border-red-700 px-4 py-2 text-xs font-medium uppercase tracking-wider text-red-700 hover:bg-red-700 hover:text-white"
+          >
+            Supprimer toutes les œuvres de démo
+          </button>
+        </form>
+      )}
+      <a
+        href="/admin/portfolio/new"
+        class="px-5 py-2.5 text-xs font-medium uppercase tracking-[0.1em]"
+        style="background: var(--btn-primary-bg); color: var(--btn-primary-ink);"
+      >
+        + Ajouter une œuvre
+      </a>
+    </div>
+  </div>
+
+  <!-- Tableau des œuvres -->
+  <div class="overflow-x-auto border" style="background: var(--color-surface); border-color: var(--color-border);">
+    {works.length === 0 ? (
+      <p class="p-8 text-center text-sm" style="color: var(--color-slate-muted);">
+        Aucune œuvre dans le portfolio. Cliquez sur « + Ajouter une œuvre » pour commencer.
+      </p>
+    ) : (
+      <table class="w-full border-collapse text-left text-sm">
+        <thead>
+          <tr class="border-b text-xs uppercase tracking-wider" style="border-color: var(--color-border); color: var(--color-slate-muted);">
+            <th class="p-3.5">Aperçu</th>
+            <th class="p-3.5">Œuvre</th>
+            <th class="p-3.5">Série</th>
+            <th class="p-3.5">Statut</th>
+            <th class="p-3.5 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {works.map((work, idx) => (
+            <tr class="border-b" style="border-color: var(--color-border);">
+              <td class="p-3.5">
+                {work.images[0] ? (
+                  <img src={work.images[0].src} alt={work.title} class="h-14 w-12 border object-cover" style="border-color: var(--color-border);" />
+                ) : (
+                  <span class="grid h-14 w-12 place-items-center border text-[10px]" style="border-color: var(--color-border); color: var(--color-slate-muted);">
+                    Sans
+                  </span>
+                )}
+              </td>
+              <td class="p-3.5">
+                <div class="flex flex-wrap items-center gap-2 font-medium">
+                  <span>{work.title}</span>
+                  {work.is_demo && (
+                    <span class="border px-1.5 py-0.5 text-[10px] uppercase tracking-wider" style="border-color: var(--color-border-strong); color: var(--color-slate-muted);">
+                      Démo
+                    </span>
+                  )}
+                  {!work.visible && (
+                    <span class="border border-amber-600 px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-amber-700">
+                      Masquée
+                    </span>
+                  )}
+                </div>
+                <div class="mt-0.5 text-xs" style="color: var(--color-slate-muted);">
+                  {work.dimensions || '—'} · {work.images.length} photo(s)
+                  {work.price_on_request ? ' · Prix sur demande' : ''}
+                </div>
+              </td>
+              <td class="p-3.5 text-xs">{work.series || '—'}</td>
+              <td class="p-3.5 text-xs">{AVAILABILITY_LABELS[work.availability] ?? work.availability}</td>
+              <td class="p-3.5">
+                <div class="flex flex-wrap items-center justify-end gap-1.5">
+                  <form method="POST" action={`/api/admin/portfolio/${work.id}/move`}>
+                    <input type="hidden" name="direction" value="up" />
+                    <button
+                      type="submit"
+                      disabled={idx === 0}
+                      class="cursor-pointer border px-2 py-1 text-xs disabled:opacity-30"
+                      style="border-color: var(--color-border-strong);"
+                      title="Monter"
+                    >
+                      ↑
+                    </button>
+                  </form>
+                  <form method="POST" action={`/api/admin/portfolio/${work.id}/move`}>
+                    <input type="hidden" name="direction" value="down" />
+                    <button
+                      type="submit"
+                      disabled={idx === works.length - 1}
+                      class="cursor-pointer border px-2 py-1 text-xs disabled:opacity-30"
+                      style="border-color: var(--color-border-strong);"
+                      title="Descendre"
+                    >
+                      ↓
+                    </button>
+                  </form>
+                  <form method="POST" action={`/api/admin/portfolio/${work.id}/toggle`}>
+                    <button
+                      type="submit"
+                      class="cursor-pointer border px-2.5 py-1 text-xs"
+                      style="border-color: var(--color-border-strong);"
+                    >
+                      {work.visible ? 'Masquer' : 'Afficher'}
+                    </button>
+                  </form>
+                  <a
+                    href={`/admin/portfolio/${work.id}`}
+                    class="border px-2.5 py-1 text-xs underline"
+                    style="border-color: var(--color-border-strong); color: var(--color-gold-text);"
+                  >
+                    Modifier
+                  </a>
+                  <form
+                    method="POST"
+                    action={`/api/admin/portfolio/${work.id}/delete`}
+                    onsubmit={`return confirm('Supprimer définitivement « ${work.title.replace(/'/g, "\\'")} » ?');`}
+                  >
+                    <button
+                      type="submit"
+                      class="cursor-pointer border border-red-700 px-2.5 py-1 text-xs text-red-700 hover:bg-red-700 hover:text-white"
+                    >
+                      Supprimer
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )}
+  </div>
+</Admin>
