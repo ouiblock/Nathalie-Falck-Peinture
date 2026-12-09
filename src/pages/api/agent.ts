@@ -7,7 +7,7 @@ import { checkGlobalAgentRateLimit } from '@/lib/security/ratelimit';
 
 const agentRequestSchema = z.object({
   message: z.string().trim().min(1).max(800),
-  lang: z.enum(['fr', 'en', 'de', 'es', 'it']).optional().default('fr'),
+  lang: z.enum(['fr', 'en', 'de', 'es', 'it', 'ru', 'zh']).optional().default('fr'),
   history: z
     .array(
       z.object({
@@ -28,6 +28,8 @@ const LANG_NAMES: Record<string, string> = {
   de: 'Deutsch',
   es: 'español',
   it: 'italiano',
+  ru: 'русский',
+  zh: '简体中文',
 };
 
 interface AgentAction {
@@ -182,13 +184,14 @@ FORMAT DE RÉPONSE JSON STRICT :
         const now = new Date().toISOString();
         const shape = a.shape === 'carre' ? 'carre' : 'rond';
         await env.DB.prepare(
-          `INSERT INTO custom_requests (id, client_name, client_email, shape, variant_name, dimensions, room, natural_light, desired_colors, special_requests, status, artist_reply, created_at, updated_at)
-           VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, 'pending', '', ?11, ?11)`
+          `INSERT INTO custom_requests (id, client_name, client_email, client_lang, shape, variant_name, dimensions, room, natural_light, desired_colors, special_requests, status, artist_reply, created_at, updated_at)
+           VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, 'pending', '', ?12, ?12)`
         )
           .bind(
             savedRequestId,
             String(a.client_name ?? '').slice(0, 120),
             email.slice(0, 180),
+            parsed.data.lang,
             shape,
             String(a.variant_name ?? '').slice(0, 120),
             String(a.dimensions ?? '').slice(0, 80),

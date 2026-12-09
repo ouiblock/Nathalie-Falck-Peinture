@@ -7,6 +7,14 @@
 @import "@fontsource/inter/500.css";
 @import "./tokens.css";
 
+@font-face {
+  font-family: "Raustila";
+  src: url("/fonts/Raustila.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 html {
   scroll-behavior: smooth;
   background-color: var(--color-bg);
@@ -22,6 +30,10 @@ body {
 
 .font-display {
   font-family: var(--font-display);
+}
+
+.font-signature {
+  font-family: "Raustila", var(--font-display), cursive;
 }
 
 :focus-visible {

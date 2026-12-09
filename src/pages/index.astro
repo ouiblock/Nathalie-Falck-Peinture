@@ -168,7 +168,7 @@ const defaultFaq = [
           class="h-9 w-9 shrink-0 rounded-full border object-cover"
           style="border-color: var(--color-border-strong);"
         />
-        <span class="font-display text-2xl font-medium tracking-wide" style="color: var(--color-ink);">
+        <span class="font-signature text-3xl leading-none font-normal tracking-wide" style="color: var(--color-ink);">
           Nathalie Falck
         </span>
       </a>
@@ -219,6 +219,8 @@ const defaultFaq = [
           <option value="de">DE</option>
           <option value="es">ES</option>
           <option value="it">IT</option>
+          <option value="ru">RU</option>
+          <option value="zh">中文</option>
         </select>
         <button
           type="button"
@@ -242,6 +244,8 @@ const defaultFaq = [
           <option value="de">DE</option>
           <option value="es">ES</option>
           <option value="it">IT</option>
+          <option value="ru">RU</option>
+          <option value="zh">中文</option>
         </select>
         <button
           type="button"
@@ -529,7 +533,7 @@ const defaultFaq = [
           <h2 id="custom-title" class="font-display text-[clamp(2.3rem,4.2vw,3.6rem)] leading-tight font-normal" style="color: var(--color-ink);" data-i18n="custom.title">
             Visualiser votre œuvre à l’échelle dans un intérieur
           </h2>
-          <p class="mt-4 text-base font-light leading-relaxed" style="color: var(--color-slate);">
+          <p class="mt-4 text-base font-light leading-relaxed" style="color: var(--color-slate);" data-i18n="custom.lead">
             Choisissez la forme, l’univers chromatique et les dimensions. La toile s’ajuste automatiquement aux proportions réelles du mur.
           </p>
           <div class="mt-5">
@@ -538,7 +542,7 @@ const defaultFaq = [
               id="custom-guided-btn"
               class="btn-soft inline-flex items-center gap-2 text-xs"
             >
-              <span>Configurer votre œuvre avec notre conseiller →</span>
+              <span data-i18n="custom.guided">Configurer votre œuvre avec notre conseiller →</span>
             </button>
           </div>
         </div>
@@ -587,7 +591,7 @@ const defaultFaq = [
 
             <!-- Sélecteur des 3 ambiances intérieures -->
             <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
-              <span class="text-xs uppercase tracking-[0.14em]" style="color: var(--color-slate-muted);">
+              <span class="text-xs uppercase tracking-[0.14em]" style="color: var(--color-slate-muted);" data-i18n="custom.room_label">
                 Ambiance intérieure
               </span>
               <div class="flex flex-wrap gap-2" role="group" aria-label="Choisir une ambiance intérieure">
@@ -595,6 +599,7 @@ const defaultFaq = [
                   type="button"
                   data-room="galerie"
                   aria-pressed="true"
+                  data-i18n="custom.room_galerie"
                   class="room-btn cursor-pointer border px-3.5 py-1.5 text-xs tracking-wide transition"
                   style="background-color: var(--color-ink); color: var(--color-bg); border-color: var(--color-ink);"
                 >
@@ -604,6 +609,7 @@ const defaultFaq = [
                   type="button"
                   data-room="haussmann"
                   aria-pressed="false"
+                  data-i18n="custom.room_haussmann"
                   class="room-btn cursor-pointer border px-3.5 py-1.5 text-xs tracking-wide transition"
                   style="background-color: transparent; color: var(--color-ink); border-color: var(--color-border-strong);"
                 >
@@ -613,6 +619,7 @@ const defaultFaq = [
                   type="button"
                   data-room="nuit"
                   aria-pressed="false"
+                  data-i18n="custom.room_nuit"
                   class="room-btn cursor-pointer border px-3.5 py-1.5 text-xs tracking-wide transition"
                   style="background-color: transparent; color: var(--color-ink); border-color: var(--color-border-strong);"
                 >
@@ -626,7 +633,7 @@ const defaultFaq = [
           <div class="border p-6 md:p-8" style="background-color: var(--color-surface); border-color: var(--color-border);">
             <!-- Étape 1 : Forme -->
             <div>
-              <p class="text-xs uppercase tracking-[0.14em]" style="color: var(--color-slate-muted);">
+              <p class="text-xs uppercase tracking-[0.14em]" style="color: var(--color-slate-muted);" data-i18n="custom.step1">
                 1. Forme de la toile
               </p>
               <div class="mt-3 grid grid-cols-2 gap-3" role="group" aria-label="Forme de l’œuvre">
@@ -635,6 +642,7 @@ const defaultFaq = [
                   id="shape-rond"
                   data-shape="rond"
                   aria-pressed="true"
+                  data-i18n="custom.shape_round"
                   class="cursor-pointer border px-4 py-2.5 text-xs font-medium uppercase tracking-[0.12em] transition"
                   style="background-color: var(--color-ink); color: var(--color-bg); border-color: var(--color-ink);"
                 >
@@ -645,6 +653,7 @@ const defaultFaq = [
                   id="shape-carre"
                   data-shape="carre"
                   aria-pressed="false"
+                  data-i18n="custom.shape_square"
                   class="cursor-pointer border px-4 py-2.5 text-xs font-medium uppercase tracking-[0.12em] transition"
                   style="background-color: transparent; color: var(--color-ink); border-color: var(--color-border-strong);"
                 >
@@ -656,7 +665,7 @@ const defaultFaq = [
             <!-- Étape 2 : Choix de l'inspiration (9 rondes ou 3 carrées) -->
             <div class="mt-6">
               <div class="flex items-baseline justify-between gap-2">
-                <p class="text-xs uppercase tracking-[0.14em]" style="color: var(--color-slate-muted);">
+                <p class="text-xs uppercase tracking-[0.14em]" style="color: var(--color-slate-muted);" data-i18n="custom.step2">
                   2. Univers &amp; matière
                 </p>
                 <span id="custom-variant-name" class="text-xs font-medium" style="color: var(--color-ink);">
@@ -682,7 +691,7 @@ const defaultFaq = [
               <strong id="custom-summary" class="block text-sm font-medium" style="color: var(--color-ink);">
                 Œuvre ronde · Écume &amp; Or · Ø 80 cm
               </strong>
-              <span class="mt-0.5 block" style="color: var(--color-slate-muted);">
+              <span class="mt-0.5 block" style="color: var(--color-slate-muted);" data-i18n="custom.price_lead">
                 Tarif : Nous consulter · Délai de réalisation : 3 à 7 mois
               </span>
             </div>
@@ -692,7 +701,7 @@ const defaultFaq = [
               class="mt-5 hidden space-y-2 border p-4 text-xs leading-relaxed"
               style="border-color: var(--color-border-strong); background-color: var(--color-bg-alt); color: var(--color-slate);"
             >
-              <p class="text-[11px] font-medium uppercase tracking-[0.14em]" style="color: var(--color-ink);">
+              <p class="text-[11px] font-medium uppercase tracking-[0.14em]" style="color: var(--color-ink);" data-i18n="custom.brief_title">
                 Votre projet préparé avec l’atelier
               </p>
               <div id="custom-brief-content" class="space-y-1"></div>
@@ -705,7 +714,7 @@ const defaultFaq = [
               <button type="button" id="custom-cta" class="btn-soft w-full" data-i18n="custom.inquire">
                 Me renseigner sur cette création
               </button>
-              <p class="text-xs" style="color: var(--color-slate-muted);">
+              <p class="text-xs" style="color: var(--color-slate-muted);" data-i18n="custom.note_checkout">
                 Sans création de compte · Suivi sécurisé par code unique · Réponse sous 48 h
               </p>
             </div>
@@ -1204,14 +1213,30 @@ const defaultFaq = [
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (!reduced) root.classList.add('js-motion');
 
-      // Discreet multilingual switcher (FR, EN, DE, ES, IT)
+      // Discreet multilingual switcher (FR, EN, DE, ES, IT, RU, ZH) with browser auto-detection
       const langSelect = document.getElementById('lang-select');
       const langSelectMobile = document.getElementById('lang-select-mobile');
       let currentLang = 'fr';
+      let onLanguageApplied = null;
+
+      function detectBrowserLang() {
+        const candidates = Array.isArray(navigator.languages) && navigator.languages.length
+          ? navigator.languages
+          : [navigator.language || 'fr'];
+        for (const raw of candidates) {
+          const code = String(raw || '').toLowerCase().slice(0, 2);
+          if (TRANSLATIONS[code]) return code;
+        }
+        return 'fr';
+      }
+
       try {
         const savedLang = localStorage.getItem('nf-lang');
         if (savedLang && TRANSLATIONS[savedLang]) currentLang = savedLang;
-      } catch { /* ignore */ }
+        else currentLang = detectBrowserLang();
+      } catch {
+        currentLang = detectBrowserLang();
+      }
 
       function applyLanguage(lang) {
         const dict = TRANSLATIONS[lang] || TRANSLATIONS.fr;
@@ -1227,6 +1252,7 @@ const defaultFaq = [
           const key = el.getAttribute('data-i18n-placeholder');
           if (key && dict[key]) el.setAttribute('placeholder', dict[key]);
         });
+        if (typeof onLanguageApplied === 'function') onLanguageApplied();
       }
 
       [langSelect, langSelectMobile].forEach((sel) => {
@@ -1513,13 +1539,19 @@ const defaultFaq = [
           roomArtworkTextureEl.src = activeVariant.texture;
           roomArtworkTextureEl.alt = `Détail matière de ${activeVariant.name}`;
         }
+        const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.fr;
+        if (sizeHeading) {
+          sizeHeading.textContent = selectedShape === 'rond' ? dict['custom.step3_round'] : dict['custom.step3_square'];
+        }
         if (roomScaleBadgeEl) {
-          roomScaleBadgeEl.textContent = `Échelle réaliste · ${room.refLabel} · Toile ${display}`;
+          roomScaleBadgeEl.textContent = `${dict['custom.scale_prefix']} · ${room.refLabel} · ${dict['custom.canvas_label']} ${display}`;
         }
         if (summaryEl) {
-          summaryEl.textContent = `${selectedShape === 'rond' ? 'Œuvre ronde' : 'Œuvre carrée'} · ${activeVariant.name} · ${display}`;
+          const shapeLabel = selectedShape === 'rond' ? dict['custom.summary_round'] : dict['custom.summary_square'];
+          summaryEl.textContent = `${shapeLabel} · ${activeVariant.name} · ${display}`;
         }
       }
+      onLanguageApplied = renderConfigurator;
 
       shapeRondBtn?.addEventListener('click', () => {
         selectedShape = 'rond';
@@ -1971,6 +2003,7 @@ const defaultFaq = [
             country: 'FR',
           },
           payment_method: String(fd.get('payment_method') || 'transfer'),
+          lang: currentLang,
           notes: String(fd.get('notes') || '').trim(),
           items: cartItems.map((i) =>
             i.type === 'artwork'

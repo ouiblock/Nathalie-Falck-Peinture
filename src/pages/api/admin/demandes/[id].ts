@@ -4,9 +4,11 @@ import { recordAdminAudit } from '@/lib/audit';
 import { getSettingsMap } from '@/lib/db';
 import { logEmailAttempt, ResendMailProvider } from '@/lib/mail/resend';
 import {
+  getCustomRequestEmailSubject,
   renderCustomRequestEmailHtml,
   renderCustomRequestEmailText,
 } from '@/lib/mail/templates/custom-request-reply';
+import { SUPPORTED_LANGS, type SupportedLang } from '@/lib/i18n/translations';
 
 export const prerender = false;
 
@@ -14,6 +16,7 @@ interface CustomRequestRow {
   id: string;
   client_name: string;
   client_email: string;
+  client_lang?: string;
   shape: 'rond' | 'carre';
   variant_name: string;
   dimensions: string;
@@ -57,10 +60,14 @@ export const POST: APIRoute = async ({ params, request, locals, redirect }) => {
     .bind(status, artistReply, now, id)
     .run();
 
+  const rawLang = (row.client_lang ?? 'fr') as SupportedLang;
+  const clientLang: SupportedLang = SUPPORTED_LANGS.includes(rawLang) ? rawLang : 'fr';
+
   const settings = await getSettingsMap(env.DB);
   const siteUrl = (env.SITE_URL ?? 'https://nathaliefalck.fr').replace(/\/$/, '');
   const emailData = {
     clientName: row.client_name,
+    lang: clientLang,
     status,
     artistReply,
     shape: row.shape,
@@ -78,12 +85,7 @@ export const POST: APIRoute = async ({ params, request, locals, redirect }) => {
     from: env.MAIL_FROM ?? 'Nathalie Falck <atelier@nathaliefalck.fr>',
   });
 
-  const subject =
-    status === 'approved'
-      ? 'Votre projet sur mesure est validé — Atelier Nathalie Falck'
-      : status === 'rejected'
-      ? 'À propos de votre projet sur mesure — Atelier Nathalie Falck'
-      : 'Réponse de Nathalie Falck concernant votre création sur mesure';
+  const subject = getCustomRequestEmailSubject(status, clientLang);
 
   const mailResult = await mailProvider.send({
     to: row.client_email,
