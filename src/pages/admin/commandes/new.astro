@@ -1,0 +1,159 @@
+---
+import { env } from 'cloudflare:workers';
+import Admin from '@/layouts/Admin.astro';
+import { listArtworks } from '@/lib/db';
+
+const artworks = (await listArtworks(env.DB)).filter((a) => a.status === 'available');
+const errorMsg = Astro.url.searchParams.get('error') ?? '';
+---
+
+<Admin title="Nouvelle commande manuelle" activeNav="orders">
+  <div class="mb-6 flex items-center justify-between">
+    <p class="text-sm font-light" style="color: var(--color-slate);">
+      Créez une commande de A à Z pour un client ayant commandé par WhatsApp, téléphone, Facebook ou directement à l’atelier.
+    </p>
+    <a href="/admin/commandes" class="text-xs underline" style="color: var(--color-slate);">
+      ← Retour aux commandes
+    </a>
+  </div>
+
+  {errorMsg && (
+    <div class="mb-6 border border-red-600 p-4 text-sm text-red-700" style="background: var(--color-surface);">
+      {errorMsg}
+    </div>
+  )}
+
+  <form
+    method="POST"
+    action="/api/admin/orders/create"
+    class="space-y-8 border p-6 md:p-8"
+    style="background: var(--color-surface); border-color: var(--color-border);"
+  >
+    <!-- 1. Client -->
+    <section class="space-y-4">
+      <h2 class="font-display text-2xl font-normal">1. Coordonnées du client</h2>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="grid gap-1.5">
+          <label for="full_name" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Nom complet *</label>
+          <input id="full_name" name="full_name" type="text" required placeholder="Camille Laurent" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);" />
+        </div>
+        <div class="grid gap-1.5">
+          <label for="email" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Email *</label>
+          <input id="email" name="email" type="email" required placeholder="camille@exemple.fr" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);" />
+        </div>
+        <div class="grid gap-1.5">
+          <label for="phone" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Téléphone (optionnel)</label>
+          <input id="phone" name="phone" type="tel" placeholder="+33 6 ..." class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);" />
+        </div>
+        <div class="grid gap-1.5">
+          <label for="address" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Adresse de livraison *</label>
+          <input id="address" name="address" type="text" required placeholder="12 Rue des Orfèvres (ou Retrait atelier)" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);" />
+        </div>
+        <div class="grid gap-1.5">
+          <label for="postal_code" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Code postal *</label>
+          <input id="postal_code" name="postal_code" type="text" required placeholder="67000" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="grid gap-1.5">
+            <label for="city" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Ville *</label>
+            <input id="city" name="city" type="text" required placeholder="Strasbourg" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);" />
+          </div>
+          <div class="grid gap-1.5">
+            <label for="country" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Pays</label>
+            <input id="country" name="country" type="text" value="FR" class="border px-3.5 py-2.5 text-sm uppercase" style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Œuvre -->
+    <section class="space-y-4 border-t pt-6" style="border-color: var(--color-border);">
+      <h2 class="font-display text-2xl font-normal">2. Œuvre commandée</h2>
+      <p class="text-xs" style="color: var(--color-slate-muted);">
+        Choisissez une œuvre existante du catalogue, ou laissez vide pour saisir une pièce libre / sur mesure ci-dessous.
+      </p>
+
+      <div class="grid gap-1.5">
+        <label for="artwork_id" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Œuvre du catalogue (optionnel)</label>
+        <select id="artwork_id" name="artwork_id" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);">
+          <option value="">— Saisie libre / pièce sur mesure —</option>
+          {artworks.map((a) => (
+            <option value={a.id}>
+              {a.title} ({a.format}{a.diameter_cm ? ` Ø${a.diameter_cm}cm` : a.width_cm ? ` ${a.width_cm}×${a.height_cm}cm` : ''} — {(a.price_cents / 100).toFixed(0)} €)
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div class="grid gap-4 border p-4 sm:grid-cols-3" style="border-color: var(--color-border); background: var(--color-bg-alt);">
+        <div class="grid gap-1.5 sm:col-span-2">
+          <label for="custom_title" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Titre de l’œuvre (si saisie libre)</label>
+          <input id="custom_title" name="custom_title" type="text" placeholder="Ex. Sur mesure — Toile ronde Ø 100 cm Bleu & Or" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);" />
+        </div>
+        <div class="grid gap-1.5">
+          <label for="custom_format" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Format</label>
+          <select id="custom_format" name="custom_format" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);">
+            <option value="rond">Rond</option>
+            <option value="carre">Carré</option>
+            <option value="rect">Rectangulaire</option>
+          </select>
+        </div>
+        <div class="grid gap-1.5">
+          <label for="price_eur" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Prix œuvre TTC (€)</label>
+          <input id="price_eur" name="price_eur" type="number" step="0.01" min="0" placeholder="Ex. 2400" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);" />
+        </div>
+        <div class="grid gap-1.5">
+          <label for="shipping_eur" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Frais de port TTC (€)</label>
+          <input id="shipping_eur" name="shipping_eur" type="number" step="0.01" min="0" value="0" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);" />
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Règlement & statut -->
+    <section class="space-y-4 border-t pt-6" style="border-color: var(--color-border);">
+      <h2 class="font-display text-2xl font-normal">3. Règlement, statut &amp; notes</h2>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="grid gap-1.5">
+          <label for="payment_method" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Mode de règlement</label>
+          <select id="payment_method" name="payment_method" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);">
+            <option value="transfer">Virement bancaire</option>
+            <option value="paypal">PayPal</option>
+            <option value="stripe">Carte / Stripe</option>
+          </select>
+        </div>
+        <div class="grid gap-1.5">
+          <label for="status" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Statut initial</label>
+          <select id="status" name="status" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);">
+            <option value="awaiting_transfer">Virement attendu</option>
+            <option value="pending_payment">Paiement en cours</option>
+            <option value="paid">Payée</option>
+            <option value="preparing">En préparation / atelier</option>
+            <option value="shipped">Expédiée</option>
+            <option value="delivered">Livrée</option>
+            <option value="completed">Réalisée</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid gap-1.5">
+        <label for="notes" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">Notes (canal d’origine, précisions sur-mesure…)</label>
+        <textarea id="notes" name="notes" rows="3" placeholder="Ex. Commande passée par WhatsApp · Retrait atelier prévu en juin..." class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);"></textarea>
+      </div>
+
+      <label class="flex cursor-pointer items-center gap-2.5 text-sm">
+        <input type="checkbox" name="send_email" value="1" checked class="h-4 w-4" />
+        <span>Envoyer automatiquement au client l’email de confirmation avec son code de suivi sécurisé (`/suivi`)</span>
+      </label>
+    </section>
+
+    <div class="pt-2">
+      <button
+        type="submit"
+        class="cursor-pointer px-6 py-3 text-xs font-medium uppercase tracking-[0.12em]"
+        style="background: var(--btn-primary-bg); color: var(--btn-primary-ink);"
+      >
+        Créer la commande
+      </button>
+    </div>
+  </form>
+</Admin>

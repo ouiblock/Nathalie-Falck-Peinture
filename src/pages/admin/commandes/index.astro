@@ -36,23 +36,32 @@ const statusLabels: Record<string, string> = {
       {flashMsg}
     </div>
   )}
-  <div class="mb-6 flex flex-wrap items-center gap-2">
-    <a
-      href="/admin/commandes"
-      class="border px-3 py-1.5 text-xs uppercase tracking-wider"
-      style={!activeStatus ? 'background: var(--btn-primary-bg); color: var(--btn-primary-ink); border-color: var(--btn-primary-bg);' : 'border-color: var(--color-border);'}
-    >
-      Toutes
-    </a>
-    {(['awaiting_transfer', 'paid', 'preparing', 'shipped', 'completed', 'payment_mismatch'] as const).map((st) => (
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex flex-wrap items-center gap-2">
       <a
-        href={`/admin/commandes?status=${st}`}
+        href="/admin/commandes"
         class="border px-3 py-1.5 text-xs uppercase tracking-wider"
-        style={activeStatus === st ? 'background: var(--btn-primary-bg); color: var(--btn-primary-ink); border-color: var(--btn-primary-bg);' : 'border-color: var(--color-border);'}
+        style={!activeStatus ? 'background: var(--btn-primary-bg); color: var(--btn-primary-ink); border-color: var(--btn-primary-bg);' : 'border-color: var(--color-border);'}
       >
-        {statusLabels[st]}
+        Toutes
       </a>
-    ))}
+      {(['awaiting_transfer', 'paid', 'preparing', 'shipped', 'completed', 'payment_mismatch'] as const).map((st) => (
+        <a
+          href={`/admin/commandes?status=${st}`}
+          class="border px-3 py-1.5 text-xs uppercase tracking-wider"
+          style={activeStatus === st ? 'background: var(--btn-primary-bg); color: var(--btn-primary-ink); border-color: var(--btn-primary-bg);' : 'border-color: var(--color-border);'}
+        >
+          {statusLabels[st]}
+        </a>
+      ))}
+    </div>
+    <a
+      href="/admin/commandes/new"
+      class="px-4 py-2 text-xs font-medium uppercase tracking-wider"
+      style="background: var(--btn-primary-bg); color: var(--btn-primary-ink);"
+    >
+      + Commande manuelle
+    </a>
   </div>
 
   <div class="overflow-x-auto border" style="background: var(--color-surface); border-color: var(--color-border);">
