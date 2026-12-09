@@ -82,7 +82,7 @@ const AVAILABILITY_LABELS: Record<string, string> = {
           </p>
           <h1
             id="portfolio-title"
-            class="font-display text-[clamp(2.6rem,4.6vw,4.2rem)] leading-[1.06] font-normal"
+            class="font-signature text-[clamp(3rem,5.2vw,4.8rem)] leading-[1.08] font-normal"
             style="color: var(--color-ink);"
           >
             Nathalie Falck
@@ -200,6 +200,19 @@ const AVAILABILITY_LABELS: Record<string, string> = {
       </div>
     </section>
   </main>
+
+  <footer class="border-t py-10 text-xs" style="border-color: var(--color-border); color: var(--color-slate-muted);">
+    <div class="mx-auto flex max-w-[1200px] flex-col items-center justify-between gap-4 px-5 sm:flex-row md:px-10">
+      <a href="/" class="font-signature text-2xl leading-none font-normal" style="color: var(--color-ink);">
+        Nathalie Falck
+      </a>
+      <div class="flex flex-wrap items-center gap-5">
+        <a href="/" class="transition hover:opacity-70">Galerie</a>
+        <a href="/#contact?sujet=Galerie" class="transition hover:opacity-70">Contact galeries</a>
+        <a href="/donnees-personnelles" class="transition hover:opacity-70">Données personnelles</a>
+      </div>
+    </div>
+  </footer>
 
   <!-- Lightbox plein écran avec loupe, miniatures & FLIP -->
   <div
