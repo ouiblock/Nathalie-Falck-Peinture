@@ -1,0 +1,276 @@
+---
+import { env } from 'cloudflare:workers';
+import Base from '@/layouts/Base.astro';
+import { formatEurCents } from '@/lib/invoice';
+import { listShopProducts } from '@/lib/shop';
+
+export const prerender = false;
+
+const products = await listShopProducts(env.DB, { includeHidden: false });
+const editions = products.filter((p) => p.category === 'editions');
+const objets = products.filter((p) => p.category === 'objets');
+
+const STATUS_LABELS: Record<string, string> = {
+  coming_soon: 'Bientôt disponible',
+  available: 'Disponible',
+  sold_out: 'Épuisé',
+};
+---
+
+<Base
+  title="Boutique — Éditions & Objets · Nathalie Falck"
+  description="Découvrez la boutique de l’atelier Nathalie Falck : éditions d’art à la demande (Calendrier 2027 GAÏA) et objets d’atelier (bracelets, créations dérivées)."
+>
+  <header
+    class="sticky top-0 z-40 h-[76px] border-b backdrop-blur-md"
+    style="background-color: var(--header-bg); border-color: var(--color-border);"
+  >
+    <div class="mx-auto flex h-full max-w-[1200px] items-center justify-between px-5 md:px-10">
+      <a href="/" class="inline-flex items-center gap-3 font-signature text-3xl leading-none font-normal tracking-wide" style="color: var(--color-ink);">
+        <img
+          src="/demo/hero-artwork-white.jpg"
+          alt="Nathalie Falck"
+          width="34"
+          height="34"
+          class="h-8 w-8 rounded-full border object-cover"
+          style="border-color: var(--color-border-strong);"
+        />
+        <span>Nathalie Falck</span>
+      </a>
+
+      <div class="flex items-center gap-5">
+        <a href="/" class="text-xs uppercase tracking-[0.12em] transition hover:opacity-70" style="color: var(--color-slate);">
+          ← Galerie
+        </a>
+        <button
+          type="button"
+          id="shop-theme-toggle"
+          class="cursor-pointer rounded-full border px-3 py-1 text-[11px] uppercase tracking-[0.1em] transition hover:opacity-80"
+          style="border-color: var(--color-border-strong); color: var(--color-slate);"
+          aria-label="Changer l’ambiance lumineuse"
+        >
+          Nuit
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- En-tête Boutique -->
+    <section class="py-16 md:py-24">
+      <div class="mx-auto max-w-[1200px] px-5 md:px-10">
+        <p class="mb-3 text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);">
+          Boutique de l’atelier · Strasbourg
+        </p>
+        <h1 class="font-display text-[clamp(2.5rem,4.6vw,4rem)] leading-tight font-normal" style="color: var(--color-ink);">
+          Éditions &amp; Objets
+        </h1>
+        <p class="mt-4 max-w-[58ch] text-base font-light leading-relaxed" style="color: var(--color-slate);">
+          Prolongez l’univers minéral et lumineux de Nathalie Falck au quotidien : éditions d’art réalisées à la demande (calendriers, tirages) et objets façonnés autour de l’atelier (bracelets, petites séries).
+        </p>
+
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href="#editions" class="border px-4 py-1.5 text-xs uppercase tracking-[0.12em] transition hover:opacity-75" style="border-color: var(--color-border-strong); color: var(--color-ink);">
+            Éditions ({editions.length})
+          </a>
+          <a href="#objets" class="border px-4 py-1.5 text-xs uppercase tracking-[0.12em] transition hover:opacity-75" style="border-color: var(--color-border-strong); color: var(--color-ink);">
+            Objets &amp; Bracelets ({objets.length})
+          </a>
+          <a href="#cgv-editions" class="border px-4 py-1.5 text-xs uppercase tracking-[0.12em] transition hover:opacity-75" style="border-color: var(--color-border); color: var(--color-slate-muted);">
+            CGV production à la demande
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sous-partie 1 : Éditions -->
+    <section id="editions" class="border-t py-16 md:py-24" style="border-color: var(--color-border); background-color: var(--color-bg-alt);">
+      <div class="mx-auto max-w-[1200px] px-5 md:px-10">
+        <p class="mb-2 text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);">Sous-partie 01</p>
+        <h2 class="font-display text-3xl font-normal md:text-4xl" style="color: var(--color-ink);">Éditions d’art</h2>
+
+        {editions.length === 0 ? (
+          <p class="mt-8 text-sm font-light" style="color: var(--color-slate-muted);">
+            Nouvelles éditions à venir prochainement.
+          </p>
+        ) : (
+          <div class="mt-10 grid gap-10 md:grid-cols-2">
+            {editions.map((item) => (
+              <article class="flex flex-col border" style="background-color: var(--color-surface); border-color: var(--color-border);">
+                <div class="relative aspect-[4/3.6] overflow-hidden" style="background-color: var(--color-bg-alt);">
+                  {item.image_src && (
+                    <img src={item.image_src} alt={item.title} class="h-full w-full object-cover" />
+                  )}
+                  <span
+                    class="absolute top-3 left-3 border px-3 py-1 text-[11px] uppercase tracking-[0.12em]"
+                    style="background-color: var(--badge-bg); border-color: var(--color-border-strong); color: var(--color-ink);"
+                  >
+                    {STATUS_LABELS[item.status] ?? item.status}
+                  </span>
+                </div>
+
+                <div class="flex flex-1 flex-col p-6 md:p-8">
+                  {item.non_contractual_photo && (
+                    <p class="mb-2 text-[11px] italic" style="color: var(--color-slate-muted);">
+                      Photo non contractuelle
+                    </p>
+                  )}
+                  <h3 class="font-display text-3xl font-normal" style="color: var(--color-ink);">{item.title}</h3>
+                  {item.subtitle && (
+                    <p class="mt-1 text-xs uppercase tracking-[0.1em]" style="color: var(--color-slate-muted);">{item.subtitle}</p>
+                  )}
+                  <p class="mt-4 text-sm font-light leading-relaxed" style="color: var(--color-slate);">
+                    {item.description}
+                  </p>
+
+                  {item.made_to_order && (
+                    <div class="mt-5 border-l-2 pl-3.5 text-xs leading-relaxed" style="border-color: var(--color-border-strong); color: var(--color-slate-muted);">
+                      <strong style="color: var(--color-ink);">Production à la demande :</strong> cet article est fabriqué spécialement après votre commande. Conformément aux <a href="#cgv-editions" class="underline">conditions spécifiques ci-dessous</a>, aucun droit de rétractation ne s’applique une fois la fabrication lancée.
+                    </div>
+                  )}
+
+                  <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t pt-5" style="border-color: var(--color-border);">
+                    <span class="text-sm font-medium" style="color: var(--color-ink);">
+                      {item.status === 'coming_soon'
+                        ? 'Bientôt disponible'
+                        : item.price_cents > 0
+                        ? formatEurCents(item.price_cents)
+                        : 'Nous consulter'}
+                    </span>
+                    <a
+                      href={`/#contact?sujet=${encodeURIComponent(item.title)}`}
+                      class={item.status === 'available' ? 'btn-cta' : 'btn-soft'}
+                    >
+                      {item.status === 'coming_soon' ? 'Être prévenu à la sortie →' : 'Commander / Me renseigner →'}
+                    </a>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+
+    <!-- Sous-partie 2 : Objets & Bracelets -->
+    <section id="objets" class="border-t py-16 md:py-24" style="border-color: var(--color-border);">
+      <div class="mx-auto max-w-[1200px] px-5 md:px-10">
+        <p class="mb-2 text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);">Sous-partie 02</p>
+        <h2 class="font-display text-3xl font-normal md:text-4xl" style="color: var(--color-ink);">Objets &amp; Bracelets</h2>
+
+        {objets.length === 0 ? (
+          <div class="mt-8 border p-8 text-sm font-light" style="background-color: var(--color-surface); border-color: var(--color-border); color: var(--color-slate);">
+            <p class="font-display text-2xl font-normal" style="color: var(--color-ink);">Bientôt disponible</p>
+            <p class="mt-2">
+              Une collection d’objets et de bracelets inspirés de l’univers de Nathalie Falck est actuellement en préparation à l’atelier.
+            </p>
+            <a href="/#contact?sujet=Boutique%20Objets%20%26%20Bracelets" class="btn-soft mt-5 inline-flex">
+              Être prévenu de la sortie →
+            </a>
+          </div>
+        ) : (
+          <div class="mt-10 grid gap-10 md:grid-cols-2 lg:grid-cols-3">
+            {objets.map((item) => (
+              <article class="flex flex-col border" style="background-color: var(--color-surface); border-color: var(--color-border);">
+                <div class="relative aspect-square overflow-hidden" style="background-color: var(--color-bg-alt);">
+                  {item.image_src && (
+                    <img src={item.image_src} alt={item.title} class="h-full w-full object-cover" />
+                  )}
+                  <span
+                    class="absolute top-3 left-3 border px-3 py-1 text-[11px] uppercase tracking-[0.12em]"
+                    style="background-color: var(--badge-bg); border-color: var(--color-border-strong); color: var(--color-ink);"
+                  >
+                    {STATUS_LABELS[item.status] ?? item.status}
+                  </span>
+                </div>
+                <div class="flex flex-1 flex-col p-6">
+                  {item.non_contractual_photo && (
+                    <p class="mb-1.5 text-[11px] italic" style="color: var(--color-slate-muted);">Photo non contractuelle</p>
+                  )}
+                  <h3 class="font-display text-2xl font-normal" style="color: var(--color-ink);">{item.title}</h3>
+                  {item.subtitle && (
+                    <p class="mt-1 text-xs" style="color: var(--color-slate-muted);">{item.subtitle}</p>
+                  )}
+                  <p class="mt-3 text-sm font-light leading-relaxed" style="color: var(--color-slate);">{item.description}</p>
+                  <div class="mt-auto flex items-center justify-between gap-3 border-t pt-4" style="border-color: var(--color-border);">
+                    <span class="text-sm font-medium" style="color: var(--color-ink);">
+                      {item.status === 'coming_soon'
+                        ? 'Bientôt disponible'
+                        : item.price_cents > 0
+                        ? formatEurCents(item.price_cents)
+                        : 'Nous consulter'}
+                    </span>
+                    <a href={`/#contact?sujet=${encodeURIComponent(item.title)}`} class="text-xs uppercase tracking-[0.1em] underline">
+                      {item.status === 'coming_soon' ? 'Être prévenu →' : 'Commander →'}
+                    </a>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+
+    <!-- CGV spécifiques : Éditions & Productions à la demande -->
+    <section id="cgv-editions" class="border-t py-16" style="border-color: var(--color-border); background-color: var(--color-bg-alt);">
+      <div class="mx-auto max-w-3xl px-5 md:px-10">
+        <p class="text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);">
+          Conditions générales de vente spécifiques
+        </p>
+        <h2 class="mt-2 font-display text-3xl font-normal" style="color: var(--color-ink);">
+          Éditions &amp; Productions à la demande (Calendrier 2027 et produits dérivés)
+        </h2>
+        <div class="mt-5 space-y-3 text-sm font-light leading-relaxed" style="color: var(--color-slate);">
+          <p>
+            <strong>1. Fabrication à la demande :</strong> Les éditions signalées « Production à la demande » (notamment le Calendrier d’art 2027) ne sont pas stockées en masse : leur impression et leur façonnage sont déclenchés individuellement dès confirmation de la commande et réception du règlement intégral (100 % à la commande).
+          </p>
+          <p>
+            <strong>2. Absence de droit de rétractation :</strong> En raison du caractère fabriqué à la demande et dédié à chaque commande (article L. 221-28 du Code de la consommation pour les biens confectionnés selon les spécifications du consommateur ou nettement personnalisés), aucune annulation, aucun retour et aucun remboursement ne peuvent être acceptés une fois la mise en production engagée, sauf défaut de fabrication ou avarie avérée à la réception.
+          </p>
+          <p>
+            <strong>3. Visuels &amp; conformité :</strong> Les photographies de présentation (maquettes ou mises en situation) sont présentées à titre indicatif et non contractuel. De légères variations de teintes peuvent exister selon le calibrage des écrans et le rendu du papier d’art.
+          </p>
+          <p>
+            <strong>4. Produits en stock (objets &amp; bracelets non personnalisés) :</strong> Pour les objets non personnalisés vendus sur stock, le droit légal de rétractation de 14 jours calendaires s’applique conformément au Code de la consommation.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t py-10 text-xs" style="border-color: var(--color-border); color: var(--color-slate-muted);">
+    <div class="mx-auto flex max-w-[1200px] flex-col items-center justify-between gap-4 px-5 sm:flex-row md:px-10">
+      <a href="/" class="font-signature text-2xl leading-none font-normal" style="color: var(--color-ink);">
+        Nathalie Falck
+      </a>
+      <div class="flex flex-wrap items-center gap-5">
+        <a href="/" class="transition hover:opacity-70">Galerie</a>
+        <a href="/portfolio" class="transition hover:opacity-70">Portfolio</a>
+        <a href="/donnees-personnelles" class="transition hover:opacity-70">Données personnelles</a>
+      </div>
+    </div>
+  </footer>
+
+  <script is:inline>
+    (() => {
+      const root = document.documentElement;
+      const btn = document.getElementById('shop-theme-toggle');
+      function sync(theme) {
+        if (theme === 'night') {
+          root.setAttribute('data-theme', 'night');
+          if (btn) btn.textContent = 'Jour';
+        } else {
+          root.removeAttribute('data-theme');
+          if (btn) btn.textContent = 'Nuit';
+        }
+      }
+      sync(root.getAttribute('data-theme') === 'night' ? 'night' : 'day');
+      btn?.addEventListener('click', () => {
+        const next = root.getAttribute('data-theme') === 'night' ? 'day' : 'night';
+        try { localStorage.setItem('nf-theme', next); } catch { /* ignore */ }
+        sync(next);
+      });
+    })();
+  </script>
+</Base>

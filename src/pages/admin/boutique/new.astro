@@ -1,0 +1,25 @@
+---
+import Admin from '@/layouts/Admin.astro';
+import ShopProductForm from '@/components/admin/ShopProductForm.astro';
+
+const errorMsg = Astro.url.searchParams.get('error') ?? '';
+---
+
+<Admin title="Ajouter un produit dérivé" activeNav="boutique">
+  <div class="mb-6 flex items-center justify-between">
+    <p class="text-sm font-light" style="color: var(--color-slate);">
+      Ajoutez une édition (calendrier, tirage…) ou un objet (bracelet…) dans la Boutique.
+    </p>
+    <a href="/admin/boutique" class="text-xs underline" style="color: var(--color-slate);">
+      ← Retour à la boutique
+    </a>
+  </div>
+
+  {errorMsg && (
+    <div class="mb-6 border border-red-600 p-4 text-sm text-red-700" style="background: var(--color-surface);">
+      {errorMsg}
+    </div>
+  )}
+
+  <ShopProductForm action="/api/admin/boutique" submitLabel="Ajouter à la boutique" />
+</Admin>

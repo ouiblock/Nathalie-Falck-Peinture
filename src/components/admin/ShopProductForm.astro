@@ -1,0 +1,211 @@
+---
+import type { ShopProduct } from '@/lib/shop';
+
+interface Props {
+  product?: ShopProduct | null;
+  action: string;
+  submitLabel: string;
+}
+
+const { product = null, action, submitLabel } = Astro.props;
+const priceEur = product && product.price_cents > 0 ? (product.price_cents / 100).toFixed(2) : '';
+---
+
+<form
+  method="POST"
+  action={action}
+  enctype="multipart/form-data"
+  class="space-y-6 border p-6 md:p-8"
+  style="background: var(--color-surface); border-color: var(--color-border);"
+>
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div class="grid gap-1.5">
+      <label for="sp-title" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">
+        Nom du produit *
+      </label>
+      <input
+        id="sp-title"
+        name="title"
+        type="text"
+        required
+        maxlength="160"
+        value={product?.title ?? ''}
+        placeholder="Ex. Calendrier d’art 2027 « GAÏA » ou Bracelet Terre & Or"
+        class="border px-3.5 py-2.5 text-sm"
+        style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);"
+      />
+    </div>
+
+    <div class="grid gap-1.5">
+      <label for="sp-category" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">
+        Sous-partie Boutique *
+      </label>
+      <select
+        id="sp-category"
+        name="category"
+        class="border px-3.5 py-2.5 text-sm"
+        style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);"
+      >
+        <option value="editions" selected={(product?.category ?? 'editions') === 'editions'}>
+          Éditions (calendriers, tirages, cartes…)
+        </option>
+        <option value="objets" selected={product?.category === 'objets'}>
+          Objets (bracelets, créations dérivées…)
+        </option>
+      </select>
+    </div>
+
+    <div class="grid gap-1.5 sm:col-span-2">
+      <label for="sp-subtitle" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">
+        Sous-titre / format
+      </label>
+      <input
+        id="sp-subtitle"
+        name="subtitle"
+        type="text"
+        maxlength="200"
+        value={product?.subtitle ?? ''}
+        placeholder="Ex. Édition 2027 · Production à la demande · 12 œuvres"
+        class="border px-3.5 py-2.5 text-sm"
+        style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);"
+      />
+    </div>
+
+    <div class="grid gap-1.5">
+      <label for="sp-status" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">
+        Statut d’affichage
+      </label>
+      <select
+        id="sp-status"
+        name="status"
+        class="border px-3.5 py-2.5 text-sm"
+        style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);"
+      >
+        <option value="coming_soon" selected={(product?.status ?? 'coming_soon') === 'coming_soon'}>Bientôt disponible</option>
+        <option value="available" selected={product?.status === 'available'}>Disponible</option>
+        <option value="sold_out" selected={product?.status === 'sold_out'}>Épuisé</option>
+        <option value="hidden" selected={product?.status === 'hidden'}>Masqué</option>
+      </select>
+    </div>
+
+    <div class="grid gap-1.5">
+      <label for="sp-price" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">
+        Prix TTC (€) — laisser vide si « Bientôt disponible »
+      </label>
+      <input
+        id="sp-price"
+        name="price_eur"
+        type="number"
+        step="0.01"
+        min="0"
+        value={priceEur}
+        placeholder="Ex. 39.00"
+        class="border px-3.5 py-2.5 text-sm"
+        style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);"
+      />
+    </div>
+  </div>
+
+  <div class="grid gap-1.5">
+    <label for="sp-description" class="text-xs uppercase tracking-wider" style="color: var(--color-slate);">
+      Description
+    </label>
+    <textarea
+      id="sp-description"
+      name="description"
+      rows="4"
+      maxlength="2000"
+      placeholder="Décrivez le produit, les matériaux, les dimensions et les délais..."
+      class="border px-3.5 py-2.5 text-sm leading-relaxed"
+      style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);"
+    >{product?.description ?? ''}</textarea>
+  </div>
+
+  <div class="space-y-2.5 border p-4" style="border-color: var(--color-border); background: var(--color-bg-alt);">
+    <label class="flex cursor-pointer items-center gap-2.5 text-sm">
+      <input type="checkbox" name="made_to_order" value="1" checked={product?.made_to_order ?? true} class="h-4 w-4" />
+      <span><strong>Production à la demande</strong> — affiche les CGV spécifiques (fabrication à la commande, absence de délai de rétractation)</span>
+    </label>
+    <label class="flex cursor-pointer items-center gap-2.5 text-sm">
+      <input type="checkbox" name="non_contractual_photo" value="1" checked={product?.non_contractual_photo ?? true} class="h-4 w-4" />
+      <span>Afficher la mention <em>« Photo non contractuelle »</em></span>
+    </label>
+  </div>
+
+  <div class="border p-4" style="border-color: var(--color-border); background: var(--color-bg-alt);">
+    <p class="text-xs font-medium uppercase tracking-wider" style="color: var(--color-ink);">
+      Photo du produit
+    </p>
+    {product?.image_src && (
+      <img src={product.image_src} alt={product.title} class="mt-3 h-32 w-32 border object-cover" style="border-color: var(--color-border);" />
+    )}
+    <div class="mt-3 grid gap-2">
+      <input
+        id="sp-image-input"
+        name="image"
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/avif"
+        class="text-xs"
+      />
+      <p id="sp-compress-info" class="text-xs" style="color: var(--color-slate-muted);">
+        Compression automatique WebP (max 1400 px) avant envoi.
+      </p>
+    </div>
+  </div>
+
+  <div>
+    <button
+      type="submit"
+      class="cursor-pointer px-6 py-3 text-xs font-medium uppercase tracking-[0.1em]"
+      style="background: var(--btn-primary-bg); color: var(--btn-primary-ink);"
+    >
+      {submitLabel}
+    </button>
+  </div>
+</form>
+
+<script is:inline>
+  (() => {
+    const input = document.getElementById('sp-image-input');
+    const info = document.getElementById('sp-compress-info');
+    if (!input) return;
+
+    input.addEventListener('change', () => {
+      const file = input.files?.[0];
+      if (!file) return;
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        const maxDim = 1400;
+        let w = img.width;
+        let h = img.height;
+        if (w > maxDim || h > maxDim) {
+          const ratio = Math.min(maxDim / w, maxDim / h);
+          w = Math.round(w * ratio);
+          h = Math.round(h * ratio);
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx?.drawImage(img, 0, 0, w, h);
+        canvas.toBlob(
+          (blob) => {
+            if (!blob) return;
+            const dt = new DataTransfer();
+            const compressed = new File([blob], file.name.replace(/\.[^.]+$/, '.webp'), { type: 'image/webp' });
+            dt.items.add(compressed);
+            input.files = dt.files;
+            if (info) {
+              info.textContent = `Photo compressée : ${Math.round(file.size / 1024)} Ko → ${Math.round(compressed.size / 1024)} Ko (WebP).`;
+            }
+          },
+          'image/webp',
+          0.82
+        );
+      };
+      img.src = url;
+    });
+  })();
+</script>

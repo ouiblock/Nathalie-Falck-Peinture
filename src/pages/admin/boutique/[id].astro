@@ -1,0 +1,33 @@
+---
+import { env } from 'cloudflare:workers';
+import Admin from '@/layouts/Admin.astro';
+import ShopProductForm from '@/components/admin/ShopProductForm.astro';
+import { getShopProduct } from '@/lib/shop';
+
+const id = Astro.params.id ?? '';
+const product = await getShopProduct(env.DB, id);
+if (!product) {
+  return Astro.redirect('/admin/boutique');
+}
+
+const errorMsg = Astro.url.searchParams.get('error') ?? '';
+---
+
+<Admin title={`Modifier · ${product.title}`} activeNav="boutique">
+  <div class="mb-6 flex items-center justify-between">
+    <p class="text-sm font-light" style="color: var(--color-slate);">
+      Modifiez les informations, le statut ou le visuel de ce produit.
+    </p>
+    <a href="/admin/boutique" class="text-xs underline" style="color: var(--color-slate);">
+      ← Retour à la boutique
+    </a>
+  </div>
+
+  {errorMsg && (
+    <div class="mb-6 border border-red-600 p-4 text-sm text-red-700" style="background: var(--color-surface);">
+      {errorMsg}
+    </div>
+  )}
+
+  <ShopProductForm product={product} action={`/api/admin/boutique/${product.id}`} submitLabel="Enregistrer les modifications" />
+</Admin>
