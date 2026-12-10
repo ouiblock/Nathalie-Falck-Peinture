@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { callGemini } from '@/lib/agent/gemini';
 import { getSettingsMap, listArtworks, listFaqItems } from '@/lib/db';
 import { checkGlobalAgentRateLimit } from '@/lib/security/ratelimit';
+import { listShopProducts } from '@/lib/shop';
 
 const agentRequestSchema = z.object({
   message: z.string().trim().min(1).max(800),
@@ -94,12 +95,23 @@ export const POST: APIRoute = async ({ request }) => {
     );
   }
 
-  const [artworks, faq, settings] = await Promise.all([
+  const [artworks, faq, settings, shopProducts] = await Promise.all([
     listArtworks(env.DB),
     listFaqItems(env.DB, true),
     getSettingsMap(env.DB),
+    listShopProducts(env.DB, { includeHidden: false }),
   ]);
   const artistGuidelines = settings.artist_advice_guidelines?.trim() ?? '';
+
+  const shopContext = shopProducts
+    .map((p) => {
+      const cat = p.category === 'objets' ? 'Objets' : 'Éditions';
+      const st = p.status === 'coming_soon' ? 'Bientôt disponible' : p.status === 'available' ? 'Disponible' : 'Épuisé';
+      const price = p.price_cents > 0 ? `${(p.price_cents / 100).toFixed(2)} €` : 'Tarif à venir / Nous consulter';
+      const mto = p.made_to_order ? 'Production à la demande (sans droit de rétractation après mise en fabrication)' : 'Stock atelier';
+      return `- ${p.title} | rubrique: ${cat} | statut: ${st} | prix: ${price} | ${mto}`;
+    })
+    .join('\n');
 
   const catalogContext = artworks
     .slice(0, 12)
@@ -132,6 +144,10 @@ ${artistGuidelines ? `\nCONSEILS & PRÉREQUIS DE NATHALIE FALCK :\n${artistGuide
 
 CATALOGUE ACTUEL :
 ${catalogContext}
+
+BOUTIQUE — ÉDITIONS & OBJETS (/boutique) :
+${shopContext || '- Calendrier d’art 2027 « GAÏA » (bientôt disponible, production à la demande) et future collection d’objets/bracelets.'}
+(Note Boutique : pour les produits en production à la demande comme le Calendrier 2027, précise que la fabrication est déclenchée à la commande sans droit de rétractation une fois lancée, et que le visuel de présentation est non contractuel. Si le produit est « Bientôt disponible », propose d’inscrire le visiteur via le formulaire de contact pour être prévenu à la sortie.)
 
 FAQ DE L'ATELIER :
 ${faqContext}
