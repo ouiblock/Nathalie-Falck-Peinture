@@ -23,6 +23,19 @@ function getLineHighlight(categoryId: string, item: PricingLine): string | null 
   return null;
 }
 
+function getLineConfiguratorHref(categoryId: string, item: PricingLine): string {
+  const m = item.label.match(/(\d{2,3})/);
+  if (!m) return '/#sur-mesure';
+  const cm = Number(m[1]);
+  if (categoryId === 'rondes') {
+    return `/?shape=rond&size=${cm}#sur-mesure`;
+  }
+  if (categoryId === 'carrees') {
+    return `/?shape=carre&size=${cm}x${cm}#sur-mesure`;
+  }
+  return '/#contact';
+}
+
 const spatialGuides = [
   {
     range: '20 à 40 cm',
@@ -282,7 +295,7 @@ const spatialGuides = [
                             {item.price}
                           </span>
                           <a
-                            href="/#sur-mesure"
+                            href={getLineConfiguratorHref(cat.id, item)}
                             class="hidden text-[11px] uppercase tracking-[0.12em] opacity-0 transition group-hover:opacity-80 sm:inline-block"
                             style="color: var(--color-gold-text);"
                             title={`Configurer le format ${item.label}`}

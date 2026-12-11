@@ -1,5 +1,6 @@
 ---
 import Base from '@/layouts/Base.astro';
+import { GAIA_ROUND_SIZES, GAIA_SQUARE_SIZES } from '@/lib/gaia-catalog';
 import { TRANSLATIONS } from '@/lib/i18n/translations';
 
 export const prerender = true;
@@ -460,12 +461,43 @@ const defaultFaq = [
               Chaque œuvre existe en un seul exemplaire. Cliquez sur une toile pour observer ses reliefs à la loupe et contacter Nathalie.
             </p>
           </div>
-          <p class="text-xs" style="color: var(--color-slate-muted);">
-            Règlement par virement bancaire ou PayPal · Confirmation directe par l’artiste
-          </p>
+          <div class="flex flex-col items-start gap-3 md:items-end">
+            <div class="flex flex-wrap gap-2" role="group" aria-label="Filtrer le catalogue">
+              <button
+                type="button"
+                data-catalog-filter="all"
+                aria-pressed="true"
+                class="catalog-filter-btn cursor-pointer border px-3.5 py-1.5 text-xs uppercase tracking-[0.12em] transition"
+                style="background-color: var(--color-ink); color: var(--color-bg); border-color: var(--color-ink);"
+              >
+                Toutes
+              </button>
+              <button
+                type="button"
+                data-catalog-filter="rond"
+                aria-pressed="false"
+                class="catalog-filter-btn cursor-pointer border px-3.5 py-1.5 text-xs uppercase tracking-[0.12em] transition"
+                style="background-color: transparent; color: var(--color-ink); border-color: var(--color-border-strong);"
+              >
+                Toiles rondes
+              </button>
+              <button
+                type="button"
+                data-catalog-filter="carre"
+                aria-pressed="false"
+                class="catalog-filter-btn cursor-pointer border px-3.5 py-1.5 text-xs uppercase tracking-[0.12em] transition"
+                style="background-color: transparent; color: var(--color-ink); border-color: var(--color-border-strong);"
+              >
+                Toiles carrées
+              </button>
+            </div>
+            <p class="text-xs" style="color: var(--color-slate-muted);">
+              Règlement par virement bancaire ou PayPal · Confirmation directe par l’artiste
+            </p>
+          </div>
         </div>
 
-        <div class="grid gap-x-9 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+        <div id="catalog-grid" class="grid gap-x-9 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
           {artworks.map((art, idx) => (
             <article
               class="art-trigger group flex cursor-pointer flex-col"
@@ -688,7 +720,7 @@ const defaultFaq = [
               <div id="custom-size-options" class="mt-3 flex flex-wrap gap-2"></div>
             </div>
 
-            <!-- Récapitulatif + Tarif "Nous consulter" -->
+            <!-- Récapitulatif + Tarif officiel Gaïa -->
             <div
               class="mt-6 border-y py-3.5 text-xs leading-relaxed"
               style="border-color: var(--color-border); color: var(--color-slate);"
@@ -696,8 +728,8 @@ const defaultFaq = [
               <strong id="custom-summary" class="block text-sm font-medium" style="color: var(--color-ink);">
                 Œuvre ronde · Écume &amp; Or · Ø 80 cm
               </strong>
-              <span class="mt-0.5 block" style="color: var(--color-slate-muted);" data-i18n="custom.price_lead">
-                Tarif : Nous consulter · Délai de réalisation : 3 à 7 mois
+              <span id="custom-price-line" class="mt-0.5 block font-medium" style="color: var(--color-gold-text);">
+                Tarif atelier : 1 311 € (+300 € sur mesure) · Délai : 2 à 7 mois
               </span>
             </div>
 
@@ -1262,7 +1294,7 @@ const defaultFaq = [
     </div>
   </div>
 
-  <script is:inline define:vars={{ artworks, processStages, TRANSLATIONS }}>
+  <script is:inline define:vars={{ artworks, processStages, TRANSLATIONS, GAIA_ROUND_SIZES, GAIA_SQUARE_SIZES }}>
     (() => {
       const root = document.documentElement;
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1461,13 +1493,23 @@ const defaultFaq = [
         ],
       };
 
-      let roundDiameters = ['50', '80', '100', '120'];
-      let squareSizes = ['60x60', '80x80', '100x100', '120x120'];
+      let roundDiameters = GAIA_ROUND_SIZES.map((s) => s.key);
+      let squareSizes = GAIA_SQUARE_SIZES.map((s) => s.key);
       let paypalHandle = '';
       let selectedShape = 'rond';
       let selectedVariantId = 'rond-2';
       let selectedSize = '80';
       let selectedRoomKey = 'galerie';
+      let previewCatalogArtwork = null;
+
+      // Support deep-links from /tarifs (e.g. /?shape=rond&size=80#sur-mesure)
+      try {
+        const qp = new URLSearchParams(window.location.search);
+        const qpShape = qp.get('shape');
+        const qpSize = qp.get('size');
+        if (qpShape === 'rond' || qpShape === 'carre') selectedShape = qpShape;
+        if (qpSize) selectedSize = qpSize;
+      } catch { /* ignore */ }
 
       const shapeRondBtn = document.getElementById('shape-rond');
       const shapeCarreBtn = document.getElementById('shape-carre');
@@ -1481,6 +1523,28 @@ const defaultFaq = [
       const roomArtworkTextureEl = document.getElementById('room-artwork-texture');
       const roomScaleBadgeEl = document.getElementById('room-scale-badge');
       const summaryEl = document.getElementById('custom-summary');
+      const customPriceLineEl = document.getElementById('custom-price-line');
+
+      function formatEurWhole(amount) {
+        return `${Math.round(amount).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} €`;
+      }
+
+      function getGaiaSpec(shape, val) {
+        const list = shape === 'rond' ? GAIA_ROUND_SIZES : GAIA_SQUARE_SIZES;
+        const cm = parseWidthCm(val);
+        return list.find((s) => s.key === val || s.sizeCm === cm) || null;
+      }
+
+      function formatSpecPrice(spec, includeCustom) {
+        if (!spec) return 'Sur devis';
+        const base = spec.maxEur
+          ? `${formatEurWhole(spec.baseEur)} – ${formatEurWhole(spec.maxEur)}`
+          : formatEurWhole(spec.baseEur);
+        if (includeCustom && spec.customSupplementEur > 0) {
+          return `${base} (+${spec.customSupplementEur} € sur mesure)`;
+        }
+        return base;
+      }
 
       function formatSizeDisplay(shape, val) {
         return shape === 'rond' ? `Ø ${val} cm` : `${val.replace('x', ' × ')} cm`;
@@ -1535,6 +1599,7 @@ const defaultFaq = [
 
           variantGridEl.querySelectorAll('[data-variant-id]').forEach((b) => {
             b.addEventListener('click', () => {
+              previewCatalogArtwork = null;
               selectedVariantId = b.getAttribute('data-variant-id') || selectedVariantId;
               renderConfigurator();
             });
@@ -1550,7 +1615,9 @@ const defaultFaq = [
           sizeOptionsEl.innerHTML = list
             .map((val) => {
               const active = val === selectedSize;
-              return `<button type="button" data-size-val="${val}" class="cursor-pointer border px-3.5 py-2 text-xs uppercase tracking-wider transition" style="background-color:${active ? 'var(--color-ink)' : 'transparent'};color:${active ? 'var(--color-bg)' : 'var(--color-ink)'};border-color:${active ? 'var(--color-ink)' : 'var(--color-border-strong)'};">${formatSizeDisplay(selectedShape, val)}</button>`;
+              const spec = getGaiaSpec(selectedShape, val);
+              const priceShort = spec ? formatEurWhole(spec.baseEur) : '';
+              return `<button type="button" data-size-val="${val}" class="flex cursor-pointer flex-col items-start border px-3 py-1.5 text-left transition" style="background-color:${active ? 'var(--color-ink)' : 'transparent'};color:${active ? 'var(--color-bg)' : 'var(--color-ink)'};border-color:${active ? 'var(--color-ink)' : 'var(--color-border-strong)'};"><span class="text-xs font-medium uppercase tracking-wider">${formatSizeDisplay(selectedShape, val)}</span>${priceShort ? `<span class="text-[10px] opacity-80">${priceShort}</span>` : ''}</button>`;
             })
             .join('');
 
@@ -1562,14 +1629,21 @@ const defaultFaq = [
           });
         }
 
-        // Update proportional room preview (recalibrated cm / wallWidthCm + hover texture)
+        // Update proportional room preview (exact cm / wallWidthCm for 20 cm -> 150 cm + hover texture)
         const sizeCm = parseWidthCm(selectedSize);
-        const widthPct = Math.min(49, Math.max(19, (sizeCm / room.wallWidthCm) * 100));
+        const widthPct = Math.min(58, Math.max(7.8, (sizeCm / room.wallWidthCm) * 100));
         const heightPct = widthPct * (4 / 3);
-        const bottomGapPct = sizeCm <= 60 ? 11 : sizeCm <= 90 ? 8 : 5;
+        const bottomGapPct = sizeCm <= 40 ? 14 : sizeCm <= 60 ? 11 : sizeCm <= 90 ? 8 : sizeCm <= 120 ? 5 : 2;
         const idealCenterY = room.furnitureTopPct - bottomGapPct - heightPct / 2;
-        const centerY = Math.max(heightPct / 2 + 3, Math.min(room.furnitureTopPct - 4 - heightPct / 2, idealCenterY));
+        const centerY = Math.max(heightPct / 2 + 2.5, Math.min(room.furnitureTopPct - 2 - heightPct / 2, idealCenterY));
         const display = formatSizeDisplay(selectedShape, selectedSize);
+        const activeSpec = getGaiaSpec(selectedShape, selectedSize);
+
+        const displayImgSrc = previewCatalogArtwork?.src || activeVariant.src;
+        const displayTextureSrc = previewCatalogArtwork?.texture || activeVariant.texture;
+        const displayName = previewCatalogArtwork?.title || activeVariant.name;
+
+        if (variantNameEl) variantNameEl.textContent = displayName;
 
         if (roomBackdropEl) {
           roomBackdropEl.src = room.src;
@@ -1587,12 +1661,12 @@ const defaultFaq = [
               : 'drop-shadow(0 18px 28px rgba(0, 0, 0, 0.42))';
         }
         if (roomArtworkEl) {
-          roomArtworkEl.src = activeVariant.src;
-          roomArtworkEl.alt = `${activeVariant.name} (${display}) en situation`;
+          roomArtworkEl.src = displayImgSrc;
+          roomArtworkEl.alt = `${displayName} (${display}) en situation`;
         }
         if (roomArtworkTextureEl) {
-          roomArtworkTextureEl.src = activeVariant.texture;
-          roomArtworkTextureEl.alt = `Détail matière de ${activeVariant.name}`;
+          roomArtworkTextureEl.src = displayTextureSrc;
+          roomArtworkTextureEl.alt = `Détail matière de ${displayName}`;
         }
         const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.fr;
         if (sizeHeading) {
@@ -1603,16 +1677,22 @@ const defaultFaq = [
         }
         if (summaryEl) {
           const shapeLabel = selectedShape === 'rond' ? dict['custom.summary_round'] : dict['custom.summary_square'];
-          summaryEl.textContent = `${shapeLabel} · ${activeVariant.name} · ${display}`;
+          summaryEl.textContent = `${shapeLabel} · ${displayName} · ${display}`;
+        }
+        if (customPriceLineEl) {
+          const noteSuffix = activeSpec?.note ? ` (${activeSpec.note})` : '';
+          customPriceLineEl.textContent = `Tarif atelier : ${formatSpecPrice(activeSpec, true)}${noteSuffix} · Délai : 2 à 7 mois`;
         }
       }
       onLanguageApplied = renderConfigurator;
 
       shapeRondBtn?.addEventListener('click', () => {
+        previewCatalogArtwork = null;
         selectedShape = 'rond';
         renderConfigurator();
       });
       shapeCarreBtn?.addEventListener('click', () => {
+        previewCatalogArtwork = null;
         selectedShape = 'carre';
         renderConfigurator();
       });
@@ -1684,7 +1764,148 @@ const defaultFaq = [
         document.getElementById('contact')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
       });
 
-      // Live hydration from D1 via /api/public/config (FAQ + custom sizes + PayPal handle)
+      let catalogArtworks = artworks.map((a) => ({
+        ...a,
+        format: a.formatLabel?.toLowerCase().includes('rond') ? 'rond' : 'carre',
+        sizeCm: parseWidthCm((a.formatLabel?.match(/(\d{2,3})/) || [])[1] || '80'),
+      }));
+      let activeCatalogFilter = 'all';
+
+      function previewArtworkInConfigurator(art) {
+        const shape = art.format === 'rond' ? 'rond' : 'carre';
+        const cm = art.sizeCm || (shape === 'rond' ? 80 : 60);
+        const sizeVal = shape === 'rond' ? String(cm) : `${cm}x${cm}`;
+        selectedShape = shape;
+        selectedSize = sizeVal;
+        if (shape === 'rond' && !roundDiameters.includes(sizeVal)) {
+          roundDiameters = [...roundDiameters, sizeVal].sort((a, b) => parseWidthCm(a) - parseWidthCm(b));
+        }
+        if (shape === 'carre' && !squareSizes.includes(sizeVal)) {
+          squareSizes = [...squareSizes, sizeVal].sort((a, b) => parseWidthCm(a) - parseWidthCm(b));
+        }
+        const primaryImg = art.images?.[0]?.src || '';
+        const textureImg = art.images?.[1]?.src || primaryImg;
+        previewCatalogArtwork = primaryImg
+          ? { id: art.id, title: art.title, src: primaryImg, texture: textureImg }
+          : null;
+        renderConfigurator();
+        document.getElementById('sur-mesure')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+      }
+
+      function renderCatalogGrid() {
+        const grid = document.getElementById('catalog-grid');
+        if (!grid) return;
+        const filtered =
+          activeCatalogFilter === 'all'
+            ? catalogArtworks
+            : catalogArtworks.filter((a) => a.format === activeCatalogFilter);
+
+        grid.innerHTML = filtered
+          .map((art) => {
+            const img = art.images?.[0] || { src: '/demo/configurator/rond-2.png', alt: art.title };
+            const isRoundPng = img.src.includes('/demo/configurator/rond-');
+            const imgFitClass = isRoundPng ? 'object-contain p-5' : 'object-cover';
+            const safeTitle = String(art.title).replace(/</g, '&lt;');
+            const safeAlt = String(img.alt || art.title).replace(/"/g, '&quot;');
+            const safeFormat = String(art.formatLabel || '').replace(/</g, '&lt;');
+            const safeStatus = String(art.statusLabel || 'Disponible').replace(/</g, '&lt;');
+            const priceHtml =
+              art.status === 'sold'
+                ? '<span class="text-sm italic" style="color: var(--color-slate-muted);">Collection privée</span>'
+                : `<span class="font-display text-xl font-medium" style="color: var(--color-ink);">${String(art.priceLabel || 'Nous consulter').replace(/</g, '&lt;')}</span>`;
+            return `
+              <article class="group flex flex-col" data-artwork-card="${art.id}">
+                <div
+                  class="art-trigger relative mb-4 aspect-[4/5] cursor-pointer overflow-hidden"
+                  tabindex="0"
+                  role="button"
+                  aria-label="Découvrir ${safeTitle}"
+                  data-artwork-id="${art.id}"
+                  style="background-color: var(--color-surface);"
+                >
+                  <img
+                    src="${img.src}"
+                    alt="${safeAlt}"
+                    loading="lazy"
+                    width="600"
+                    height="750"
+                    class="h-full w-full ${imgFitClass} transition-transform duration-700 group-hover:scale-[1.03]"
+                  />
+                  <span
+                    class="absolute top-3 left-3 border px-2.5 py-1 text-[11px] uppercase tracking-[0.12em]"
+                    style="background-color: var(--badge-bg); border-color: var(--color-border); color: var(--color-ink);"
+                  >
+                    ${safeStatus}
+                  </span>
+                </div>
+                <h3 class="art-trigger cursor-pointer font-display text-2xl font-medium" data-artwork-id="${art.id}" style="color: var(--color-ink);">
+                  ${safeTitle}
+                </h3>
+                <p class="mt-1 text-sm" style="color: var(--color-slate-muted);">
+                  ${safeFormat}${art.year ? ` · ${art.year}` : ''}
+                </p>
+                <div class="mt-4 flex items-center justify-between gap-2 border-t pt-3" style="border-color: var(--color-border);">
+                  ${priceHtml}
+                  <div class="flex items-center gap-3">
+                    <button
+                      type="button"
+                      data-preview-wall="${art.id}"
+                      class="cursor-pointer text-[11px] uppercase tracking-[0.1em] underline transition hover:opacity-75"
+                      style="color: var(--color-gold-text);"
+                    >
+                      Voir au mur →
+                    </button>
+                    <button
+                      type="button"
+                      data-artwork-id="${art.id}"
+                      class="art-trigger cursor-pointer text-[11px] uppercase tracking-[0.1em] transition hover:opacity-75"
+                      style="color: var(--color-slate);"
+                    >
+                      Détails
+                    </button>
+                  </div>
+                </div>
+              </article>
+            `;
+          })
+          .join('');
+
+        grid.querySelectorAll('.art-trigger').forEach((el) => {
+          const id = el.getAttribute('data-artwork-id');
+          el.addEventListener('click', () => showArtwork(id));
+          el.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              showArtwork(id);
+            }
+          });
+        });
+
+        grid.querySelectorAll('[data-preview-wall]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const id = btn.getAttribute('data-preview-wall');
+            const art = catalogArtworks.find((a) => a.id === id);
+            if (art) previewArtworkInConfigurator(art);
+          });
+        });
+      }
+
+      document.querySelectorAll('.catalog-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeCatalogFilter = btn.getAttribute('data-catalog-filter') || 'all';
+          document.querySelectorAll('.catalog-filter-btn').forEach((b) => {
+            const active = b.getAttribute('data-catalog-filter') === activeCatalogFilter;
+            b.setAttribute('aria-pressed', String(active));
+            b.style.backgroundColor = active ? 'var(--color-ink)' : 'transparent';
+            b.style.color = active ? 'var(--color-bg)' : 'var(--color-ink)';
+            b.style.borderColor = active ? 'var(--color-ink)' : 'var(--color-border-strong)';
+          });
+          renderCatalogGrid();
+        });
+      });
+
+      // Live hydration from D1 via /api/public/config (FAQ + catalog artworks + custom sizes + PayPal handle)
       fetch('/api/public/config')
         .then((r) => (r.ok ? r.json() : null))
         .then((data) => {
@@ -1697,6 +1918,35 @@ const defaultFaq = [
           }
           if (typeof data.paypalHandle === 'string') {
             paypalHandle = data.paypalHandle;
+          }
+          if (Array.isArray(data.artworks) && data.artworks.length) {
+            const STATUS_MAP = { available: 'Disponible', reserved: 'Réservée', sold: 'Collection privée' };
+            catalogArtworks = data.artworks
+              .filter((a) => Array.isArray(a.images) && a.images.length > 0)
+              .map((a) => {
+                const isRound = a.format === 'rond';
+                const cm = isRound ? Number(a.diameter_cm || 80) : Number(a.width_cm || 60);
+                const formatLabel = isRound
+                  ? `Format rond · Ø ${cm} cm`
+                  : `Format carré · ${cm} × ${Number(a.height_cm || cm)} cm`;
+                const priceLabel =
+                  a.price_cents > 0 ? formatEurWhole(Math.round(a.price_cents / 100)) : 'Nous consulter';
+                return {
+                  id: a.id,
+                  slug: a.slug,
+                  title: a.title,
+                  year: a.year || '2026',
+                  technique: a.technique || 'Techniques mixtes en relief, pigments et feuille d’or',
+                  format: isRound ? 'rond' : 'carre',
+                  sizeCm: cm,
+                  formatLabel,
+                  priceLabel,
+                  status: a.status,
+                  statusLabel: STATUS_MAP[a.status] || 'Disponible',
+                  images: a.images,
+                };
+              });
+            renderCatalogGrid();
           }
           renderConfigurator();
 
@@ -1757,7 +2007,7 @@ const defaultFaq = [
 
       // Artwork detail modal + interactive loupe
       function showArtwork(id) {
-        const art = artworks.find((a) => a.id === id);
+        const art = catalogArtworks.find((a) => a.id === id) || artworks.find((a) => a.id === id);
         if (!art || !artworkBody) return;
         const canInquire = art.status !== 'sold';
         const paypalNote = paypalHandle ? ` (${paypalHandle})` : '';
@@ -1765,7 +2015,7 @@ const defaultFaq = [
         artworkBody.innerHTML = `
           <div>
             <div id="loupe-stage" class="loupe-stage aspect-square" style="background: var(--color-bg-alt);">
-              <img id="modal-main-img" src="${art.images[0].src}" alt="${art.images[0].alt}" class="h-full w-full object-cover" />
+              <img id="modal-main-img" src="${art.images[0].src}" alt="${art.images[0].alt}" class="h-full w-full ${art.images[0].src.includes('/demo/configurator/rond-') ? 'object-contain p-4' : 'object-cover'}" />
               <div id="loupe-lens" class="loupe-lens" aria-hidden="true"></div>
             </div>
             <p class="mt-2 text-xs" style="color: var(--color-slate-muted);">Survolez la toile pour explorer la matière et les reliefs.</p>
@@ -1786,7 +2036,7 @@ const defaultFaq = [
             ${
               art.status === 'sold'
                 ? '<p class="mt-2 text-sm italic" style="color: var(--color-slate-muted);">Œuvre en collection privée</p>'
-                : `<p class="mt-3 text-lg font-medium" style="color: var(--color-ink);">Tarif : Nous consulter <span class="text-xs font-normal" style="color: var(--color-slate-muted);">· Pièce unique</span></p>`
+                : `<p class="mt-3 text-xl font-display font-medium" style="color: var(--color-ink);">${art.priceLabel || 'Nous consulter'} <span class="font-sans text-xs font-normal" style="color: var(--color-slate-muted);">· Pièce unique</span></p>`
             }
             <ul class="my-5 space-y-2 border-y py-4 text-sm" style="border-color: var(--color-border); color: var(--color-slate);">
               <li class="flex justify-between gap-4"><span style="color: var(--color-slate-muted);">Format</span><span>${art.formatLabel}</span></li>
@@ -1798,11 +2048,15 @@ const defaultFaq = [
               art.status === 'available'
                 ? `<div class="grid gap-2.5">
                      <button type="button" id="modal-add-cart-btn" class="btn-cta w-full">Ajouter au panier</button>
+                     <button type="button" id="modal-wall-btn" class="btn-soft w-full">Visualiser au mur à l’échelle →</button>
                      <button type="button" id="modal-inquire-btn" class="btn-soft w-full">Me renseigner sur cette œuvre</button>
                    </div>
                    <p class="mt-3 text-xs" style="color: var(--color-slate-muted);">Pièce unique · Sans création de compte · Réponse personnelle sous 48 h</p>`
                 : canInquire
-                ? `<button type="button" id="modal-inquire-btn" class="btn-cta w-full">Me renseigner sur cette œuvre</button>
+                ? `<div class="grid gap-2.5">
+                     <button type="button" id="modal-wall-btn" class="btn-soft w-full">Visualiser au mur à l’échelle →</button>
+                     <button type="button" id="modal-inquire-btn" class="btn-cta w-full">Me renseigner sur cette œuvre</button>
+                   </div>
                    <p class="mt-3 text-xs" style="color: var(--color-slate-muted);">Gratuit, sans engagement · Réponse personnelle sous 48 h · Confirmation directe par l’artiste</p>`
                 : `<button type="button" id="modal-inquire-btn" class="btn-soft w-full">Découvrir les œuvres disponibles similaires</button>`
             }
@@ -1837,13 +2091,18 @@ const defaultFaq = [
           });
         });
 
+        document.getElementById('modal-wall-btn')?.addEventListener('click', () => {
+          closeModal(artworkModal);
+          previewArtworkInConfigurator(art);
+        });
+
         document.getElementById('modal-add-cart-btn')?.addEventListener('click', () => {
           addToCart({
             key: `art:${art.id}`,
             type: 'artwork',
             id: art.id,
             title: art.title,
-            subtitle: art.formatLabel,
+            subtitle: `${art.formatLabel}${art.priceLabel ? ` · ${art.priceLabel}` : ''}`,
           });
           closeModal(artworkModal);
           openCart();
@@ -2018,15 +2277,18 @@ const defaultFaq = [
         const activeVariant =
           (VARIANTS[selectedShape] || []).find((v) => v.id === selectedVariantId) || VARIANTS[selectedShape][0];
         const sizeNum = parseInt(String(selectedSize), 10) || 80;
+        const spec = getGaiaSpec(selectedShape, selectedSize);
+        const priceInfo = formatSpecPrice(spec, true);
+        const displayName = previewCatalogArtwork?.title || activeVariant.name;
         addToCart({
           key: `custom:${selectedShape}:${activeVariant.id}:${sizeNum}:${Date.now()}`,
           type: 'custom',
           shape: selectedShape,
-          variant_name: activeVariant.name,
+          variant_name: displayName,
           size_label: display,
           size_cm: sizeNum,
-          title: `Sur mesure · ${activeVariant.name}`,
-          subtitle: `${shapeLabel} · ${display} · Délai 3 à 7 mois`,
+          title: `Sur mesure · ${displayName}`,
+          subtitle: `${shapeLabel} · ${display} · ${priceInfo} · Délai 2 à 7 mois`,
         });
         openCart();
       });

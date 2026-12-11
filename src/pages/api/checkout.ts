@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { z } from 'zod';
+import { lookupGaiaCustomPrice } from '@/lib/gaia-catalog';
 import { ResendMailProvider, logEmailAttempt } from '@/lib/mail/resend';
 import { renderOrderCreatedEmail } from '@/lib/mail/templates/gallery-emails';
 import { generateOrderAccessCode, sha256Hex } from '@/lib/security/crypto';
@@ -103,10 +104,11 @@ export const POST: APIRoute = async ({ request }) => {
       const customId = `custom-${crypto.randomUUID()}`;
       const shapeLabel = item.shape === 'rond' ? 'Œuvre ronde' : 'Œuvre carrée';
       const title = `Sur mesure — ${shapeLabel} · ${item.variant_name} · ${item.size_label}`;
+      const pricing = lookupGaiaCustomPrice(item.shape, item.size_cm);
       resolvedItems.push({
         artworkId: customId,
         titleSnapshot: title,
-        priceCents: 0,
+        priceCents: pricing.totalCents,
         isCustom: true,
         customInsert: {
           id: customId,

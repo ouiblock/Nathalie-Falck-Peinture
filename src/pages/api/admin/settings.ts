@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { recordAdminAudit } from '@/lib/audit';
+import { DEFAULT_ROUND_DIAMETERS_CSV, DEFAULT_SQUARE_SIZES_CSV } from '@/lib/gaia-catalog';
 import { settingsInputSchema } from '@/lib/schemas';
 
 export const POST: APIRoute = async ({ request, locals, redirect }) => {
@@ -13,8 +14,8 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
     legal_siren: String(form.get('legal_siren') ?? ''),
     legal_siret: String(form.get('legal_siret') ?? ''),
     legal_vat: String(form.get('legal_vat') ?? ''),
-    custom_round_diameters: String(form.get('custom_round_diameters') ?? '50,80,100,120'),
-    custom_square_sizes: String(form.get('custom_square_sizes') ?? '60x60,80x80,100x100,120x120'),
+    custom_round_diameters: String(form.get('custom_round_diameters') ?? DEFAULT_ROUND_DIAMETERS_CSV),
+    custom_square_sizes: String(form.get('custom_square_sizes') ?? DEFAULT_SQUARE_SIZES_CSV),
     paypal_handle: String(form.get('paypal_handle') ?? ''),
   });
 
