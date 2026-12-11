@@ -1,11 +1,45 @@
 ---
 import { env } from 'cloudflare:workers';
 import Base from '@/layouts/Base.astro';
-import { getPricingPageData } from '@/lib/pricing';
+import { getPricingPageData, type PricingLine } from '@/lib/pricing';
 
 export const prerender = false;
 
 const pricing = await getPricingPageData(env.DB);
+
+function getLineHighlight(categoryId: string, item: PricingLine): string | null {
+  const lbl = item.label.toLowerCase();
+  if (categoryId === 'rondes') {
+    if (lbl.includes('60 cm')) return 'Format privilégié';
+    if (lbl.includes('100 cm')) return 'Pièce maîtresse';
+  }
+  if (categoryId === 'zen') {
+    if (lbl.includes('lune')) return 'Création lumineuse';
+  }
+  if (categoryId === 'carrees') {
+    if (lbl.includes('60 × 60') || lbl.includes('60x60')) return 'Équilibre salon';
+    if (lbl.includes('100 × 100') || lbl.includes('100x100')) return 'Pièce maîtresse';
+  }
+  return null;
+}
+
+const spatialGuides = [
+  {
+    range: '20 à 40 cm',
+    title: 'Présence intime',
+    detail: 'Idéal pour un bureau, un espace de méditation, un chevet ou un mur étroit.',
+  },
+  {
+    range: '50 à 80 cm',
+    title: 'Équilibre de pièce de vie',
+    detail: 'Le format le plus choisi pour habiller un salon, une salle à manger ou une entrée.',
+  },
+  {
+    range: '90 à 150 cm',
+    title: 'Pièce maîtresse architecturale',
+    detail: 'Présence forte et enveloppante au-dessus d’un canapé ou dans un grand volume.',
+  },
+];
 ---
 
 <Base
@@ -47,41 +81,120 @@ const pricing = await getPricingPageData(env.DB);
   </header>
 
   <main>
-    <!-- En-tête éditorial -->
+    <!-- 1. ANCRAGE ÉMOTIONNEL & VALEUR AVANT LE PRIX -->
     <section class="py-16 md:py-24">
       <div class="mx-auto max-w-[1100px] px-5 md:px-10">
-        <p class="mb-3 text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);">
-          {pricing.eyebrow}
-        </p>
-        <h1 class="font-display text-[clamp(2.4rem,4.4vw,3.8rem)] leading-tight font-normal" style="color: var(--color-ink);">
-          {pricing.title}
-        </h1>
-        <p class="mt-6 max-w-[66ch] whitespace-pre-line text-base font-light leading-relaxed" style="color: var(--color-slate);">
-          {pricing.intro}
-        </p>
+        <div class="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
+          <div>
+            <p class="mb-3 text-xs uppercase tracking-[0.18em]" style="color: var(--color-gold-text);">
+              {pricing.eyebrow}
+            </p>
+            <h1 class="font-display text-[clamp(2.5rem,4.6vw,4rem)] leading-[1.08] font-normal" style="color: var(--color-ink);">
+              {pricing.title}
+            </h1>
+            <p class="mt-5 max-w-[60ch] whitespace-pre-line text-base font-light leading-relaxed" style="color: var(--color-slate);">
+              {pricing.intro}
+            </p>
+          </div>
 
-        <div class="mt-8 flex flex-wrap gap-3">
-          {pricing.categories.map((cat) => (
-            <a
-              href={`#serie-${cat.id}`}
-              class="border px-4 py-1.5 text-xs uppercase tracking-[0.12em] transition hover:opacity-75"
-              style="border-color: var(--color-border-strong); color: var(--color-ink);"
-            >
-              {cat.title}
-            </a>
-          ))}
-          <a
-            href="#conditions-tarifs"
-            class="border px-4 py-1.5 text-xs uppercase tracking-[0.12em] transition hover:opacity-75"
-            style="border-color: var(--color-border); color: var(--color-slate-muted);"
-          >
-            Options &amp; livraison
-          </a>
+          <!-- Preuve de valeur & réassurance immédiate -->
+          <div class="grid grid-cols-1 gap-3 border-t pt-6 sm:grid-cols-3 lg:grid-cols-1 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8" style="border-color: var(--color-border);">
+            <div>
+              <p class="text-[11px] uppercase tracking-[0.16em]" style="color: var(--color-gold-text);">Œuvre originale unique</p>
+              <p class="mt-1 text-xs font-light leading-relaxed" style="color: var(--color-slate);">
+                Façonnée à la main à Strasbourg depuis 1999, livrée avec son certificat d’authenticité signé.
+              </p>
+            </div>
+            <div>
+              <p class="text-[11px] uppercase tracking-[0.16em]" style="color: var(--color-gold-text);">Matière &amp; intention</p>
+              <p class="mt-1 text-xs font-light leading-relaxed" style="color: var(--color-slate);">
+                Relief minéral, pigments, feuille d’or et eau sacrée bénie. Chaque toile demande 2 à 7 mois de création.
+              </p>
+            </div>
+            <div>
+              <p class="text-[11px] uppercase tracking-[0.16em]" style="color: var(--color-gold-text);">Accompagnement direct</p>
+              <p class="mt-1 text-xs font-light leading-relaxed" style="color: var(--color-slate);">
+                Échange personnel avec l’artiste sur votre lieu, sa lumière et les toiles déjà disponibles.
+              </p>
+            </div>
+          </div>
         </div>
+
+        <!-- 2. CITATION MANIFESTE DE NATHALIE + SIGNATURE MANUSCRITE -->
+        <figure
+          class="relative mt-14 border px-7 py-10 text-center md:px-14 md:py-14"
+          style="border-color: var(--color-gold-decor); background-color: var(--color-bg-alt);"
+        >
+          <span
+            aria-hidden="true"
+            class="block font-display text-5xl leading-none select-none"
+            style="color: var(--color-gold-decor);"
+          >
+            «
+          </span>
+          <blockquote
+            class="mx-auto mt-2 max-w-[44ch] font-display text-[clamp(1.45rem,2.6vw,2.15rem)] leading-[1.38] font-normal italic"
+            style="color: var(--color-ink);"
+          >
+            {pricing.artist_quote}
+          </blockquote>
+          <figcaption class="mt-7 flex flex-col items-center justify-center gap-1.5">
+            <span class="h-px w-12" style="background-color: var(--color-gold-decor);"></span>
+            <span
+              class="mt-2 font-signature text-4xl leading-none font-normal tracking-wide md:text-5xl"
+              style="color: var(--color-ink);"
+            >
+              Nathalie Falck
+            </span>
+            <span class="text-[11px] uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);">
+              Artiste peintre · Atelier de Strasbourg
+            </span>
+          </figcaption>
+        </figure>
+
+        <!-- 3. RÉDUCTION DE LA SURCHARGE COGNITIVE : REPÈRES D'ÉCHELLE + ANCRES -->
+        <div class="mt-12 grid gap-4 md:grid-cols-3">
+          {spatialGuides.map((g, i) => (
+            <div class="border p-5" style="border-color: var(--color-border); background-color: var(--color-surface);">
+              <div class="flex items-baseline justify-between gap-2">
+                <span class="text-[11px] uppercase tracking-[0.16em]" style="color: var(--color-gold-text);">
+                  Repère 0{i + 1}
+                </span>
+                <span class="font-display text-lg font-medium" style="color: var(--color-ink);">{g.range}</span>
+              </div>
+              <p class="mt-2 text-sm font-medium" style="color: var(--color-ink);">{g.title}</p>
+              <p class="mt-1 text-xs font-light leading-relaxed" style="color: var(--color-slate);">{g.detail}</p>
+            </div>
+          ))}
+        </div>
+
+        <nav aria-label="Accès rapide aux séries" class="mt-8 flex flex-wrap items-center justify-between gap-3 border-t pt-6" style="border-color: var(--color-border);">
+          <div class="flex flex-wrap gap-2.5">
+            {pricing.categories.map((cat, idx) => (
+              <a
+                href={`#serie-${cat.id}`}
+                class="border px-4 py-2 text-xs uppercase tracking-[0.12em] transition hover:opacity-75"
+                style="border-color: var(--color-border-strong); color: var(--color-ink);"
+              >
+                0{idx + 1} · {cat.title}
+              </a>
+            ))}
+            <a
+              href="#conditions-tarifs"
+              class="border px-4 py-2 text-xs uppercase tracking-[0.12em] transition hover:opacity-75"
+              style="border-color: var(--color-border); color: var(--color-slate-muted);"
+            >
+              Options &amp; livraison
+            </a>
+          </div>
+          <a href="/#sur-mesure" class="text-xs uppercase tracking-[0.14em] underline transition hover:opacity-75" style="color: var(--color-gold-text);">
+            Visualiser au mur dans le configurateur →
+          </a>
+        </nav>
       </div>
     </section>
 
-    <!-- Catégories tarifaires -->
+    <!-- 4. GRILLES TARIFAIRES PAR SÉRIE (ANCRAGE VISUEL + FAIBLE FRICTION) -->
     {pricing.categories.map((cat, idx) => {
       const isAlt = idx % 2 === 0;
       return (
@@ -91,16 +204,16 @@ const pricing = await getPricingPageData(env.DB);
           style={`border-color: var(--color-border); background-color: ${isAlt ? 'var(--color-bg-alt)' : 'var(--color-bg)'};`}
         >
           <div class="mx-auto max-w-[1100px] px-5 md:px-10">
-            <div class="grid gap-10 md:grid-cols-[0.85fr_1.15fr] md:items-start">
-              <div class="md:sticky md:top-28">
-                <p class="mb-2 text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);">
+            <div class="grid gap-10 lg:grid-cols-[0.82fr_1.18fr] lg:items-start">
+              <div class="lg:sticky lg:top-28">
+                <p class="mb-2 text-xs uppercase tracking-[0.18em]" style="color: var(--color-gold-text);">
                   Série 0{idx + 1}
                 </p>
                 <h2 class="font-display text-3xl font-normal md:text-4xl" style="color: var(--color-ink);">
                   {cat.title}
                 </h2>
                 {cat.subtitle && (
-                  <p class="mt-2 text-sm font-light leading-relaxed" style="color: var(--color-slate);">
+                  <p class="mt-2.5 text-sm font-light leading-relaxed" style="color: var(--color-slate);">
                     {cat.subtitle}
                   </p>
                 )}
@@ -112,22 +225,85 @@ const pricing = await getPricingPageData(env.DB);
                     loading="lazy"
                     class="aspect-[4/3] w-full object-cover"
                   />
+                  <figcaption class="flex items-center justify-between border-t px-4 py-3 text-[11px]" style="border-color: var(--color-border); color: var(--color-slate-muted);">
+                    <span>Pièce originale · Relief &amp; pigments</span>
+                    <span>Certificat inclus</span>
+                  </figcaption>
                 </figure>
+
+                <div class="mt-5 border p-4 text-xs font-light leading-relaxed" style="border-color: var(--color-border); background-color: var(--color-surface); color: var(--color-slate);">
+                  <p class="font-medium" style="color: var(--color-ink);">Envie de voir les toiles déjà prêtes ?</p>
+                  <p class="mt-1">
+                    Nathalie peut vous envoyer les photos des œuvres disponibles dès maintenant dans cette série.
+                  </p>
+                  <a href="/#contact" class="mt-2.5 inline-block text-[11px] uppercase tracking-[0.14em] underline transition hover:opacity-75" style="color: var(--color-gold-text);">
+                    Recevoir les photos disponibles →
+                  </a>
+                </div>
               </div>
 
-              <div class="border p-6 md:p-8" style="border-color: var(--color-border); background-color: var(--color-surface);">
-                <div class="flex items-center justify-between border-b pb-3 text-[11px] uppercase tracking-[0.16em]" style="border-color: var(--color-border); color: var(--color-slate-muted);">
-                  <span>Format</span>
-                  <span>Tarif indicatif</span>
+              <div class="border" style="border-color: var(--color-border); background-color: var(--color-surface);">
+                <div
+                  class="flex items-center justify-between border-b px-6 py-4 text-[11px] uppercase tracking-[0.16em]"
+                  style="border-color: var(--color-border); color: var(--color-slate-muted);"
+                >
+                  <span>Format de l’œuvre</span>
+                  <span>Tarif atelier</span>
                 </div>
+
                 <dl class="divide-y" style="border-color: var(--color-border);">
-                  {cat.items.map((item) => (
-                    <div class="flex items-baseline justify-between gap-4 py-3.5" style="border-color: var(--color-border);">
-                      <dt class="text-sm font-normal" style="color: var(--color-ink);">{item.label}</dt>
-                      <dd class="shrink-0 font-display text-lg font-medium" style="color: var(--color-ink);">{item.price}</dd>
-                    </div>
-                  ))}
+                  {cat.items.map((item) => {
+                    const highlight = getLineHighlight(cat.id, item);
+                    return (
+                      <div
+                        class="group flex flex-wrap items-center justify-between gap-3 px-6 py-4 transition"
+                        style={
+                          highlight
+                            ? 'border-color: var(--color-border); background-color: var(--color-bg-alt); border-left: 2px solid var(--color-gold-decor);'
+                            : 'border-color: var(--color-border);'
+                        }
+                      >
+                        <dt class="flex flex-wrap items-center gap-2.5">
+                          <span class="text-sm font-normal md:text-base" style="color: var(--color-ink);">
+                            {item.label}
+                          </span>
+                          {highlight && (
+                            <span
+                              class="border px-2 py-0.5 text-[10px] uppercase tracking-[0.14em]"
+                              style="border-color: var(--color-gold-decor); color: var(--color-gold-text);"
+                            >
+                              {highlight}
+                            </span>
+                          )}
+                        </dt>
+
+                        <dd class="flex items-center gap-4">
+                          <span class="font-display text-xl font-medium" style="color: var(--color-ink);">
+                            {item.price}
+                          </span>
+                          <a
+                            href="/#sur-mesure"
+                            class="hidden text-[11px] uppercase tracking-[0.12em] opacity-0 transition group-hover:opacity-80 sm:inline-block"
+                            style="color: var(--color-gold-text);"
+                            title={`Configurer le format ${item.label}`}
+                          >
+                            Choisir →
+                          </a>
+                        </dd>
+                      </div>
+                    );
+                  })}
                 </dl>
+
+                <div
+                  class="flex flex-wrap items-center justify-between gap-3 border-t px-6 py-4 text-xs"
+                  style="border-color: var(--color-border); background-color: var(--color-bg-alt); color: var(--color-slate-muted);"
+                >
+                  <span>Chaque format peut être visualisé à l’échelle dans un intérieur.</span>
+                  <a href="/#sur-mesure" class="font-medium uppercase tracking-[0.12em] underline transition hover:opacity-75" style="color: var(--color-ink);">
+                    Tester la taille au mur →
+                  </a>
+                </div>
               </div>
             </div>
           </div>
@@ -135,23 +311,29 @@ const pricing = await getPricingPageData(env.DB);
       );
     })}
 
-    <!-- Options, Sur mesure & Expédition -->
+    <!-- 5. RÉASSURANCE, PERSONNALISATION & SÉRÉNITÉ (RÉDUCTION DE LA FRICTION D'ACHAT) -->
     <section
       id="conditions-tarifs"
       class="border-t py-16 md:py-24"
       style="border-color: var(--color-border); background-color: var(--color-bg-alt);"
     >
       <div class="mx-auto max-w-[1100px] px-5 md:px-10">
-        <p class="mb-2 text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);">
-          Modalités &amp; personnalisation
-        </p>
-        <h2 class="font-display text-3xl font-normal md:text-4xl" style="color: var(--color-ink);">
-          Options, sur mesure &amp; livraison
-        </h2>
+        <div class="max-w-2xl">
+          <p class="mb-2 text-xs uppercase tracking-[0.18em]" style="color: var(--color-gold-text);">
+            Sérénité &amp; sur-mesure
+          </p>
+          <h2 class="font-display text-3xl font-normal md:text-4xl" style="color: var(--color-ink);">
+            Options, création personnalisée &amp; livraison assurée
+          </h2>
+          <p class="mt-3 text-sm font-light leading-relaxed" style="color: var(--color-slate);">
+            De la première intention jusqu’à l’accrochage chez vous, chaque étape est pensée pour vous offrir une expérience simple, transparente et sécurisée.
+          </p>
+        </div>
 
         <div class="mt-10 grid gap-6 md:grid-cols-3">
           <article class="border p-6" style="border-color: var(--color-border); background-color: var(--color-surface);">
-            <h3 class="font-display text-xl font-normal" style="color: var(--color-ink);">
+            <p class="text-[11px] uppercase tracking-[0.16em]" style="color: var(--color-gold-text);">01 · Signatures &amp; séries rares</p>
+            <h3 class="mt-2 font-display text-2xl font-normal" style="color: var(--color-ink);">
               {pricing.options_title}
             </h3>
             <p class="mt-4 whitespace-pre-line text-sm font-light leading-relaxed" style="color: var(--color-slate);">
@@ -160,7 +342,8 @@ const pricing = await getPricingPageData(env.DB);
           </article>
 
           <article class="border p-6" style="border-color: var(--color-border); background-color: var(--color-surface);">
-            <h3 class="font-display text-xl font-normal" style="color: var(--color-ink);">
+            <p class="text-[11px] uppercase tracking-[0.16em]" style="color: var(--color-gold-text);">02 · Création dédiée</p>
+            <h3 class="mt-2 font-display text-2xl font-normal" style="color: var(--color-ink);">
               {pricing.custom_title}
             </h3>
             <p class="mt-4 whitespace-pre-line text-sm font-light leading-relaxed" style="color: var(--color-slate);">
@@ -169,7 +352,8 @@ const pricing = await getPricingPageData(env.DB);
           </article>
 
           <article class="border p-6" style="border-color: var(--color-border); background-color: var(--color-surface);">
-            <h3 class="font-display text-xl font-normal" style="color: var(--color-ink);">
+            <p class="text-[11px] uppercase tracking-[0.16em]" style="color: var(--color-gold-text);">03 · Transport protégé</p>
+            <h3 class="mt-2 font-display text-2xl font-normal" style="color: var(--color-ink);">
               {pricing.shipping_title}
             </h3>
             <p class="mt-4 whitespace-pre-line text-sm font-light leading-relaxed" style="color: var(--color-slate);">
@@ -178,18 +362,46 @@ const pricing = await getPricingPageData(env.DB);
           </article>
         </div>
 
-        <!-- Invitation de conclusion -->
-        <div class="mt-12 border p-8 md:p-10" style="border-color: var(--color-gold-decor); background-color: var(--color-surface);">
-          <p class="max-w-[66ch] whitespace-pre-line text-base font-light leading-relaxed" style="color: var(--color-ink);">
-            {pricing.closing_text}
-          </p>
-          <div class="mt-7 flex flex-wrap items-center gap-4">
-            <a href="/#sur-mesure" class="btn-cta">
-              Configurer une œuvre sur mesure
-            </a>
-            <a href="/#contact" class="btn-soft">
-              Demander les toiles disponibles
-            </a>
+        <!-- 6. DOUBLE PARCOURS DE PASSAGE À L'ACTION (ISOLATION EFFECT) -->
+        <div
+          class="mt-12 border p-8 md:p-12"
+          style="border-color: var(--color-gold-decor); background-color: var(--color-surface);"
+        >
+          <div class="grid gap-8 md:grid-cols-[1.2fr_0.8fr] md:items-center">
+            <div>
+              <p class="text-xs uppercase tracking-[0.18em]" style="color: var(--color-gold-text);">
+                Votre prochaine œuvre
+              </p>
+              <h3 class="mt-2 font-display text-3xl font-normal" style="color: var(--color-ink);">
+                Un espace, une lumière, une toile unique
+              </h3>
+              <p class="mt-4 max-w-[60ch] whitespace-pre-line text-base font-light leading-relaxed" style="color: var(--color-slate);">
+                {pricing.closing_text}
+              </p>
+              <div class="mt-7 flex flex-wrap items-center gap-4">
+                <a href="/#sur-mesure" class="btn-cta">
+                  Configurer mon œuvre sur mesure
+                </a>
+                <a href="/#contact" class="btn-soft">
+                  Demander les toiles disponibles
+                </a>
+              </div>
+            </div>
+
+            <div class="border-t pt-6 md:border-t-0 md:border-l md:pt-0 md:pl-8" style="border-color: var(--color-border);">
+              <p class="text-xs uppercase tracking-[0.16em]" style="color: var(--color-slate-muted);">
+                En confiance avec l’atelier
+              </p>
+              <ul class="mt-4 space-y-2.5 text-sm font-light" style="color: var(--color-slate);">
+                <li>• Près de 20 000 abonnés suivent l’atelier au fil des toiles</li>
+                <li>• Réponse personnelle de Nathalie sous 48 h</li>
+                <li>• Emballage protecteur sur mesure &amp; assurance transport</li>
+                <li>• Certificat d’authenticité signé par l’artiste</li>
+              </ul>
+              <p class="mt-6 font-signature text-3xl leading-none font-normal tracking-wide" style="color: var(--color-ink);">
+                Nathalie Falck
+              </p>
+            </div>
           </div>
         </div>
       </div>

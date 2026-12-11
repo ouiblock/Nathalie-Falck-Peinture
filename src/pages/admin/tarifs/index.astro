@@ -115,11 +115,22 @@ const err = Astro.url.searchParams.get('err');
         <textarea
           name="intro"
           id="field-intro"
-          rows="4"
+          rows="3"
           required
           class="mt-1.5 w-full border px-3 py-2 text-sm normal-case tracking-normal"
           style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);"
         >{pricing.intro}</textarea>
+      </label>
+      <label class="mt-4 block text-xs uppercase tracking-[0.12em]" style="color: var(--color-slate-muted);">
+        Citation de l’artiste (affichée en exergue avec la signature)
+        <textarea
+          name="artist_quote"
+          id="field-artist-quote"
+          rows="3"
+          required
+          class="mt-1.5 w-full border px-3 py-2 text-sm normal-case tracking-normal"
+          style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);"
+        >{pricing.artist_quote}</textarea>
       </label>
     </section>
 
@@ -445,6 +456,7 @@ const err = Astro.url.searchParams.get('err');
           eyebrow: document.getElementById('field-eyebrow').value,
           title: document.getElementById('field-title').value,
           intro: document.getElementById('field-intro').value,
+          artist_quote: document.getElementById('field-artist-quote').value,
           categories,
           options_title: document.getElementById('field-options-title').value,
           options_text: document.getElementById('field-options-text').value,
@@ -480,6 +492,7 @@ const err = Astro.url.searchParams.get('err');
           document.getElementById('field-eyebrow').value = d.eyebrow || '';
           document.getElementById('field-title').value = d.title || '';
           document.getElementById('field-intro').value = d.intro || '';
+          document.getElementById('field-artist-quote').value = d.artist_quote || '';
           document.getElementById('field-options-title').value = d.options_title || '';
           document.getElementById('field-options-text').value = d.options_text || '';
           document.getElementById('field-custom-title').value = d.custom_title || '';

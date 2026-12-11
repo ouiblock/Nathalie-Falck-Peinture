@@ -50,7 +50,8 @@ Règles strictes :
 {
   "eyebrow": "Sous-titre court en haut de page (ex: Grille tarifaire régulière · Fin 2026)",
   "title": "Titre principal de la page tarifs",
-  "intro": "Introduction chaleureuse en 1 à 2 paragraphes séparés par \\n\\n",
+  "intro": "Introduction chaleureuse en 1 à 2 phrases",
+  "artist_quote": "Citation manifeste de Nathalie Falck mise en exergue avec sa signature",
   "categories": [
     {
       "id": "slug-court",
@@ -119,6 +120,7 @@ ${parsed.data.prompt}`;
       eyebrow: typeof rewritten.eyebrow === 'string' && rewritten.eyebrow.trim() ? rewritten.eyebrow.trim() : (currentData.eyebrow ?? DEFAULT_PRICING_DATA.eyebrow),
       title: typeof rewritten.title === 'string' && rewritten.title.trim() ? rewritten.title.trim() : (currentData.title ?? DEFAULT_PRICING_DATA.title),
       intro: typeof rewritten.intro === 'string' && rewritten.intro.trim() ? rewritten.intro.trim() : (currentData.intro ?? DEFAULT_PRICING_DATA.intro),
+      artist_quote: typeof rewritten.artist_quote === 'string' && rewritten.artist_quote.trim() ? rewritten.artist_quote.trim() : (currentData.artist_quote ?? DEFAULT_PRICING_DATA.artist_quote),
       categories: mergedCategories,
       options_title: typeof rewritten.options_title === 'string' && rewritten.options_title.trim() ? rewritten.options_title.trim() : (currentData.options_title ?? DEFAULT_PRICING_DATA.options_title),
       options_text: typeof rewritten.options_text === 'string' ? rewritten.options_text.trim() : (currentData.options_text ?? DEFAULT_PRICING_DATA.options_text),

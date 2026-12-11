@@ -15,6 +15,7 @@ export interface PricingPageData {
   eyebrow: string;
   title: string;
   intro: string;
+  artist_quote: string;
   categories: PricingCategory[];
   options_title: string;
   options_text: string;
@@ -29,7 +30,9 @@ export const DEFAULT_PRICING_DATA: PricingPageData = {
   eyebrow: 'Grille tarifaire régulière · Fin 2026',
   title: 'Tarifs complets — Collection Gaïa',
   intro:
-    'Je vous remercie chaleureusement pour l’intérêt porté à mes toiles vibratoires « Gaïa », qui sont bien plus qu’une simple peinture.\n\nCes œuvres sont toutes uniques, chacune conçue comme un portail énergétique destiné à réaligner les énergies des lieux et des personnes. Elles sont empreintes de prières de paix et réalisées avec de l’eau sacrée bénie.',
+    'Je vous remercie chaleureusement pour l’intérêt porté à mes toiles vibratoires « Gaïa », qui sont bien plus qu’une simple peinture. Vous trouverez ci-dessous les repères tarifaires selon les formats et séries de l’atelier.',
+  artist_quote:
+    'Ces œuvres sont toutes uniques, chacune étant conçue comme un portail énergétique qui réaligne les énergies des lieux et des gens. Elles sont remplies de prières de paix et réalisées avec de l’eau sacrée bénie.',
   categories: [
     {
       id: 'rondes',

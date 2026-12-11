@@ -53,6 +53,7 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
     eyebrow: String(form.get('eyebrow') ?? '').trim() || DEFAULT_PRICING_DATA.eyebrow,
     title: String(form.get('title') ?? '').trim() || DEFAULT_PRICING_DATA.title,
     intro: String(form.get('intro') ?? '').trim() || DEFAULT_PRICING_DATA.intro,
+    artist_quote: String(form.get('artist_quote') ?? '').trim() || DEFAULT_PRICING_DATA.artist_quote,
     categories: categories.length > 0 ? categories : current.categories,
     options_title: String(form.get('options_title') ?? '').trim() || DEFAULT_PRICING_DATA.options_title,
     options_text: String(form.get('options_text') ?? '').trim(),
