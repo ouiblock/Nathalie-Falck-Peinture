@@ -626,12 +626,12 @@ const defaultFaq = [
               </span>
             </div>
 
-            <!-- Sélecteur des 3 ambiances intérieures -->
+            <!-- Sélecteur des 3 ambiances intérieures (>= 60 cm) ou focale rapprochée unique (< 60 cm) -->
             <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
               <span class="text-xs uppercase tracking-[0.14em]" style="color: var(--color-slate-muted);" data-i18n="custom.room_label">
                 Ambiance intérieure
               </span>
-              <div class="flex flex-wrap gap-2" role="group" aria-label="Choisir une ambiance intérieure">
+              <div id="room-selector-large" class="flex flex-wrap gap-2" role="group" aria-label="Choisir une ambiance intérieure">
                 <button
                   type="button"
                   data-room="galerie"
@@ -663,6 +663,13 @@ const defaultFaq = [
                   Nuit &amp; Ardoise
                 </button>
               </div>
+              <span
+                id="room-selector-intime"
+                class="hidden border px-3.5 py-1.5 text-xs tracking-wide"
+                style="background-color: var(--color-surface); border-color: var(--color-gold-decor); color: var(--color-ink);"
+              >
+                Espace intime · Focale rapprochée (formats &lt; 60 cm)
+              </span>
             </div>
           </div>
 
@@ -1472,6 +1479,14 @@ const defaultFaq = [
           centerX: 50,
           furnitureTopPct: 82,
         },
+        intime: {
+          label: 'Espace intime (focale rapprochée)',
+          src: '/demo/configurator/room-intime.jpg',
+          wallWidthCm: 125,
+          refLabel: 'Console 80 cm',
+          centerX: 50,
+          furnitureTopPct: 75,
+        },
       };
 
       const VARIANTS = {
@@ -1565,7 +1580,14 @@ const defaultFaq = [
           selectedVariantId = variants[0].id;
         }
         const activeVariant = variants.find((v) => v.id === selectedVariantId) || variants[0];
-        const room = ROOMS[selectedRoomKey] || ROOMS.galerie;
+        const sizeCm = parseWidthCm(selectedSize);
+        const isSmallFormat = sizeCm < 60;
+        const room = isSmallFormat ? ROOMS.intime : (ROOMS[selectedRoomKey] || ROOMS.galerie);
+
+        const roomSelectorLarge = document.getElementById('room-selector-large');
+        const roomSelectorIntime = document.getElementById('room-selector-intime');
+        if (roomSelectorLarge) roomSelectorLarge.classList.toggle('hidden', isSmallFormat);
+        if (roomSelectorIntime) roomSelectorIntime.classList.toggle('hidden', !isSmallFormat);
 
         [shapeRondBtn, shapeCarreBtn].forEach((btn) => {
           const active = btn?.getAttribute('data-shape') === selectedShape;
@@ -1629,11 +1651,14 @@ const defaultFaq = [
           });
         }
 
-        // Update proportional room preview (exact cm / wallWidthCm for 20 cm -> 150 cm + hover texture)
-        const sizeCm = parseWidthCm(selectedSize);
-        const widthPct = Math.min(58, Math.max(7.8, (sizeCm / room.wallWidthCm) * 100));
+        // Update proportional room preview (close-up 125cm wall for <60cm, full rooms 242-253cm for >=60cm)
+        const maxWidthPct = isSmallFormat ? 44 : (room.furnitureTopPct >= 80 ? 58 : 54.5);
+        const minWidthPct = isSmallFormat ? 14 : 22;
+        const widthPct = Math.min(maxWidthPct, Math.max(minWidthPct, (sizeCm / room.wallWidthCm) * 100));
         const heightPct = widthPct * (4 / 3);
-        const bottomGapPct = sizeCm <= 40 ? 14 : sizeCm <= 60 ? 11 : sizeCm <= 90 ? 8 : sizeCm <= 120 ? 5 : 2;
+        const bottomGapPct = isSmallFormat
+          ? (sizeCm <= 25 ? 16 : sizeCm <= 35 ? 13 : sizeCm <= 45 ? 10 : 8)
+          : (sizeCm <= 70 ? 10 : sizeCm <= 90 ? 8 : sizeCm <= 120 ? 5 : 2);
         const idealCenterY = room.furnitureTopPct - bottomGapPct - heightPct / 2;
         const centerY = Math.max(heightPct / 2 + 2.5, Math.min(room.furnitureTopPct - 2 - heightPct / 2, idealCenterY));
         const display = formatSizeDisplay(selectedShape, selectedSize);
