@@ -497,8 +497,8 @@ const defaultFaq = [
           </div>
         </div>
 
-        <div id="catalog-grid" class="grid gap-x-9 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-          {artworks.map((art, idx) => (
+        <div id="catalog-grid" class="grid gap-x-7 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+          {artworks.slice(0, 4).map((art, idx) => (
             <article
               class="art-trigger group flex cursor-pointer flex-col"
               tabindex="0"
@@ -547,6 +547,16 @@ const defaultFaq = [
               </div>
             </article>
           ))}
+        </div>
+
+        <div id="catalog-more-wrap" class="mt-10 text-center hidden">
+          <button
+            type="button"
+            id="catalog-more-btn"
+            class="btn-soft inline-flex cursor-pointer items-center gap-2"
+          >
+            Voir plus d’œuvres
+          </button>
         </div>
 
         <div class="mt-14 border-t pt-8 text-center" style="border-color: var(--color-border);">
@@ -668,7 +678,7 @@ const defaultFaq = [
                 class="hidden border px-3.5 py-1.5 text-xs tracking-wide"
                 style="background-color: var(--color-surface); border-color: var(--color-gold-decor); color: var(--color-ink);"
               >
-                Espace intime · Focale rapprochée (formats &lt; 60 cm)
+                Espace intime
               </span>
             </div>
           </div>
@@ -1480,7 +1490,7 @@ const defaultFaq = [
           furnitureTopPct: 82,
         },
         intime: {
-          label: 'Espace intime (focale rapprochée)',
+          label: 'Espace intime',
           src: '/demo/configurator/room-intime.jpg',
           wallWidthCm: 125,
           refLabel: 'Console 80 cm',
@@ -1795,6 +1805,8 @@ const defaultFaq = [
         sizeCm: parseWidthCm((a.formatLabel?.match(/(\d{2,3})/) || [])[1] || '80'),
       }));
       let activeCatalogFilter = 'all';
+      let catalogExpanded = false;
+      const INITIAL_CATALOG_COUNT = 4;
 
       function previewArtworkInConfigurator(art) {
         const shape = art.format === 'rond' ? 'rond' : 'carre';
@@ -1819,13 +1831,28 @@ const defaultFaq = [
 
       function renderCatalogGrid() {
         const grid = document.getElementById('catalog-grid');
+        const moreWrap = document.getElementById('catalog-more-wrap');
+        const moreBtn = document.getElementById('catalog-more-btn');
         if (!grid) return;
         const filtered =
           activeCatalogFilter === 'all'
             ? catalogArtworks
             : catalogArtworks.filter((a) => a.format === activeCatalogFilter);
+        const visible = catalogExpanded ? filtered : filtered.slice(0, INITIAL_CATALOG_COUNT);
 
-        grid.innerHTML = filtered
+        if (moreWrap && moreBtn) {
+          if (filtered.length > INITIAL_CATALOG_COUNT) {
+            moreWrap.classList.remove('hidden');
+            const remaining = filtered.length - INITIAL_CATALOG_COUNT;
+            moreBtn.textContent = catalogExpanded
+              ? 'Afficher moins'
+              : `Voir plus d’œuvres (+${remaining})`;
+          } else {
+            moreWrap.classList.add('hidden');
+          }
+        }
+
+        grid.innerHTML = visible
           .map((art) => {
             const img = art.images?.[0] || { src: '/demo/configurator/rond-2.png', alt: art.title };
             const isRoundPng = img.src.includes('/demo/configurator/rond-');
@@ -1916,9 +1943,15 @@ const defaultFaq = [
         });
       }
 
+      document.getElementById('catalog-more-btn')?.addEventListener('click', () => {
+        catalogExpanded = !catalogExpanded;
+        renderCatalogGrid();
+      });
+
       document.querySelectorAll('.catalog-filter-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           activeCatalogFilter = btn.getAttribute('data-catalog-filter') || 'all';
+          catalogExpanded = false;
           document.querySelectorAll('.catalog-filter-btn').forEach((b) => {
             const active = b.getAttribute('data-catalog-filter') === activeCatalogFilter;
             b.setAttribute('aria-pressed', String(active));
