@@ -3,7 +3,7 @@ import '@/styles/global.css';
 
 interface Props {
   title: string;
-  activeNav?: 'dashboard' | 'artworks' | 'portfolio' | 'boutique' | 'orders' | 'custom' | 'emails' | 'invoices' | 'faq' | 'blog' | 'assistant' | 'settings';
+  activeNav?: 'dashboard' | 'artworks' | 'portfolio' | 'boutique' | 'tarifs' | 'orders' | 'custom' | 'emails' | 'invoices' | 'faq' | 'blog' | 'assistant' | 'settings';
 }
 
 const { title, activeNav = 'dashboard' } = Astro.props;
@@ -14,6 +14,7 @@ const navItems = [
   { key: 'artworks', label: 'Œuvres', href: '/admin/oeuvres' },
   { key: 'portfolio', label: 'Portfolio galeries', href: '/admin/portfolio' },
   { key: 'boutique', label: 'Boutique & Dérivés', href: '/admin/boutique' },
+  { key: 'tarifs', label: 'Grille tarifaire', href: '/admin/tarifs' },
   { key: 'orders', label: 'Commandes', href: '/admin/commandes' },
   { key: 'custom', label: 'Sur mesure', href: '/admin/demandes' },
   { key: 'emails', label: 'Emails envoyés', href: '/admin/emails' },

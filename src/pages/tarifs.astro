@@ -1,0 +1,225 @@
+---
+import { env } from 'cloudflare:workers';
+import Base from '@/layouts/Base.astro';
+import { getPricingPageData } from '@/lib/pricing';
+
+export const prerender = false;
+
+const pricing = await getPricingPageData(env.DB);
+---
+
+<Base
+  title={`${pricing.title} — Nathalie Falck`}
+  description="Grille tarifaire complète des toiles vibratoires Gaïa de Nathalie Falck : formats ronds, carrés, série Zen, options et commandes sur mesure."
+>
+  <header
+    class="sticky top-0 z-40 h-[76px] border-b backdrop-blur-md"
+    style="background-color: var(--header-bg); border-color: var(--color-border);"
+  >
+    <div class="mx-auto flex h-full max-w-[1200px] items-center justify-between px-5 md:px-10">
+      <a href="/" class="inline-flex items-center gap-3 font-signature text-3xl leading-none font-normal tracking-wide" style="color: var(--color-ink);">
+        <img
+          src="/demo/hero-artwork-white.jpg"
+          alt="Nathalie Falck"
+          width="34"
+          height="34"
+          class="h-8 w-8 rounded-full border object-cover"
+          style="border-color: var(--color-border-strong);"
+        />
+        <span>Nathalie Falck</span>
+      </a>
+
+      <div class="flex items-center gap-5">
+        <a href="/" class="text-xs uppercase tracking-[0.12em] transition hover:opacity-70" style="color: var(--color-slate);">
+          ← Galerie
+        </a>
+        <button
+          type="button"
+          id="tarifs-theme-toggle"
+          class="cursor-pointer rounded-full border px-3 py-1 text-[11px] uppercase tracking-[0.1em] transition hover:opacity-80"
+          style="border-color: var(--color-border-strong); color: var(--color-slate);"
+          aria-label="Changer l’ambiance lumineuse"
+        >
+          Nuit
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- En-tête éditorial -->
+    <section class="py-16 md:py-24">
+      <div class="mx-auto max-w-[1100px] px-5 md:px-10">
+        <p class="mb-3 text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);">
+          {pricing.eyebrow}
+        </p>
+        <h1 class="font-display text-[clamp(2.4rem,4.4vw,3.8rem)] leading-tight font-normal" style="color: var(--color-ink);">
+          {pricing.title}
+        </h1>
+        <p class="mt-6 max-w-[66ch] whitespace-pre-line text-base font-light leading-relaxed" style="color: var(--color-slate);">
+          {pricing.intro}
+        </p>
+
+        <div class="mt-8 flex flex-wrap gap-3">
+          {pricing.categories.map((cat) => (
+            <a
+              href={`#serie-${cat.id}`}
+              class="border px-4 py-1.5 text-xs uppercase tracking-[0.12em] transition hover:opacity-75"
+              style="border-color: var(--color-border-strong); color: var(--color-ink);"
+            >
+              {cat.title}
+            </a>
+          ))}
+          <a
+            href="#conditions-tarifs"
+            class="border px-4 py-1.5 text-xs uppercase tracking-[0.12em] transition hover:opacity-75"
+            style="border-color: var(--color-border); color: var(--color-slate-muted);"
+          >
+            Options &amp; livraison
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Catégories tarifaires -->
+    {pricing.categories.map((cat, idx) => {
+      const isAlt = idx % 2 === 0;
+      return (
+        <section
+          id={`serie-${cat.id}`}
+          class="border-t py-16 md:py-24"
+          style={`border-color: var(--color-border); background-color: ${isAlt ? 'var(--color-bg-alt)' : 'var(--color-bg)'};`}
+        >
+          <div class="mx-auto max-w-[1100px] px-5 md:px-10">
+            <div class="grid gap-10 md:grid-cols-[0.85fr_1.15fr] md:items-start">
+              <div class="md:sticky md:top-28">
+                <p class="mb-2 text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);">
+                  Série 0{idx + 1}
+                </p>
+                <h2 class="font-display text-3xl font-normal md:text-4xl" style="color: var(--color-ink);">
+                  {cat.title}
+                </h2>
+                {cat.subtitle && (
+                  <p class="mt-2 text-sm font-light leading-relaxed" style="color: var(--color-slate);">
+                    {cat.subtitle}
+                  </p>
+                )}
+
+                <figure class="mt-6 overflow-hidden border" style="border-color: var(--color-border); background-color: var(--color-surface);">
+                  <img
+                    src={cat.image_src}
+                    alt={cat.title}
+                    loading="lazy"
+                    class="aspect-[4/3] w-full object-cover"
+                  />
+                </figure>
+              </div>
+
+              <div class="border p-6 md:p-8" style="border-color: var(--color-border); background-color: var(--color-surface);">
+                <div class="flex items-center justify-between border-b pb-3 text-[11px] uppercase tracking-[0.16em]" style="border-color: var(--color-border); color: var(--color-slate-muted);">
+                  <span>Format</span>
+                  <span>Tarif indicatif</span>
+                </div>
+                <dl class="divide-y" style="border-color: var(--color-border);">
+                  {cat.items.map((item) => (
+                    <div class="flex items-baseline justify-between gap-4 py-3.5" style="border-color: var(--color-border);">
+                      <dt class="text-sm font-normal" style="color: var(--color-ink);">{item.label}</dt>
+                      <dd class="shrink-0 font-display text-lg font-medium" style="color: var(--color-ink);">{item.price}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    })}
+
+    <!-- Options, Sur mesure & Expédition -->
+    <section
+      id="conditions-tarifs"
+      class="border-t py-16 md:py-24"
+      style="border-color: var(--color-border); background-color: var(--color-bg-alt);"
+    >
+      <div class="mx-auto max-w-[1100px] px-5 md:px-10">
+        <p class="mb-2 text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);">
+          Modalités &amp; personnalisation
+        </p>
+        <h2 class="font-display text-3xl font-normal md:text-4xl" style="color: var(--color-ink);">
+          Options, sur mesure &amp; livraison
+        </h2>
+
+        <div class="mt-10 grid gap-6 md:grid-cols-3">
+          <article class="border p-6" style="border-color: var(--color-border); background-color: var(--color-surface);">
+            <h3 class="font-display text-xl font-normal" style="color: var(--color-ink);">
+              {pricing.options_title}
+            </h3>
+            <p class="mt-4 whitespace-pre-line text-sm font-light leading-relaxed" style="color: var(--color-slate);">
+              {pricing.options_text}
+            </p>
+          </article>
+
+          <article class="border p-6" style="border-color: var(--color-border); background-color: var(--color-surface);">
+            <h3 class="font-display text-xl font-normal" style="color: var(--color-ink);">
+              {pricing.custom_title}
+            </h3>
+            <p class="mt-4 whitespace-pre-line text-sm font-light leading-relaxed" style="color: var(--color-slate);">
+              {pricing.custom_text}
+            </p>
+          </article>
+
+          <article class="border p-6" style="border-color: var(--color-border); background-color: var(--color-surface);">
+            <h3 class="font-display text-xl font-normal" style="color: var(--color-ink);">
+              {pricing.shipping_title}
+            </h3>
+            <p class="mt-4 whitespace-pre-line text-sm font-light leading-relaxed" style="color: var(--color-slate);">
+              {pricing.shipping_text}
+            </p>
+          </article>
+        </div>
+
+        <!-- Invitation de conclusion -->
+        <div class="mt-12 border p-8 md:p-10" style="border-color: var(--color-gold-decor); background-color: var(--color-surface);">
+          <p class="max-w-[66ch] whitespace-pre-line text-base font-light leading-relaxed" style="color: var(--color-ink);">
+            {pricing.closing_text}
+          </p>
+          <div class="mt-7 flex flex-wrap items-center gap-4">
+            <a href="/#sur-mesure" class="btn-cta">
+              Configurer une œuvre sur mesure
+            </a>
+            <a href="/#contact" class="btn-soft">
+              Demander les toiles disponibles
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t py-10" style="border-color: var(--color-border); background-color: var(--color-surface);">
+    <div class="mx-auto flex max-w-[1100px] flex-col items-center justify-between gap-4 px-5 text-xs md:flex-row md:px-10" style="color: var(--color-slate-muted);">
+      <span class="font-signature text-2xl leading-none font-normal tracking-wide" style="color: var(--color-ink);">Nathalie Falck</span>
+      <span>19 Boulevard de Nancy · 67000 Strasbourg · Certificat d’authenticité signé</span>
+      <a href="/" class="underline transition hover:opacity-70" style="color: var(--color-ink);">Retour à la galerie</a>
+    </div>
+  </footer>
+
+  <script is:inline>
+    (function () {
+      const btn = document.getElementById('tarifs-theme-toggle');
+      const syncLabel = () => {
+        if (!btn) return;
+        btn.textContent = document.documentElement.getAttribute('data-theme') === 'night' ? 'Jour' : 'Nuit';
+      };
+      syncLabel();
+      btn?.addEventListener('click', () => {
+        const root = document.documentElement;
+        const next = root.getAttribute('data-theme') === 'night' ? 'day' : 'night';
+        if (next === 'night') root.setAttribute('data-theme', 'night');
+        else root.removeAttribute('data-theme');
+        try { localStorage.setItem('nf-theme', next); } catch { /* noop */ }
+        syncLabel();
+      });
+    })();
+  </script>
+</Base>

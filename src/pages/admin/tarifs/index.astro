@@ -1,0 +1,510 @@
+---
+import { env } from 'cloudflare:workers';
+import Admin from '@/layouts/Admin.astro';
+import { formatItemsToLines, getPricingPageData } from '@/lib/pricing';
+
+export const prerender = false;
+
+const pricing = await getPricingPageData(env.DB);
+const msg = Astro.url.searchParams.get('msg');
+const err = Astro.url.searchParams.get('err');
+---
+
+<Admin title="Grille tarifaire (/tarifs)" activeNav="tarifs">
+  {msg && (
+    <div class="mb-6 border p-4 text-sm" style="border-color: var(--color-gold-decor); background-color: var(--color-surface); color: var(--color-ink);">
+      {msg}
+    </div>
+  )}
+  {err && (
+    <div class="mb-6 border p-4 text-sm" style="border-color: var(--color-danger); background-color: var(--color-surface); color: var(--color-danger);">
+      {err}
+    </div>
+  )}
+
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <p class="text-sm" style="color: var(--color-slate);">
+        Cette page publique n’apparaît que dans le pied de page (footer) du site. Modifiez librement vos tarifs, vos textes et vos illustrations.
+      </p>
+    </div>
+    <a
+      href="/tarifs"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="border px-4 py-2 text-xs uppercase tracking-[0.12em] transition hover:opacity-75"
+      style="border-color: var(--color-border-strong); color: var(--color-ink);"
+    >
+      Voir /tarifs ↗
+    </a>
+  </div>
+
+  <!-- Assistant éditorial Gemini -->
+  <section class="mb-8 border p-6" style="border-color: var(--color-gold-decor); background-color: var(--color-surface);">
+    <div class="flex flex-wrap items-baseline justify-between gap-2">
+      <div>
+        <p class="text-[11px] uppercase tracking-[0.16em]" style="color: var(--color-gold-text);">Assistant éditorial</p>
+        <h2 class="mt-1 font-display text-2xl font-normal" style="color: var(--color-ink);">
+          Remanier la grille automatiquement
+        </h2>
+      </div>
+      <span class="text-xs" style="color: var(--color-slate-muted);">Mise en forme, orthographe &amp; structure</span>
+    </div>
+    <p class="mt-2 text-sm font-light" style="color: var(--color-slate);">
+      Collez une nouvelle grille brute (ex. depuis vos notes ou WhatsApp) ou indiquez simplement vos changements (« ajoute un format 130 cm rond à 6 400 € », « actualise pour le printemps 2027 »). Les champs ci-dessous seront pré-remplis pour validation avant enregistrement.
+    </p>
+
+    <div class="mt-4 space-y-3">
+      <textarea
+        id="pricing-ai-prompt"
+        rows="4"
+        placeholder="Ex : Passe la grille sur Printemps 2027, ajoute une ligne Ø 130 cm à 6 400 € dans les toiles rondes, et reformule l'introduction avec encore plus de douceur..."
+        class="w-full border px-3.5 py-2.5 text-sm"
+        style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);"
+      ></textarea>
+      <div class="flex flex-wrap items-center gap-3">
+        <button type="button" id="pricing-ai-btn" class="btn-cta">
+          Remanier avec l’assistant
+        </button>
+        <span id="pricing-ai-status" class="text-xs" style="color: var(--color-slate-muted);" aria-live="polite"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Formulaire complet d'édition -->
+  <form
+    id="pricing-form"
+    method="POST"
+    action="/api/admin/tarifs"
+    enctype="multipart/form-data"
+    class="space-y-8"
+  >
+    <input type="hidden" name="category_count" id="category-count" value={String(pricing.categories.length)} />
+
+    <!-- En-tête & Introduction -->
+    <section class="border p-6" style="border-color: var(--color-border); background-color: var(--color-surface);">
+      <h2 class="font-display text-2xl font-normal" style="color: var(--color-ink);">En-tête &amp; présentation</h2>
+      <div class="mt-4 grid gap-4 md:grid-cols-2">
+        <label class="block text-xs uppercase tracking-[0.12em]" style="color: var(--color-slate-muted);">
+          Surtitre (période / mention)
+          <input
+            type="text"
+            name="eyebrow"
+            id="field-eyebrow"
+            value={pricing.eyebrow}
+            required
+            class="mt-1.5 w-full border px-3 py-2 text-sm normal-case tracking-normal"
+            style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);"
+          />
+        </label>
+        <label class="block text-xs uppercase tracking-[0.12em]" style="color: var(--color-slate-muted);">
+          Titre principal
+          <input
+            type="text"
+            name="title"
+            id="field-title"
+            value={pricing.title}
+            required
+            class="mt-1.5 w-full border px-3 py-2 text-sm normal-case tracking-normal"
+            style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);"
+          />
+        </label>
+      </div>
+      <label class="mt-4 block text-xs uppercase tracking-[0.12em]" style="color: var(--color-slate-muted);">
+        Texte d’introduction
+        <textarea
+          name="intro"
+          id="field-intro"
+          rows="4"
+          required
+          class="mt-1.5 w-full border px-3 py-2 text-sm normal-case tracking-normal"
+          style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);"
+        >{pricing.intro}</textarea>
+      </label>
+    </section>
+
+    <!-- Catégories tarifaires & illustrations -->
+    <section class="space-y-6" id="categories-container">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display text-2xl font-normal" style="color: var(--color-ink);">Séries &amp; grilles de formats</h2>
+          <p class="text-xs" style="color: var(--color-slate-muted);">
+            Une ligne par format sous la forme <code class="px-1 py-0.5" style="background-color: var(--color-bg-alt);">Format | Prix</code>. Les photos sont automatiquement compressées en WebP avant envoi.
+          </p>
+        </div>
+        <button
+          type="button"
+          id="add-category-btn"
+          class="cursor-pointer border px-3.5 py-2 text-xs uppercase tracking-[0.12em] transition hover:opacity-75"
+          style="border-color: var(--color-border-strong); color: var(--color-ink);"
+        >
+          + Ajouter une série
+        </button>
+      </div>
+
+      {pricing.categories.map((cat, idx) => (
+        <div
+          class="category-card border p-6"
+          data-cat-index={idx}
+          style="border-color: var(--color-border); background-color: var(--color-surface);"
+        >
+          <input type="hidden" name={`cat_id_${idx}`} value={cat.id} />
+          <input type="hidden" name={`cat_image_existing_${idx}`} value={cat.image_src} />
+
+          <div class="grid gap-6 md:grid-cols-[200px_1fr]">
+            <div>
+              <p class="mb-2 text-[11px] uppercase tracking-[0.12em]" style="color: var(--color-slate-muted);">Illustration</p>
+              <img
+                src={cat.image_src}
+                alt={cat.title}
+                class="cat-preview aspect-square w-full border object-cover"
+                style="border-color: var(--color-border);"
+              />
+              <label class="mt-3 block cursor-pointer border px-3 py-2 text-center text-[11px] uppercase tracking-[0.12em] transition hover:opacity-75" style="border-color: var(--color-border-strong); color: var(--color-ink);">
+                Changer la photo
+                <input
+                  type="file"
+                  name={`cat_image_${idx}`}
+                  accept="image/jpeg,image/png,image/webp"
+                  class="cat-file-input sr-only"
+                />
+              </label>
+              <p class="cat-file-status mt-1.5 text-[11px]" style="color: var(--color-slate-muted);"></p>
+            </div>
+
+            <div class="space-y-4">
+              <div class="grid gap-4 sm:grid-cols-2">
+                <label class="block text-xs uppercase tracking-[0.12em]" style="color: var(--color-slate-muted);">
+                  Nom de la série
+                  <input
+                    type="text"
+                    name={`cat_title_${idx}`}
+                    value={cat.title}
+                    required
+                    class="mt-1.5 w-full border px-3 py-2 text-sm normal-case tracking-normal"
+                    style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);"
+                  />
+                </label>
+                <label class="block text-xs uppercase tracking-[0.12em]" style="color: var(--color-slate-muted);">
+                  Sous-titre descriptif
+                  <input
+                    type="text"
+                    name={`cat_subtitle_${idx}`}
+                    value={cat.subtitle}
+                    class="mt-1.5 w-full border px-3 py-2 text-sm normal-case tracking-normal"
+                    style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);"
+                  />
+                </label>
+              </div>
+
+              <label class="block text-xs uppercase tracking-[0.12em]" style="color: var(--color-slate-muted);">
+                Formats &amp; tarifs (Format | Prix, 1 par ligne)
+                <textarea
+                  name={`cat_items_${idx}`}
+                  rows={Math.max(5, cat.items.length + 1)}
+                  class="mt-1.5 w-full border px-3 py-2 font-mono text-xs leading-relaxed normal-case tracking-normal"
+                  style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);"
+                >{formatItemsToLines(cat.items)}</textarea>
+              </label>
+            </div>
+          </div>
+        </div>
+      ))}
+    </section>
+
+    <!-- Blocs informatifs (Options, Sur mesure, Livraison, Conclusion) -->
+    <section class="border p-6" style="border-color: var(--color-border); background-color: var(--color-surface);">
+      <h2 class="font-display text-2xl font-normal" style="color: var(--color-ink);">Options, sur mesure &amp; expédition</h2>
+
+      <div class="mt-5 grid gap-6 md:grid-cols-3">
+        <div class="space-y-2">
+          <label class="block text-xs uppercase tracking-[0.12em]" style="color: var(--color-slate-muted);">
+            Titre Options
+            <input
+              type="text"
+              name="options_title"
+              id="field-options-title"
+              value={pricing.options_title}
+              class="mt-1.5 w-full border px-3 py-2 text-sm normal-case tracking-normal"
+              style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);"
+            />
+          </label>
+          <textarea
+            name="options_text"
+            id="field-options-text"
+            rows="6"
+            class="w-full border px-3 py-2 text-sm"
+            style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);"
+          >{pricing.options_text}</textarea>
+        </div>
+
+        <div class="space-y-2">
+          <label class="block text-xs uppercase tracking-[0.12em]" style="color: var(--color-slate-muted);">
+            Titre Sur mesure
+            <input
+              type="text"
+              name="custom_title"
+              id="field-custom-title"
+              value={pricing.custom_title}
+              class="mt-1.5 w-full border px-3 py-2 text-sm normal-case tracking-normal"
+              style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);"
+            />
+          </label>
+          <textarea
+            name="custom_text"
+            id="field-custom-text"
+            rows="6"
+            class="w-full border px-3 py-2 text-sm"
+            style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);"
+          >{pricing.custom_text}</textarea>
+        </div>
+
+        <div class="space-y-2">
+          <label class="block text-xs uppercase tracking-[0.12em]" style="color: var(--color-slate-muted);">
+            Titre Expédition
+            <input
+              type="text"
+              name="shipping_title"
+              id="field-shipping-title"
+              value={pricing.shipping_title}
+              class="mt-1.5 w-full border px-3 py-2 text-sm normal-case tracking-normal"
+              style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);"
+            />
+          </label>
+          <textarea
+            name="shipping_text"
+            id="field-shipping-text"
+            rows="6"
+            class="w-full border px-3 py-2 text-sm"
+            style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);"
+          >{pricing.shipping_text}</textarea>
+        </div>
+      </div>
+
+      <label class="mt-5 block text-xs uppercase tracking-[0.12em]" style="color: var(--color-slate-muted);">
+        Note de conclusion (bas de page)
+        <textarea
+          name="closing_text"
+          id="field-closing-text"
+          rows="3"
+          class="mt-1.5 w-full border px-3 py-2 text-sm normal-case tracking-normal"
+          style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);"
+        >{pricing.closing_text}</textarea>
+      </label>
+    </section>
+
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <p class="text-xs" style="color: var(--color-slate-muted);">
+        Les modifications sont publiées immédiatement sur <a href="/tarifs" target="_blank" rel="noopener noreferrer" class="underline">/tarifs</a>.
+      </p>
+      <button type="submit" class="btn-cta">
+        Enregistrer la grille tarifaire
+      </button>
+    </div>
+  </form>
+
+  <script is:inline>
+    (function () {
+      const container = document.getElementById('categories-container');
+      const countInput = document.getElementById('category-count');
+      const addBtn = document.getElementById('add-category-btn');
+      const aiBtn = document.getElementById('pricing-ai-btn');
+      const aiPrompt = document.getElementById('pricing-ai-prompt');
+      const aiStatus = document.getElementById('pricing-ai-status');
+
+      async function compressToWebP(file) {
+        const bitmap = await createImageBitmap(file);
+        const maxDim = 1400;
+        const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+        const width = Math.max(1, Math.round(bitmap.width * scale));
+        const height = Math.max(1, Math.round(bitmap.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(bitmap, 0, 0, width, height);
+        bitmap.close();
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', 0.84));
+        if (!blob) return file;
+        const baseName = file.name.replace(/\.[^.]+$/, '');
+        return new File([blob], `${baseName}.webp`, { type: 'image/webp' });
+      }
+
+      function bindFileInput(card) {
+        const input = card.querySelector('.cat-file-input');
+        const preview = card.querySelector('.cat-preview');
+        const status = card.querySelector('.cat-file-status');
+        if (!input || input.dataset.bound) return;
+        input.dataset.bound = '1';
+
+        input.addEventListener('change', async () => {
+          const raw = input.files && input.files[0];
+          if (!raw) return;
+          if (status) status.textContent = 'Compression WebP...';
+          try {
+            const compressed = await compressToWebP(raw);
+            const dt = new DataTransfer();
+            dt.items.add(compressed);
+            input.files = dt.files;
+            if (preview) preview.src = URL.createObjectURL(compressed);
+            if (status) status.textContent = `Prêt (${Math.round(compressed.size / 1024)} Ko WebP)`;
+          } catch {
+            if (status) status.textContent = 'Fichier original conservé.';
+          }
+        });
+      }
+
+      function createCategoryCard(idx, cat) {
+        const div = document.createElement('div');
+        div.className = 'category-card border p-6';
+        div.dataset.catIndex = String(idx);
+        div.style.borderColor = 'var(--color-border)';
+        div.style.backgroundColor = 'var(--color-surface)';
+
+        const lines = Array.isArray(cat.items)
+          ? cat.items.map((i) => `${i.label} | ${i.price}`).join('\n')
+          : '';
+        const imgSrc = cat.image_src || '/demo/portfolio/rond-glacier.jpg';
+
+        div.innerHTML = `
+          <input type="hidden" name="cat_id_${idx}" value="${(cat.id || `cat-${idx}`).replace(/"/g, '&quot;')}" />
+          <input type="hidden" name="cat_image_existing_${idx}" value="${imgSrc.replace(/"/g, '&quot;')}" />
+          <div class="grid gap-6 md:grid-cols-[200px_1fr]">
+            <div>
+              <p class="mb-2 text-[11px] uppercase tracking-[0.12em]" style="color: var(--color-slate-muted);">Illustration</p>
+              <img src="${imgSrc.replace(/"/g, '&quot;')}" alt="" class="cat-preview aspect-square w-full border object-cover" style="border-color: var(--color-border);" />
+              <label class="mt-3 block cursor-pointer border px-3 py-2 text-center text-[11px] uppercase tracking-[0.12em] transition hover:opacity-75" style="border-color: var(--color-border-strong); color: var(--color-ink);">
+                Changer la photo
+                <input type="file" name="cat_image_${idx}" accept="image/jpeg,image/png,image/webp" class="cat-file-input sr-only" />
+              </label>
+              <p class="cat-file-status mt-1.5 text-[11px]" style="color: var(--color-slate-muted);"></p>
+            </div>
+            <div class="space-y-4">
+              <div class="grid gap-4 sm:grid-cols-2">
+                <label class="block text-xs uppercase tracking-[0.12em]" style="color: var(--color-slate-muted);">
+                  Nom de la série
+                  <input type="text" name="cat_title_${idx}" required class="mt-1.5 w-full border px-3 py-2 text-sm normal-case tracking-normal" style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);" />
+                </label>
+                <label class="block text-xs uppercase tracking-[0.12em]" style="color: var(--color-slate-muted);">
+                  Sous-titre descriptif
+                  <input type="text" name="cat_subtitle_${idx}" class="mt-1.5 w-full border px-3 py-2 text-sm normal-case tracking-normal" style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);" />
+                </label>
+              </div>
+              <label class="block text-xs uppercase tracking-[0.12em]" style="color: var(--color-slate-muted);">
+                Formats &amp; tarifs (Format | Prix, 1 par ligne)
+                <textarea name="cat_items_${idx}" rows="${Math.max(5, (cat.items ? cat.items.length : 4) + 1)}" class="mt-1.5 w-full border px-3 py-2 font-mono text-xs leading-relaxed normal-case tracking-normal" style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);"></textarea>
+              </label>
+            </div>
+          </div>
+        `;
+        div.querySelector(`input[name="cat_title_${idx}"]`).value = cat.title || '';
+        div.querySelector(`input[name="cat_subtitle_${idx}"]`).value = cat.subtitle || '';
+        div.querySelector(`textarea[name="cat_items_${idx}"]`).value = lines;
+        bindFileInput(div);
+        return div;
+      }
+
+      document.querySelectorAll('.category-card').forEach(bindFileInput);
+
+      addBtn?.addEventListener('click', () => {
+        const cards = container.querySelectorAll('.category-card');
+        const nextIdx = cards.length;
+        const card = createCategoryCard(nextIdx, {
+          id: `serie-${nextIdx + 1}`,
+          title: 'Nouvelle série',
+          subtitle: '',
+          image_src: '/demo/portfolio/rond-glacier.jpg',
+          items: [{ label: 'Format exemple', price: '0 €' }],
+        });
+        container.appendChild(card);
+        countInput.value = String(nextIdx + 1);
+      });
+
+      function readCurrentFormData() {
+        const cards = Array.from(container.querySelectorAll('.category-card'));
+        const categories = cards.map((card, idx) => {
+          const id = card.querySelector(`input[name="cat_id_${idx}"]`)?.value || `cat-${idx}`;
+          const title = card.querySelector(`input[name="cat_title_${idx}"]`)?.value || '';
+          const subtitle = card.querySelector(`input[name="cat_subtitle_${idx}"]`)?.value || '';
+          const image_src = card.querySelector(`input[name="cat_image_existing_${idx}"]`)?.value || '/demo/portfolio/rond-glacier.jpg';
+          const rawItems = card.querySelector(`textarea[name="cat_items_${idx}"]`)?.value || '';
+          const items = rawItems
+            .split('\n')
+            .map((l) => l.trim())
+            .filter(Boolean)
+            .map((l) => {
+              const sep = l.includes('|') ? '|' : ':';
+              const pos = l.indexOf(sep);
+              if (pos === -1) return { label: l, price: '' };
+              return { label: l.slice(0, pos).trim(), price: l.slice(pos + 1).trim() };
+            });
+          return { id, title, subtitle, image_src, items };
+        });
+
+        return {
+          eyebrow: document.getElementById('field-eyebrow').value,
+          title: document.getElementById('field-title').value,
+          intro: document.getElementById('field-intro').value,
+          categories,
+          options_title: document.getElementById('field-options-title').value,
+          options_text: document.getElementById('field-options-text').value,
+          custom_title: document.getElementById('field-custom-title').value,
+          custom_text: document.getElementById('field-custom-text').value,
+          shipping_title: document.getElementById('field-shipping-title').value,
+          shipping_text: document.getElementById('field-shipping-text').value,
+          closing_text: document.getElementById('field-closing-text').value,
+        };
+      }
+
+      aiBtn?.addEventListener('click', async () => {
+        const prompt = (aiPrompt?.value || '').trim();
+        if (prompt.length < 3) {
+          if (aiStatus) aiStatus.textContent = 'Décrivez vos modifications ou collez votre grille.';
+          return;
+        }
+        aiBtn.disabled = true;
+        if (aiStatus) aiStatus.textContent = 'Remaniement en cours...';
+
+        try {
+          const res = await fetch('/api/admin/tarifs/ai', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ prompt, currentData: readCurrentFormData() }),
+          });
+          const json = await res.json();
+          if (!res.ok || !json.ok || !json.data) {
+            if (aiStatus) aiStatus.textContent = json.error || 'Erreur lors du remaniement.';
+            return;
+          }
+          const d = json.data;
+          document.getElementById('field-eyebrow').value = d.eyebrow || '';
+          document.getElementById('field-title').value = d.title || '';
+          document.getElementById('field-intro').value = d.intro || '';
+          document.getElementById('field-options-title').value = d.options_title || '';
+          document.getElementById('field-options-text').value = d.options_text || '';
+          document.getElementById('field-custom-title').value = d.custom_title || '';
+          document.getElementById('field-custom-text').value = d.custom_text || '';
+          document.getElementById('field-shipping-title').value = d.shipping_title || '';
+          document.getElementById('field-shipping-text').value = d.shipping_text || '';
+          document.getElementById('field-closing-text').value = d.closing_text || '';
+
+          if (Array.isArray(d.categories) && d.categories.length > 0) {
+            container.querySelectorAll('.category-card').forEach((el) => el.remove());
+            d.categories.forEach((cat, idx) => {
+              container.appendChild(createCategoryCard(idx, cat));
+            });
+            countInput.value = String(d.categories.length);
+          }
+
+          if (aiStatus) {
+            aiStatus.textContent = 'Proposition appliquée ci-dessous. Relisez puis cliquez sur « Enregistrer la grille tarifaire ».';
+          }
+        } catch {
+          if (aiStatus) aiStatus.textContent = 'Erreur réseau lors de l’appel à l’assistant.';
+        } finally {
+          aiBtn.disabled = false;
+        }
+      });
+    })();
+  </script>
+</Admin>
