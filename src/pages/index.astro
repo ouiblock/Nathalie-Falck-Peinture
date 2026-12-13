@@ -590,7 +590,7 @@ const defaultFaq = [
             Commande sur mesure
           </p>
           <h2 id="custom-title" class="font-display text-[clamp(2.3rem,4.2vw,3.6rem)] leading-tight font-normal" style="color: var(--color-ink);" data-i18n="custom.title">
-            Visualiser votre œuvre à l’échelle dans un intérieur
+            Visualiser vos toiles sur mesure à l’échelle dans un intérieur
           </h2>
           <p class="mt-4 text-base font-light leading-relaxed" style="color: var(--color-slate);" data-i18n="custom.lead">
             Choisissez la forme, l’univers chromatique et les dimensions. La toile s’ajuste automatiquement aux proportions réelles du mur.
@@ -694,6 +694,13 @@ const defaultFaq = [
                 style="background-color: var(--color-surface); border-color: var(--color-gold-decor); color: var(--color-ink);"
               >
                 Espace intime
+              </span>
+              <span
+                id="room-selector-monumental"
+                class="hidden border px-3 py-1 text-[11px] tracking-wide lg:px-3.5 lg:py-1.5 lg:text-xs"
+                style="background-color: var(--color-surface); border-color: var(--color-gold-decor); color: var(--color-ink);"
+              >
+                Grand Salon · Grands formats
               </span>
             </div>
           </div>
@@ -1512,6 +1519,14 @@ const defaultFaq = [
           centerX: 50,
           furnitureTopPct: 75,
         },
+        monumental: {
+          label: 'Grand Salon',
+          src: '/demo/configurator/room-monumental.jpg',
+          wallWidthCm: 365,
+          refLabel: 'Canapé 240 cm',
+          centerX: 50,
+          furnitureTopPct: 71,
+        },
       };
 
       const VARIANTS = {
@@ -1607,12 +1622,19 @@ const defaultFaq = [
         const activeVariant = variants.find((v) => v.id === selectedVariantId) || variants[0];
         const sizeCm = parseWidthCm(selectedSize);
         const isSmallFormat = sizeCm < 60;
-        const room = isSmallFormat ? ROOMS.intime : (ROOMS[selectedRoomKey] || ROOMS.galerie);
+        const isLargeSquare = selectedShape === 'carre' && sizeCm >= 120;
+        const room = isSmallFormat
+          ? ROOMS.intime
+          : isLargeSquare
+          ? ROOMS.monumental
+          : (ROOMS[selectedRoomKey] || ROOMS.galerie);
 
         const roomSelectorLarge = document.getElementById('room-selector-large');
         const roomSelectorIntime = document.getElementById('room-selector-intime');
-        if (roomSelectorLarge) roomSelectorLarge.classList.toggle('hidden', isSmallFormat);
+        const roomSelectorMonumental = document.getElementById('room-selector-monumental');
+        if (roomSelectorLarge) roomSelectorLarge.classList.toggle('hidden', isSmallFormat || isLargeSquare);
         if (roomSelectorIntime) roomSelectorIntime.classList.toggle('hidden', !isSmallFormat);
+        if (roomSelectorMonumental) roomSelectorMonumental.classList.toggle('hidden', !isLargeSquare);
 
         [shapeRondBtn, shapeCarreBtn].forEach((btn) => {
           const active = btn?.getAttribute('data-shape') === selectedShape;

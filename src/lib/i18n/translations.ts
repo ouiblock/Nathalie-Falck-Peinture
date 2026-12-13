@@ -26,7 +26,7 @@ export const TRANSLATIONS: Record<SupportedLang, Record<string, string>> = {
     'portfolio.eyebrow': 'Galeries, curateurs & professionnels',
     'portfolio.link': 'Découvrir le portfolio →',
     'custom.eyebrow': 'Création sur mesure · Mise en situation',
-    'custom.title': 'Visualiser votre œuvre à l’échelle dans un intérieur',
+    'custom.title': 'Visualiser vos toiles sur mesure à l’échelle dans un intérieur',
     'custom.lead':
       'Choisissez la forme, l’univers chromatique et les dimensions. La toile s’ajuste automatiquement aux proportions réelles du mur.',
     'custom.guided': 'Configurer votre œuvre avec notre conseiller →',
