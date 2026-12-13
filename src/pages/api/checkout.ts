@@ -131,7 +131,11 @@ export const POST: APIRoute = async ({ request }) => {
   for (const item of resolvedItems) {
     if (!item.isCustom) {
       const res = await env.DB.prepare(
-        "UPDATE artworks SET status = 'reserved', updated_at = ?1 WHERE id = ?2 AND status = 'available'"
+        `UPDATE artworks
+         SET stock_quantity = CASE WHEN stock_quantity > 1 THEN stock_quantity - 1 ELSE 0 END,
+             status = CASE WHEN stock_quantity > 1 THEN 'available' ELSE 'reserved' END,
+             updated_at = ?1
+         WHERE id = ?2 AND status = 'available'`
       )
         .bind(now, item.artworkId)
         .run();

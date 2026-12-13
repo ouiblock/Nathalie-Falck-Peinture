@@ -34,6 +34,7 @@ export const artworkInputSchema = z.object({
   height_cm: z.number().positive().max(1000).nullable().optional(),
   diameter_cm: z.number().positive().max(1000).nullable().optional(),
   price_cents: z.number().int().min(0, 'Prix invalide').max(100_000_000),
+  stock_quantity: z.number().int().min(0, 'Stock invalide').max(999).default(1),
   status: z.enum(ARTWORK_STATUSES),
   description: z.string().trim().max(4000).default(''),
 });

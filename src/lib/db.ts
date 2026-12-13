@@ -11,6 +11,7 @@ export interface ArtworkRow {
   diameter_cm: number | null;
   format: ArtworkFormat;
   price_cents: number;
+  stock_quantity?: number;
   currency: string;
   status: ArtworkStatus;
   description: string;
@@ -171,8 +172,8 @@ export async function createArtwork(db: D1Database, input: ArtworkInput): Promis
   const now = new Date().toISOString();
   await db
     .prepare(
-      `INSERT INTO artworks (id, slug, title, year, technique, width_cm, height_cm, diameter_cm, format, price_cents, currency, status, description, created_at, updated_at)
-       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, 'EUR', ?11, ?12, ?13, ?14)`
+      `INSERT INTO artworks (id, slug, title, year, technique, width_cm, height_cm, diameter_cm, format, price_cents, stock_quantity, currency, status, description, created_at, updated_at)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, 'EUR', ?12, ?13, ?14, ?15)`
     )
     .bind(
       id,
@@ -185,6 +186,7 @@ export async function createArtwork(db: D1Database, input: ArtworkInput): Promis
       input.diameter_cm ?? null,
       input.format,
       input.price_cents,
+      input.stock_quantity ?? 1,
       input.status,
       input.description,
       now,
@@ -200,7 +202,7 @@ export async function updateArtwork(db: D1Database, id: string, input: ArtworkIn
     .prepare(
       `UPDATE artworks
        SET slug = ?2, title = ?3, year = ?4, technique = ?5, width_cm = ?6, height_cm = ?7, diameter_cm = ?8,
-           format = ?9, price_cents = ?10, status = ?11, description = ?12, updated_at = ?13
+           format = ?9, price_cents = ?10, stock_quantity = ?11, status = ?12, description = ?13, updated_at = ?14
        WHERE id = ?1`
     )
     .bind(
@@ -214,6 +216,7 @@ export async function updateArtwork(db: D1Database, id: string, input: ArtworkIn
       input.diameter_cm ?? null,
       input.format,
       input.price_cents,
+      input.stock_quantity ?? 1,
       input.status,
       input.description,
       now

@@ -27,6 +27,7 @@ export const POST: APIRoute = async ({ params, request, locals, redirect }) => {
     width_cm: parseOptionalFloat(form.get('width_cm')),
     height_cm: parseOptionalFloat(form.get('height_cm')),
     price_cents: Number.isFinite(priceEur) ? Math.round(priceEur * 100) : -1,
+    stock_quantity: Math.max(0, Math.floor(Number(form.get('stock_quantity') ?? 1) || 0)),
     status: String(form.get('status') ?? existing.status),
     description: String(form.get('description') ?? ''),
   });
