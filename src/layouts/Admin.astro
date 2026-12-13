@@ -34,6 +34,12 @@ const navItems = [
     <meta name="robots" content="noindex, nofollow" />
     <title>{title} — Atelier Nathalie Falck</title>
     <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="manifest" href="/admin-manifest.json" />
+    <link rel="apple-touch-icon" href="/admin-icon-192.png" />
+    <meta name="theme-color" content="#1E1D1B" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Atelier Falck" />
     <script is:inline>
       try {
         const saved = localStorage.getItem('nf-theme');
@@ -104,6 +110,14 @@ const navItems = [
         >
           <h1 class="font-display text-2xl font-medium md:text-3xl">{title}</h1>
           <div class="flex items-center gap-3 md:hidden">
+            <button
+              type="button"
+              id="admin-pwa-install"
+              class="hidden cursor-pointer border px-2.5 py-1 text-[11px] uppercase tracking-wider"
+              style="border-color: var(--color-gold-decor); color: var(--color-gold-text);"
+            >
+              Installer l’app
+            </button>
             <a href="/" class="text-xs underline" style="color: var(--color-gold-text);">Galerie</a>
           </div>
         </header>
@@ -122,6 +136,40 @@ const navItems = [
         else root.removeAttribute('data-theme');
         try { localStorage.setItem('nf-theme', next); } catch { /* localStorage unavailable */ }
       });
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/admin-sw.js', { scope: '/admin' }).catch(() => {});
+      }
+
+      (function () {
+        const btn = document.getElementById('admin-pwa-install');
+        if (!btn) return;
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        if (isStandalone) return;
+
+        let deferredPrompt = null;
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredPrompt = e;
+          btn.classList.remove('hidden');
+        });
+
+        const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+        if (isIos) {
+          btn.classList.remove('hidden');
+        }
+
+        btn.addEventListener('click', async () => {
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            await deferredPrompt.userChoice;
+            deferredPrompt = null;
+            btn.classList.add('hidden');
+          } else if (isIos) {
+            alert('Pour installer Atelier Falck sur votre iPhone : appuyez sur le bouton Partager (carré avec flèche vers le haut) en bas de Safari, puis sur « Sur l’écran d’accueil ».');
+          }
+        });
+      })();
     </script>
   </body>
 </html>
