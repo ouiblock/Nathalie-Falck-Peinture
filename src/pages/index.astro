@@ -490,6 +490,18 @@ const defaultFaq = [
               >
                 Toiles carrées
               </button>
+              <select
+                id="catalog-sort"
+                aria-label="Trier les œuvres"
+                class="cursor-pointer border px-3 py-1.5 text-xs uppercase tracking-[0.1em]"
+                style="background-color: var(--color-surface); color: var(--color-ink); border-color: var(--color-border-strong);"
+              >
+                <option value="featured">Trier : Disponibles</option>
+                <option value="price-asc">Prix croissant</option>
+                <option value="price-desc">Prix décroissant</option>
+                <option value="size-asc">Taille croissante</option>
+                <option value="size-desc">Taille décroissante</option>
+              </select>
             </div>
             <p class="text-xs" style="color: var(--color-slate-muted);">
               Règlement par virement bancaire ou PayPal · Confirmation directe par l’artiste
@@ -1808,6 +1820,7 @@ const defaultFaq = [
         sizeCm: parseWidthCm((a.formatLabel?.match(/(\d{2,3})/) || [])[1] || '80'),
       }));
       let activeCatalogFilter = 'all';
+      let activeCatalogSort = 'featured';
       let catalogExpanded = false;
       const INITIAL_CATALOG_COUNT = 4;
 
@@ -1837,10 +1850,33 @@ const defaultFaq = [
         const moreWrap = document.getElementById('catalog-more-wrap');
         const moreBtn = document.getElementById('catalog-more-btn');
         if (!grid) return;
-        const filtered =
+        const filtered = (
           activeCatalogFilter === 'all'
             ? catalogArtworks
-            : catalogArtworks.filter((a) => a.format === activeCatalogFilter);
+            : catalogArtworks.filter((a) => a.format === activeCatalogFilter)
+        ).slice();
+
+        // Always keep available artworks first so the first row shows available works
+        filtered.sort((a, b) => {
+          const aAvail = a.status === 'available' ? 0 : 1;
+          const bAvail = b.status === 'available' ? 0 : 1;
+          if (aAvail !== bAvail) return aAvail - bAvail;
+
+          if (activeCatalogSort === 'price-asc') {
+            return (a.priceCents || 0) - (b.priceCents || 0);
+          }
+          if (activeCatalogSort === 'price-desc') {
+            return (b.priceCents || 0) - (a.priceCents || 0);
+          }
+          if (activeCatalogSort === 'size-asc') {
+            return (a.sizeCm || 0) - (b.sizeCm || 0);
+          }
+          if (activeCatalogSort === 'size-desc') {
+            return (b.sizeCm || 0) - (a.sizeCm || 0);
+          }
+          return 0;
+        });
+
         const visible = catalogExpanded ? filtered : filtered.slice(0, INITIAL_CATALOG_COUNT);
 
         if (moreWrap && moreBtn) {
@@ -1946,6 +1982,12 @@ const defaultFaq = [
         });
       }
 
+      document.getElementById('catalog-sort')?.addEventListener('change', (e) => {
+        activeCatalogSort = e.target.value || 'featured';
+        catalogExpanded = false;
+        renderCatalogGrid();
+      });
+
       document.getElementById('catalog-more-btn')?.addEventListener('click', () => {
         catalogExpanded = !catalogExpanded;
         renderCatalogGrid();
@@ -2000,6 +2042,7 @@ const defaultFaq = [
                   technique: a.technique || 'Techniques mixtes en relief, pigments et feuille d’or',
                   format: isRound ? 'rond' : 'carre',
                   sizeCm: cm,
+                  priceCents: Number(a.price_cents || 0),
                   formatLabel,
                   priceLabel,
                   status: a.status,
