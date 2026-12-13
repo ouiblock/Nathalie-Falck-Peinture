@@ -170,6 +170,43 @@ const navItems = [
           }
         });
       })();
+      (function () {
+        function attachCameraButtons() {
+          document.querySelectorAll('input[type="file"]:not([data-camera-bound])').forEach((fileInput) => {
+            if (fileInput.classList.contains('admin-camera-input')) return;
+            fileInput.dataset.cameraBound = '1';
+
+            const camInput = document.createElement('input');
+            camInput.type = 'file';
+            camInput.accept = 'image/*';
+            camInput.setAttribute('capture', 'environment');
+            camInput.className = 'admin-camera-input sr-only';
+
+            const camBtn = document.createElement('button');
+            camBtn.type = 'button';
+            camBtn.className = 'mt-2 inline-flex cursor-pointer items-center gap-1.5 border px-3 py-1.5 text-[11px] uppercase tracking-[0.12em] transition hover:opacity-75 md:hidden';
+            camBtn.style.borderColor = 'var(--color-gold-decor)';
+            camBtn.style.color = 'var(--color-gold-text)';
+            camBtn.textContent = 'Prendre une photo';
+
+            camBtn.addEventListener('click', () => camInput.click());
+            camInput.addEventListener('change', () => {
+              const file = camInput.files && camInput.files[0];
+              if (!file) return;
+              const dt = new DataTransfer();
+              dt.items.add(file);
+              fileInput.files = dt.files;
+              fileInput.dispatchEvent(new Event('change', { bubbles: true }));
+            });
+
+            const host = fileInput.closest('label') || fileInput;
+            host.insertAdjacentElement('afterend', camInput);
+            host.insertAdjacentElement('afterend', camBtn);
+          });
+        }
+        attachCameraButtons();
+        new MutationObserver(attachCameraButtons).observe(document.body, { childList: true, subtree: true });
+      })();
     </script>
   </body>
 </html>
