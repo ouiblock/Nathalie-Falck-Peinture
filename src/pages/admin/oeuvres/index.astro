@@ -5,6 +5,7 @@ import { listArtworks } from '@/lib/db';
 import { formatEurCents } from '@/lib/invoice';
 
 const artworks = await listArtworks(env.DB);
+const availableCount = artworks.filter((a) => a.status === 'available').length;
 
 function resolveImgSrc(r2Key?: string | null): string {
   if (!r2Key) return '/demo/oeuvre-glacier.jpg';
@@ -24,7 +25,7 @@ const statusLabels: Record<string, string> = {
 <Admin title="Œuvres de la galerie" activeNav="artworks">
   <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
     <p class="text-sm" style="color: var(--color-slate-muted);">
-      {artworks.length} œuvre(s) enregistrée(s) — chaque pièce est unique (stock = 1).
+      {artworks.length} œuvre(s) enregistrée(s) · {availableCount} disponible(s) en stock.
     </p>
     <a
       href="/admin/oeuvres/new"
@@ -35,9 +36,76 @@ const statusLabels: Record<string, string> = {
     </a>
   </div>
 
+  <!-- Barre de sélection multiple & suppression rapide -->
+  <div
+    class="mb-6 flex flex-wrap items-center justify-between gap-3 border p-3.5"
+    style="background: var(--color-surface); border-color: var(--color-border);"
+  >
+    <div class="flex flex-wrap items-center gap-2.5">
+      <button
+        type="button"
+        id="select-available-btn"
+        class="cursor-pointer border px-3 py-1.5 text-xs tracking-wide transition hover:opacity-75"
+        style="border-color: var(--color-border-strong); color: var(--color-ink);"
+      >
+        Sélectionner les disponibles ({availableCount})
+      </button>
+      <button
+        type="button"
+        id="select-all-btn"
+        class="cursor-pointer border px-3 py-1.5 text-xs tracking-wide transition hover:opacity-75"
+        style="border-color: var(--color-border-strong); color: var(--color-ink);"
+      >
+        Tout sélectionner
+      </button>
+      <button
+        type="button"
+        id="clear-select-btn"
+        class="hidden cursor-pointer border px-3 py-1.5 text-xs tracking-wide transition hover:opacity-75"
+        style="border-color: var(--color-border); color: var(--color-slate-muted);"
+      >
+        Désélectionner
+      </button>
+      <span id="selection-count" class="text-xs font-medium" style="color: var(--color-slate-muted);">
+        0 sélectionnée
+      </span>
+    </div>
+
+    <button
+      type="button"
+      id="bulk-delete-btn"
+      disabled
+      class="cursor-pointer border px-4 py-1.5 text-xs font-medium uppercase tracking-[0.1em] transition disabled:cursor-not-allowed disabled:opacity-40"
+      style="border-color: #b91c1c; color: #b91c1c; background: transparent;"
+    >
+      Supprimer la sélection
+    </button>
+  </div>
+
+  <p id="bulk-delete-feedback" class="mb-5 hidden border p-3 text-xs" style="border-color: var(--color-gold-decor); background: var(--color-surface);"></p>
+
   <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
     {artworks.map((art) => (
-      <article class="flex flex-col border" style="background: var(--color-surface); border-color: var(--color-border);">
+      <article
+        class="artwork-card relative flex flex-col border transition"
+        data-artwork-id={art.id}
+        data-artwork-status={art.status}
+        style="background: var(--color-surface); border-color: var(--color-border);"
+      >
+        <label
+          class="absolute top-3 left-3 z-10 flex h-8 w-8 cursor-pointer items-center justify-center border shadow-sm"
+          style="background: var(--color-surface); border-color: var(--color-border-strong);"
+          title={`Sélectionner ${art.title}`}
+        >
+          <input
+            type="checkbox"
+            class="artwork-select-cb h-4 w-4 cursor-pointer accent-amber-700"
+            value={art.id}
+            data-status={art.status}
+            aria-label={`Sélectionner ${art.title}`}
+          />
+        </label>
+
         <div class="aspect-[4/3] overflow-hidden" style="background: var(--color-bg-alt);">
           <img
             src={resolveImgSrc(art.primary_image)}
@@ -54,13 +122,116 @@ const statusLabels: Record<string, string> = {
           </div>
           <h2 class="mt-1 font-display text-xl font-medium">{art.title}</h2>
           <p class="mt-1 text-sm font-medium">{formatEurCents(art.price_cents)}</p>
-          <div class="mt-4 border-t pt-3" style="border-color: var(--color-border);">
+          <div class="mt-4 flex items-center justify-between gap-2 border-t pt-3" style="border-color: var(--color-border);">
             <a href={`/admin/oeuvres/${art.id}`} class="text-xs underline" style="color: var(--color-gold-text);">
               Modifier / Photos →
             </a>
+            <button
+              type="button"
+              data-quick-delete={art.id}
+              data-quick-title={art.title}
+              class="cursor-pointer text-xs underline transition hover:opacity-75"
+              style="color: #b91c1c;"
+            >
+              Supprimer
+            </button>
           </div>
         </div>
       </article>
     ))}
   </div>
+
+  <script is:inline>
+    (function () {
+      const checkboxes = Array.from(document.querySelectorAll('.artwork-select-cb'));
+      const countEl = document.getElementById('selection-count');
+      const bulkBtn = document.getElementById('bulk-delete-btn');
+      const clearBtn = document.getElementById('clear-select-btn');
+      const selectAllBtn = document.getElementById('select-all-btn');
+      const selectAvailableBtn = document.getElementById('select-available-btn');
+      const feedbackEl = document.getElementById('bulk-delete-feedback');
+
+      function getSelectedIds() {
+        return checkboxes.filter((cb) => cb.checked).map((cb) => cb.value);
+      }
+
+      function syncSelectionUi() {
+        const ids = getSelectedIds();
+        if (countEl) {
+          countEl.textContent = `${ids.length} sélectionnée${ids.length > 1 ? 's' : ''}`;
+        }
+        if (bulkBtn) {
+          bulkBtn.disabled = ids.length === 0;
+        }
+        if (clearBtn) {
+          clearBtn.classList.toggle('hidden', ids.length === 0);
+        }
+        checkboxes.forEach((cb) => {
+          const card = cb.closest('.artwork-card');
+          if (card) {
+            card.style.borderColor = cb.checked ? 'var(--color-gold-decor)' : 'var(--color-border)';
+          }
+        });
+      }
+
+      checkboxes.forEach((cb) => cb.addEventListener('change', syncSelectionUi));
+
+      selectAllBtn?.addEventListener('click', () => {
+        checkboxes.forEach((cb) => { cb.checked = true; });
+        syncSelectionUi();
+      });
+
+      selectAvailableBtn?.addEventListener('click', () => {
+        checkboxes.forEach((cb) => {
+          cb.checked = cb.getAttribute('data-status') === 'available';
+        });
+        syncSelectionUi();
+      });
+
+      clearBtn?.addEventListener('click', () => {
+        checkboxes.forEach((cb) => { cb.checked = false; });
+        syncSelectionUi();
+      });
+
+      async function deleteIds(ids) {
+        if (!ids.length) return;
+        const res = await fetch('/api/admin/artworks/bulk-delete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ids }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          if (feedbackEl) {
+            feedbackEl.textContent = data.error || 'Erreur lors de la suppression.';
+            feedbackEl.classList.remove('hidden');
+          }
+          return;
+        }
+        window.location.reload();
+      }
+
+      bulkBtn?.addEventListener('click', async () => {
+        const ids = getSelectedIds();
+        if (!ids.length) return;
+        if (!confirm(`Supprimer définitivement ${ids.length} œuvre(s) sélectionnée(s) ? (Les œuvres liées à une commande existante seront conservées.)`)) {
+          return;
+        }
+        bulkBtn.disabled = true;
+        bulkBtn.textContent = 'Suppression...';
+        await deleteIds(ids);
+      });
+
+      document.querySelectorAll('[data-quick-delete]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = btn.getAttribute('data-quick-delete');
+          const title = btn.getAttribute('data-quick-title') || 'cette œuvre';
+          if (!id) return;
+          if (!confirm(`Supprimer définitivement « ${title} » ?`)) return;
+          btn.disabled = true;
+          await deleteIds([id]);
+        });
+      });
+    })();
+  </script>
 </Admin>
