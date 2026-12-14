@@ -4,6 +4,7 @@ import { recordAdminAudit } from '@/lib/audit';
 import { getOrderDetail } from '@/lib/db';
 import { createAtelierMailProvider, logEmailAttempt } from '@/lib/mail/resend';
 import { renderPaymentConfirmedEmail } from '@/lib/mail/templates/gallery-emails';
+import { getEmailTemplateOverrides } from '@/lib/mail/templates/overrides';
 
 export const POST: APIRoute = async ({ params, locals, redirect }) => {
   const id = params.id ?? '';
@@ -29,7 +30,10 @@ export const POST: APIRoute = async ({ params, locals, redirect }) => {
   ];
   await env.DB.batch(statements);
 
-  const mailProvider = await createAtelierMailProvider(env.DB, env);
+  const [mailProvider, emailOverrides] = await Promise.all([
+    createAtelierMailProvider(env.DB, env),
+    getEmailTemplateOverrides(env.DB),
+  ]);
   const rendered = renderPaymentConfirmedEmail({
     lang: order.client_lang,
     customerName: order.customer_name,
@@ -37,6 +41,7 @@ export const POST: APIRoute = async ({ params, locals, redirect }) => {
     items: items.map((i) => i.title_snapshot),
     totalCents: order.total_cents,
     siteUrl: env.SITE_URL ?? 'https://www.nathaliefalck.fr',
+    overrides: emailOverrides,
   });
   const subject = rendered.subject;
   const result = await mailProvider.send({

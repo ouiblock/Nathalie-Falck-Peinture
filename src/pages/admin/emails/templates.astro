@@ -1,0 +1,201 @@
+---
+import { env } from 'cloudflare:workers';
+import Admin from '@/layouts/Admin.astro';
+import { resolveArtistCopyEmail } from '@/lib/mail/resend';
+import {
+  getDefaultSignOff,
+  getDefaultStageCopy,
+  resolveEmailLang,
+  type EmailLang,
+} from '@/lib/mail/templates/gallery-emails';
+import { EDITABLE_STAGES, getEmailTemplateOverrides } from '@/lib/mail/templates/overrides';
+
+const lang: EmailLang = resolveEmailLang(Astro.url.searchParams.get('lang') ?? 'fr');
+const msg = Astro.url.searchParams.get('msg');
+
+const [overrides, bccEmail] = await Promise.all([
+  getEmailTemplateOverrides(env.DB),
+  resolveArtistCopyEmail(env.DB, env),
+]);
+
+const langOverrides = overrides[lang] ?? {};
+const currentSignOff = langOverrides.signOff ?? getDefaultSignOff(lang);
+---
+
+<Admin title="Modifier les trames d’emails & CCI" activeNav="emails">
+  <!-- Navigation onglets Emails -->
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-3 border-b pb-4" style="border-color: var(--color-border);">
+    <div class="flex flex-wrap gap-2">
+      <a
+        href="/admin/emails"
+        class="border px-4 py-2 text-xs uppercase tracking-wider transition hover:opacity-75"
+        style="border-color: var(--color-border-strong); color: var(--color-ink);"
+      >
+        Historique
+      </a>
+      <a
+        href={`/admin/emails/templates?lang=${lang}`}
+        class="border px-4 py-2 text-xs font-medium uppercase tracking-wider"
+        style="background: var(--btn-primary-bg); color: var(--btn-primary-ink); border-color: var(--btn-primary-bg);"
+      >
+        Modifier les trames &amp; CCI
+      </a>
+      <a
+        href={`/admin/emails/preview?lang=${lang}`}
+        class="border px-4 py-2 text-xs uppercase tracking-wider transition hover:opacity-75"
+        style="border-color: var(--color-border-strong); color: var(--color-ink);"
+      >
+        Aperçu &amp; test
+      </a>
+    </div>
+    <div class="flex items-center gap-2">
+      {(['fr', 'en'] as const).map((l) => (
+        <a
+          href={`/admin/emails/templates?lang=${l}`}
+          class="border px-3 py-1.5 text-xs uppercase tracking-wider"
+          style={
+            lang === l
+              ? 'background: var(--color-ink); color: var(--color-bg); border-color: var(--color-ink);'
+              : 'border-color: var(--color-border-strong); color: var(--color-slate);'
+          }
+        >
+          {l === 'fr' ? 'Français (FR)' : 'English (EN)'}
+        </a>
+      ))}
+    </div>
+  </div>
+
+  {msg && (
+    <div class="mb-6 border p-4 text-sm" style="border-color: var(--color-gold-decor); background: var(--color-surface); color: var(--color-ink);">
+      {msg}
+    </div>
+  )}
+
+  <form method="POST" action="/api/admin/emails/templates" class="space-y-6">
+    <input type="hidden" name="lang" value={lang} />
+
+    <!-- Paramètres globaux : CCI + Formule de signature -->
+    <section class="border p-6" style="background: var(--color-surface); border-color: var(--color-gold-decor);">
+      <h2 class="font-display text-2xl font-normal">Paramètres d’envoi &amp; signature</h2>
+      <p class="mt-1 text-xs" style="color: var(--color-slate-muted);">
+        Tous les emails partent depuis <code>noreply@nathaliefalck.fr</code> avec la signature manuscrite <em>Raustila</em>, <code>+33 6 62 11 41 47</code> et <code>www.nathaliefalck.fr</code>. Utilisez <code>{'{orderNumber}'}</code> pour insérer automatiquement le numéro de commande.
+      </p>
+
+      <div class="mt-4 grid gap-4 md:grid-cols-2">
+        <label class="block text-xs uppercase tracking-wider" style="color: var(--color-slate-muted);">
+          Adresse email CCI &amp; Réponse (Nathalie)
+          <input
+            type="email"
+            name="artist_email"
+            value={bccEmail ?? 'nathaliefalck9@gmail.com'}
+            required
+            class="mt-1.5 w-full border px-3 py-2 text-sm normal-case tracking-normal"
+            style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);"
+          />
+        </label>
+
+        <label class="block text-xs uppercase tracking-wider" style="color: var(--color-slate-muted);">
+          Formule avant signature ({lang.toUpperCase()})
+          <input
+            type="text"
+            name="signOff"
+            value={currentSignOff}
+            class="mt-1.5 w-full border px-3 py-2 text-sm normal-case tracking-normal"
+            style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);"
+          />
+        </label>
+      </div>
+    </section>
+
+    <!-- Les 5 étapes de la chaîne de valeur -->
+    {EDITABLE_STAGES.map((stage) => {
+      const def = getDefaultStageCopy(lang, stage.key);
+      const ov = langOverrides[stage.key] ?? {};
+      return (
+        <section class="border p-6" style="background: var(--color-surface); border-color: var(--color-border);">
+          <h3 class="font-display text-2xl font-normal">{stage.label}</h3>
+          <div class="mt-4 grid gap-4 md:grid-cols-2">
+            <label class="block text-xs uppercase tracking-wider" style="color: var(--color-slate-muted);">
+              Objet de l’email
+              <input
+                type="text"
+                name={`${stage.key}_subject`}
+                value={ov.subject ?? def.subject}
+                class="mt-1.5 w-full border px-3 py-2 text-sm normal-case tracking-normal"
+                style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);"
+              />
+            </label>
+            <label class="block text-xs uppercase tracking-wider" style="color: var(--color-slate-muted);">
+              Badge d’étape
+              <input
+                type="text"
+                name={`${stage.key}_badge`}
+                value={ov.badge ?? def.badge}
+                class="mt-1.5 w-full border px-3 py-2 text-sm normal-case tracking-normal"
+                style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);"
+              />
+            </label>
+          </div>
+
+          <label class="mt-4 block text-xs uppercase tracking-wider" style="color: var(--color-slate-muted);">
+            Titre principal
+            <input
+              type="text"
+              name={`${stage.key}_headline`}
+              value={ov.headline ?? def.headline}
+              class="mt-1.5 w-full border px-3 py-2 text-sm normal-case tracking-normal"
+              style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);"
+            />
+          </label>
+
+          <label class="mt-4 block text-xs uppercase tracking-wider" style="color: var(--color-slate-muted);">
+            Paragraphe d’introduction
+            <textarea
+              name={`${stage.key}_intro`}
+              rows="2"
+              class="mt-1.5 w-full border px-3 py-2 text-sm normal-case tracking-normal"
+              style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);"
+            >{ov.intro ?? def.intro}</textarea>
+          </label>
+
+          <label class="mt-4 block text-xs uppercase tracking-wider" style="color: var(--color-slate-muted);">
+            {stage.key === 'delivered' ? 'Conseils d’entretien de la toile' : 'Détails / accompagnement'}
+            <textarea
+              name={`${stage.key}_detail`}
+              rows="2"
+              class="mt-1.5 w-full border px-3 py-2 text-sm normal-case tracking-normal"
+              style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);"
+            >{ov.detail ?? def.detail}</textarea>
+          </label>
+
+          <label class="mt-4 block text-xs uppercase tracking-wider" style="color: var(--color-slate-muted);">
+            Phrase de conclusion
+            <textarea
+              name={`${stage.key}_closing`}
+              rows="2"
+              class="mt-1.5 w-full border px-3 py-2 text-sm normal-case tracking-normal"
+              style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);"
+            >{ov.closing ?? def.closing}</textarea>
+          </label>
+        </section>
+      );
+    })}
+
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <button
+        type="submit"
+        name="action"
+        value="reset"
+        onclick="return confirm('Réinitialiser les textes de cette langue aux modèles d’origine ?')"
+        class="cursor-pointer border px-4 py-2.5 text-xs uppercase tracking-wider transition hover:opacity-75"
+        style="border-color: var(--color-border-strong); color: var(--color-slate);"
+      >
+        Réinitialiser ({lang.toUpperCase()})
+      </button>
+
+      <button type="submit" name="action" value="save" class="btn-cta">
+        Enregistrer les trames ({lang.toUpperCase()})
+      </button>
+    </div>
+  </form>
+</Admin>

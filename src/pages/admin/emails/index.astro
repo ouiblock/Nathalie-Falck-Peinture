@@ -1,6 +1,7 @@
 ---
 import { env } from 'cloudflare:workers';
 import Admin from '@/layouts/Admin.astro';
+import { resolveArtistCopyEmail } from '@/lib/mail/resend';
 
 interface EmailRow {
   id: string;
@@ -12,6 +13,7 @@ interface EmailRow {
   error: string | null;
   order_id: string | null;
   order_number: string | null;
+  customer_name: string | null;
   created_at: string;
 }
 
@@ -20,6 +22,7 @@ interface OrderOption {
   number: string;
 }
 
+const searchQ = (Astro.url.searchParams.get('q') ?? '').trim();
 const orderFilter = Astro.url.searchParams.get('order') ?? '';
 const statusFilter = Astro.url.searchParams.get('status') ?? '';
 const sortParam = Astro.url.searchParams.get('sort') ?? 'date_desc';
@@ -29,6 +32,16 @@ const orderClause =
     ? 'COALESCE(o.number, "ZZZZ") ASC, e.created_at DESC'
     : sortParam === 'order_desc'
     ? 'COALESCE(o.number, "") DESC, e.created_at DESC'
+    : sortParam === 'name_asc'
+    ? 'LOWER(COALESCE(c.full_name, e.to_email)) ASC, e.created_at DESC'
+    : sortParam === 'name_desc'
+    ? 'LOWER(COALESCE(c.full_name, e.to_email)) DESC, e.created_at DESC'
+    : sortParam === 'email_asc'
+    ? 'LOWER(e.to_email) ASC, e.created_at DESC'
+    : sortParam === 'email_desc'
+    ? 'LOWER(e.to_email) DESC, e.created_at DESC'
+    : sortParam === 'status'
+    ? 'e.status ASC, e.created_at DESC'
     : sortParam === 'date_asc'
     ? 'e.created_at ASC'
     : 'e.created_at DESC';
@@ -48,21 +61,30 @@ if (statusFilter && ['sent', 'failed', 'skipped'].includes(statusFilter)) {
   bindings.push(statusFilter);
 }
 
+if (searchQ) {
+  const like = `%${searchQ}%`;
+  conditions.push('(e.to_email LIKE ? OR e.subject LIKE ? OR COALESCE(o.number, "") LIKE ? OR COALESCE(c.full_name, "") LIKE ?)');
+  bindings.push(like, like, like, like);
+}
+
 const whereSql = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 const sql = `
   SELECT e.id, e.to_email, e.template, e.subject, e.provider, e.status, e.error, e.order_id, e.created_at,
-         o.number AS order_number
+         o.number AS order_number,
+         c.full_name AS customer_name
   FROM emails_log e
   LEFT JOIN orders o ON o.id = e.order_id
+  LEFT JOIN customers c ON c.id = o.customer_id
   ${whereSql}
   ORDER BY ${orderClause}
-  LIMIT 150
+  LIMIT 200
 `;
 
 const stmt = env.DB.prepare(sql);
-const [emailsRes, ordersRes] = await Promise.all([
+const [emailsRes, ordersRes, bccEmail] = await Promise.all([
   (bindings.length > 0 ? stmt.bind(...bindings) : stmt).all<EmailRow>(),
   env.DB.prepare('SELECT id, number FROM orders ORDER BY created_at DESC LIMIT 100').all<OrderOption>(),
+  resolveArtistCopyEmail(env.DB, env),
 ]);
 
 const emails = emailsRes.results ?? [];
@@ -75,28 +97,61 @@ const STATUS_LABELS: Record<string, string> = {
 };
 ---
 
-<Admin title="Emails envoyés" activeNav="emails">
-  <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
-    <p class="text-sm font-light" style="color: var(--color-slate);">
-      Historique des emails envoyés automatiquement par l’atelier (Resend).
+<Admin title="Emails & Automatisation (Resend)" activeNav="emails">
+  <!-- Navigation onglets Emails -->
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-3 border-b pb-4" style="border-color: var(--color-border);">
+    <div class="flex flex-wrap gap-2">
+      <a
+        href="/admin/emails"
+        class="border px-4 py-2 text-xs font-medium uppercase tracking-wider"
+        style="background: var(--btn-primary-bg); color: var(--btn-primary-ink); border-color: var(--btn-primary-bg);"
+      >
+        Historique ({emails.length})
+      </a>
+      <a
+        href="/admin/emails/templates"
+        class="border px-4 py-2 text-xs uppercase tracking-wider transition hover:opacity-75"
+        style="border-color: var(--color-border-strong); color: var(--color-ink);"
+      >
+        Modifier les trames &amp; CCI
+      </a>
+      <a
+        href="/admin/emails/preview"
+        class="border px-4 py-2 text-xs uppercase tracking-wider transition hover:opacity-75"
+        style="border-color: var(--color-border-strong); color: var(--color-ink);"
+      >
+        Aperçu &amp; test
+      </a>
+    </div>
+    <p class="text-xs" style="color: var(--color-slate-muted);">
+      Expéditeur : <code>noreply@nathaliefalck.fr</code> · CCI : <strong>{bccEmail ?? 'non configurée'}</strong>
     </p>
-    <a
-      href="/admin/emails/preview"
-      class="border px-4 py-2 text-xs font-medium uppercase tracking-wider"
-      style="border-color: var(--color-border-strong); color: var(--color-ink);"
-    >
-      Aperçu des trames d’emails (7 langues) →
-    </a>
   </div>
+
+  <!-- Filtres & tri complet -->
   <form
     method="GET"
     action="/admin/emails"
-    class="mb-6 grid gap-3 border p-4 sm:grid-cols-4"
+    class="mb-5 grid gap-3 border p-4 sm:grid-cols-2 lg:grid-cols-5"
     style="background: var(--color-surface); border-color: var(--color-border);"
   >
     <div>
       <label class="mb-1 block text-[11px] uppercase tracking-wider" style="color: var(--color-slate-muted);">
-        Filtrer par commande
+        Rechercher (nom, email, n°)
+      </label>
+      <input
+        type="text"
+        name="q"
+        value={searchQ}
+        placeholder="Camille, NF-2026..."
+        class="w-full border px-3 py-2 text-xs"
+        style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);"
+      />
+    </div>
+
+    <div>
+      <label class="mb-1 block text-[11px] uppercase tracking-wider" style="color: var(--color-slate-muted);">
+        Commande
       </label>
       <select
         name="order"
@@ -104,7 +159,7 @@ const STATUS_LABELS: Record<string, string> = {
         style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);"
       >
         <option value="">Toutes les commandes</option>
-        <option value="none" selected={orderFilter === 'none'}>Sans commande liée (sur-mesure, etc.)</option>
+        <option value="none" selected={orderFilter === 'none'}>Sans commande liée</option>
         {orders.map((o) => (
           <option value={o.id} selected={orderFilter === o.id}>
             {o.number}
@@ -115,7 +170,7 @@ const STATUS_LABELS: Record<string, string> = {
 
     <div>
       <label class="mb-1 block text-[11px] uppercase tracking-wider" style="color: var(--color-slate-muted);">
-        Statut d’envoi
+        Statut
       </label>
       <select
         name="status"
@@ -142,6 +197,11 @@ const STATUS_LABELS: Record<string, string> = {
         <option value="date_asc" selected={sortParam === 'date_asc'}>Date (plus anciens)</option>
         <option value="order_asc" selected={sortParam === 'order_asc'}>Commande (A → Z)</option>
         <option value="order_desc" selected={sortParam === 'order_desc'}>Commande (Z → A)</option>
+        <option value="name_asc" selected={sortParam === 'name_asc'}>Nom client (A → Z)</option>
+        <option value="name_desc" selected={sortParam === 'name_desc'}>Nom client (Z → A)</option>
+        <option value="email_asc" selected={sortParam === 'email_asc'}>Email (A → Z)</option>
+        <option value="email_desc" selected={sortParam === 'email_desc'}>Email (Z → A)</option>
+        <option value="status" selected={sortParam === 'status'}>Statut</option>
       </select>
     </div>
 
@@ -151,10 +211,55 @@ const STATUS_LABELS: Record<string, string> = {
         class="w-full cursor-pointer px-4 py-2 text-xs font-medium uppercase tracking-wider"
         style="background: var(--btn-primary-bg); color: var(--btn-primary-ink);"
       >
-        Appliquer
+        Filtrer
       </button>
+      {(searchQ || orderFilter || statusFilter || sortParam !== 'date_desc') && (
+        <a
+          href="/admin/emails"
+          class="border px-3 py-2 text-xs"
+          style="border-color: var(--color-border-strong); color: var(--color-slate);"
+          title="Réinitialiser"
+        >
+          ✕
+        </a>
+      )}
     </div>
   </form>
+
+  <!-- Barre de gestion / suppression d'historique -->
+  {emails.length > 0 && (
+    <div
+      class="mb-4 flex flex-wrap items-center justify-between gap-3 border p-3"
+      style="background: var(--color-surface); border-color: var(--color-border);"
+    >
+      <div class="flex flex-wrap items-center gap-3 text-xs">
+        <label class="inline-flex cursor-pointer items-center gap-2">
+          <input type="checkbox" id="emails-select-all" class="h-4 w-4 cursor-pointer accent-amber-700" />
+          <span>Tout sélectionner</span>
+        </label>
+        <span id="emails-selected-count" style="color: var(--color-slate-muted);">0 sélectionné</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          id="emails-delete-selected"
+          disabled
+          class="cursor-pointer border px-3.5 py-1.5 text-xs uppercase tracking-wider transition disabled:cursor-not-allowed disabled:opacity-40"
+          style="border-color: #b91c1c; color: #b91c1c;"
+        >
+          Supprimer la sélection
+        </button>
+        <button
+          type="button"
+          id="emails-clear-all"
+          class="cursor-pointer border px-3.5 py-1.5 text-xs uppercase tracking-wider transition hover:opacity-75"
+          style="border-color: var(--color-border-strong); color: var(--color-slate);"
+        >
+          Vider l’historique
+        </button>
+      </div>
+    </div>
+  )}
 
   <div class="overflow-x-auto border" style="background: var(--color-surface); border-color: var(--color-border);">
     {emails.length === 0 ? (
@@ -165,16 +270,21 @@ const STATUS_LABELS: Record<string, string> = {
       <table class="w-full border-collapse text-left text-sm">
         <thead>
           <tr class="border-b text-xs uppercase tracking-wider" style="border-color: var(--color-border); color: var(--color-slate-muted);">
+            <th class="w-10 p-3.5"></th>
             <th class="p-3.5">Date</th>
             <th class="p-3.5">Commande</th>
-            <th class="p-3.5">Destinataire</th>
+            <th class="p-3.5">Client / Email</th>
             <th class="p-3.5">Objet</th>
             <th class="p-3.5">Statut</th>
+            <th class="p-3.5 text-right">Action</th>
           </tr>
         </thead>
         <tbody>
           {emails.map((em) => (
             <tr class="border-b" style="border-color: var(--color-border);">
+              <td class="p-3.5">
+                <input type="checkbox" class="email-row-cb h-4 w-4 cursor-pointer accent-amber-700" value={em.id} aria-label={`Sélectionner ${em.subject}`} />
+              </td>
               <td class="p-3.5 text-xs whitespace-nowrap" style="color: var(--color-slate-muted);">
                 {em.created_at.slice(0, 16).replace('T', ' ')}
               </td>
@@ -187,7 +297,10 @@ const STATUS_LABELS: Record<string, string> = {
                   <span style="color: var(--color-slate-muted);">—</span>
                 )}
               </td>
-              <td class="p-3.5 text-xs">{em.to_email}</td>
+              <td class="p-3.5 text-xs">
+                {em.customer_name && <div class="font-medium" style="color: var(--color-ink);">{em.customer_name}</div>}
+                <div style="color: var(--color-slate-muted);">{em.to_email}</div>
+              </td>
               <td class="p-3.5">
                 <div class="text-sm">{em.subject}</div>
                 <div class="text-[11px]" style="color: var(--color-slate-muted);">
@@ -209,10 +322,81 @@ const STATUS_LABELS: Record<string, string> = {
                   {STATUS_LABELS[em.status] ?? em.status}
                 </span>
               </td>
+              <td class="p-3.5 text-right text-xs whitespace-nowrap">
+                <button
+                  type="button"
+                  data-delete-email={em.id}
+                  class="cursor-pointer underline transition hover:opacity-70"
+                  style="color: #b91c1c;"
+                >
+                  Supprimer
+                </button>
+              </td>
             </tr>
           ))}
         </tbody>
       </table>
     )}
   </div>
+
+  <script is:inline>
+    (function () {
+      const cbs = Array.from(document.querySelectorAll('.email-row-cb'));
+      const selectAll = document.getElementById('emails-select-all');
+      const countEl = document.getElementById('emails-selected-count');
+      const delSelBtn = document.getElementById('emails-delete-selected');
+      const clearAllBtn = document.getElementById('emails-clear-all');
+
+      function getIds() {
+        return cbs.filter((cb) => cb.checked).map((cb) => cb.value);
+      }
+
+      function sync() {
+        const ids = getIds();
+        if (countEl) countEl.textContent = `${ids.length} sélectionné${ids.length > 1 ? 's' : ''}`;
+        if (delSelBtn) delSelBtn.disabled = ids.length === 0;
+        if (selectAll) selectAll.checked = cbs.length > 0 && ids.length === cbs.length;
+      }
+
+      cbs.forEach((cb) => cb.addEventListener('change', sync));
+      selectAll?.addEventListener('change', () => {
+        cbs.forEach((cb) => { cb.checked = selectAll.checked; });
+        sync();
+      });
+
+      async function callDelete(payload) {
+        const res = await fetch('/api/admin/emails/delete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        if (res.ok) window.location.reload();
+        else alert('Erreur lors de la suppression.');
+      }
+
+      delSelBtn?.addEventListener('click', () => {
+        const ids = getIds();
+        if (!ids.length) return;
+        if (!confirm(`Supprimer ${ids.length} ligne(s) de l’historique d’emails ?`)) return;
+        delSelBtn.disabled = true;
+        callDelete({ ids });
+      });
+
+      clearAllBtn?.addEventListener('click', () => {
+        if (!confirm('Vider définitivement tout l’historique des emails envoyés ?')) return;
+        clearAllBtn.disabled = true;
+        callDelete({ all: true });
+      });
+
+      document.querySelectorAll('[data-delete-email]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-delete-email');
+          if (!id) return;
+          if (!confirm('Supprimer cette entrée de l’historique ?')) return;
+          btn.disabled = true;
+          callDelete({ ids: [id] });
+        });
+      });
+    })();
+  </script>
 </Admin>

@@ -3,6 +3,7 @@ import { env } from 'cloudflare:workers';
 import { recordAdminAudit } from '@/lib/audit';
 import { createAtelierMailProvider, logEmailAttempt } from '@/lib/mail/resend';
 import { normalizeLang, renderOrderCreatedEmail } from '@/lib/mail/templates/gallery-emails';
+import { getEmailTemplateOverrides } from '@/lib/mail/templates/overrides';
 import { ORDER_STATUSES, type OrderStatus } from '@/lib/schemas';
 import { generateOrderAccessCode, sha256Hex } from '@/lib/security/crypto';
 
@@ -159,6 +160,7 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
   let emailNote = '';
   if (sendEmail) {
     const siteUrl = (env.SITE_URL ?? 'https://www.nathaliefalck.fr').replace(/\/$/, '');
+    const emailOverrides = await getEmailTemplateOverrides(env.DB);
     const rendered = renderOrderCreatedEmail({
       lang: clientLang,
       customerName: fullName,
@@ -168,6 +170,7 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
       paymentMethod,
       accessCode,
       siteUrl,
+      overrides: emailOverrides,
     });
     const mailProvider = await createAtelierMailProvider(env.DB, env);
     const mailResult = await mailProvider.send({

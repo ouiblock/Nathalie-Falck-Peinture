@@ -92,12 +92,11 @@ export async function resolveArtistCopyEmail(
   db: D1Database,
   envObj: { MAIL_BCC?: string; ARTIST_EMAIL?: string }
 ): Promise<string | undefined> {
-  if (envObj.MAIL_BCC?.trim()) return envObj.MAIL_BCC.trim();
   const row = await db
     .prepare("SELECT value FROM settings WHERE key = 'artist_email' LIMIT 1")
     .first<{ value: string }>()
     .catch(() => null);
-  const candidate = row?.value?.trim() || envObj.ARTIST_EMAIL?.trim();
+  const candidate = row?.value?.trim() || envObj.MAIL_BCC?.trim() || envObj.ARTIST_EMAIL?.trim();
   return candidate || undefined;
 }
 

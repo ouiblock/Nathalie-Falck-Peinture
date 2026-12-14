@@ -1,4 +1,10 @@
 import { formatEurCents } from '@/lib/invoice';
+import {
+  applyOrderToken,
+  type EditableEmailStage,
+  type EmailTemplateOverrides,
+  type StageOverride,
+} from './overrides';
 
 export type EmailLang = 'fr' | 'en';
 
@@ -327,6 +333,80 @@ const STRINGS: Record<EmailLang, GalleryStrings> = {
   },
 };
 
+export function getDefaultStageCopy(lang: EmailLang, stage: EditableEmailStage): Required<StageOverride> {
+  const t = STRINGS[lang];
+  if (stage === 'created') {
+    return {
+      subject: t.created.subject('{orderNumber}'),
+      badge: t.created.badge,
+      headline: t.created.headline,
+      intro: t.created.intro('{orderNumber}'),
+      detail: t.created.detail,
+      closing: t.created.closing,
+    };
+  }
+  if (stage === 'paid') {
+    return {
+      subject: t.paid.subject('{orderNumber}'),
+      badge: t.paid.badge,
+      headline: t.paid.headline,
+      intro: t.paid.intro('{orderNumber}'),
+      detail: t.paid.detail,
+      closing: t.paid.closing,
+    };
+  }
+  if (stage === 'preparing') {
+    return {
+      subject: t.preparing.subject('{orderNumber}'),
+      badge: t.preparing.badge,
+      headline: t.preparing.headline,
+      intro: t.preparing.intro('{orderNumber}'),
+      detail: t.preparing.detail,
+      closing: t.preparing.closing,
+    };
+  }
+  if (stage === 'shipped') {
+    return {
+      subject: t.shipped.subject('{orderNumber}'),
+      badge: t.shipped.badge,
+      headline: t.shipped.headline,
+      intro: t.shipped.intro('{orderNumber}'),
+      detail: t.shipped.detail,
+      closing: t.shipped.closing,
+    };
+  }
+  return {
+    subject: t.delivered.subject('{orderNumber}'),
+    badge: t.delivered.badge,
+    headline: t.delivered.headline,
+    intro: t.delivered.intro('{orderNumber}'),
+    detail: t.delivered.careText,
+    closing: t.delivered.closing,
+  };
+}
+
+export function getDefaultSignOff(lang: EmailLang): string {
+  return STRINGS[lang].signOff;
+}
+
+function resolveStage(
+  lang: EmailLang,
+  stage: EditableEmailStage,
+  orderNumber: string,
+  overrides?: EmailTemplateOverrides
+): Required<StageOverride> {
+  const base = getDefaultStageCopy(lang, stage);
+  const custom = overrides?.[lang]?.[stage];
+  return {
+    subject: applyOrderToken(custom?.subject || base.subject, orderNumber),
+    badge: applyOrderToken(custom?.badge || base.badge, orderNumber),
+    headline: applyOrderToken(custom?.headline || base.headline, orderNumber),
+    intro: applyOrderToken(custom?.intro || base.intro, orderNumber),
+    detail: applyOrderToken(custom?.detail || base.detail, orderNumber),
+    closing: applyOrderToken(custom?.closing || base.closing, orderNumber),
+  };
+}
+
 function renderProgressBar(steps: [string, string, string, string, string], activeStep: number): string {
   const cells = steps
     .map((label, idx) => {
@@ -357,17 +437,19 @@ function renderProgressBar(steps: [string, string, string, string, string], acti
 export function renderAtelierSignatureHtml(params: {
   lang: EmailLang;
   assetBaseUrl: string;
+  signOff?: string;
 }): string {
   const t = STRINGS[params.lang];
   const base = params.assetBaseUrl.replace(/\/$/, '');
   const sigUrl = `${base}/mail/signature-nathalie-falck.png`;
+  const signOffText = params.signOff || t.signOff;
 
   return `
     <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin-top: 28px; padding-top: 22px; border-top: 1px solid #EAE4D8;">
       <tr>
         <td>
           <p style="margin: 0 0 10px; font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 15px; color: #57534E;">
-            ${esc(t.signOff)}
+            ${esc(signOffText)}
           </p>
           <img
             src="${esc(sigUrl)}"
@@ -410,6 +492,7 @@ export function wrapGalleryShell(params: {
   bodyHtml: string;
   assetBaseUrl: string;
   activeStep?: number;
+  signOff?: string;
 }): string {
   const t = STRINGS[params.lang];
   const base = params.assetBaseUrl.replace(/\/$/, '');
@@ -472,7 +555,7 @@ export function wrapGalleryShell(params: {
         <td style="padding: 28px 34px 30px; font-family: Georgia, 'Times New Roman', serif; font-size: 15px; line-height: 1.72; color: #292524;">
           ${params.activeStep ? renderProgressBar(t.steps, params.activeStep) : ''}
           ${params.bodyHtml}
-          ${renderAtelierSignatureHtml({ lang: params.lang, assetBaseUrl: base })}
+          ${renderAtelierSignatureHtml({ lang: params.lang, assetBaseUrl: base, signOff: params.signOff })}
         </td>
       </tr>
       ${renderAtelierFooterHtml({ lang: params.lang })}
@@ -494,11 +577,11 @@ function renderRowsHtml(rows: Array<[string, string]>): string {
   </table>`;
 }
 
-function textSignature(lang: EmailLang): string {
+function textSignature(lang: EmailLang, signOff?: string): string {
   const t = STRINGS[lang];
   return [
     '',
-    t.signOff,
+    signOff || t.signOff,
     'Nathalie Falck',
     `${t.phoneLabel} : ${ARTIST_PHONE_DISPLAY}`,
     `${t.websiteLabel} : ${ARTIST_WEBSITE_DISPLAY}`,
@@ -516,9 +599,12 @@ export function renderOrderCreatedEmail(params: {
   accessCode: string;
   siteUrl: string;
   assetBaseUrl?: string;
+  overrides?: EmailTemplateOverrides;
 }): { subject: string; html: string; text: string } {
   const lang = resolveEmailLang(params.lang);
   const t = STRINGS[lang];
+  const copy = resolveStage(lang, 'created', params.orderNumber, params.overrides);
+  const signOff = params.overrides?.[lang]?.signOff;
   const trackingUrl = `${params.siteUrl.replace(/\/$/, '')}/suivi`;
   const payText =
     params.paymentMethod === 'paypal' ? t.payPaypal : params.paymentMethod === 'stripe' ? t.payStripe : t.payTransfer;
@@ -534,8 +620,8 @@ export function renderOrderCreatedEmail(params: {
 
   const bodyHtml = `
     <p style="margin: 0 0 14px;">${esc(t.greeting(params.customerName))}</p>
-    <p style="margin: 0 0 14px;">${esc(t.created.intro(params.orderNumber))}</p>
-    <p style="margin: 0 0 16px; font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #44403C;">${esc(t.created.detail)}</p>
+    <p style="margin: 0 0 14px;">${esc(copy.intro)}</p>
+    <p style="margin: 0 0 16px; font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #44403C;">${esc(copy.detail)}</p>
     ${renderRowsHtml(rows)}
     <div style="margin: 22px 0; padding: 20px 22px; background-color: #FAF8F4; border-left: 3px solid #B8923A;">
       <p style="margin: 0 0 6px; font-family: Arial, Helvetica, sans-serif; font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: #8F6F22;">
@@ -551,24 +637,25 @@ export function renderOrderCreatedEmail(params: {
         ${esc(t.trackLink)} &rarr;
       </a>
     </div>
-    <p style="margin: 0; font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: #57534E;">${esc(t.created.closing)}</p>
+    <p style="margin: 0; font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: #57534E;">${esc(copy.closing)}</p>
   `;
 
   return {
-    subject: t.created.subject(params.orderNumber),
+    subject: copy.subject,
     html: wrapGalleryShell({
       lang,
-      headline: t.created.headline,
-      badge: t.created.badge,
+      headline: copy.headline,
+      badge: copy.badge,
       bodyHtml,
       assetBaseUrl: params.assetBaseUrl ?? params.siteUrl,
       activeStep: 1,
+      signOff,
     }),
     text: [
       t.greeting(params.customerName),
       '',
-      t.created.intro(params.orderNumber),
-      t.created.detail,
+      copy.intro,
+      copy.detail,
       '',
       `${t.orderNumberLabel} : ${params.orderNumber}`,
       `${t.worksLabel} : ${params.items.join(', ')}`,
@@ -578,8 +665,8 @@ export function renderOrderCreatedEmail(params: {
       `${t.codeTitle} : ${params.accessCode}`,
       `${t.trackLink} : ${trackingUrl}`,
       '',
-      t.created.closing,
-      textSignature(lang),
+      copy.closing,
+      textSignature(lang, signOff),
     ]
       .filter((l, i, arr) => l !== '' || (i > 0 && arr[i - 1] !== ''))
       .join('\n'),
@@ -594,9 +681,12 @@ export function renderPaymentConfirmedEmail(params: {
   totalCents: number;
   siteUrl: string;
   assetBaseUrl?: string;
+  overrides?: EmailTemplateOverrides;
 }): { subject: string; html: string; text: string } {
   const lang = resolveEmailLang(params.lang);
   const t = STRINGS[lang];
+  const copy = resolveStage(lang, 'paid', params.orderNumber, params.overrides);
+  const signOff = params.overrides?.[lang]?.signOff;
   const rows: Array<[string, string]> = [
     [t.orderNumberLabel, params.orderNumber],
     [t.worksLabel, params.items.join(' · ')],
@@ -605,32 +695,33 @@ export function renderPaymentConfirmedEmail(params: {
 
   const bodyHtml = `
     <p style="margin: 0 0 14px;">${esc(t.greeting(params.customerName))}</p>
-    <p style="margin: 0 0 14px;">${esc(t.paid.intro(params.orderNumber))}</p>
-    <p style="margin: 0 0 16px; font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #44403C;">${esc(t.paid.detail)}</p>
+    <p style="margin: 0 0 14px;">${esc(copy.intro)}</p>
+    <p style="margin: 0 0 16px; font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #44403C;">${esc(copy.detail)}</p>
     ${renderRowsHtml(rows)}
-    <p style="margin: 0; font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: #57534E;">${esc(t.paid.closing)}</p>
+    <p style="margin: 0; font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: #57534E;">${esc(copy.closing)}</p>
   `;
 
   return {
-    subject: t.paid.subject(params.orderNumber),
+    subject: copy.subject,
     html: wrapGalleryShell({
       lang,
-      headline: t.paid.headline,
-      badge: t.paid.badge,
+      headline: copy.headline,
+      badge: copy.badge,
       bodyHtml,
       assetBaseUrl: params.assetBaseUrl ?? params.siteUrl,
       activeStep: 2,
+      signOff,
     }),
     text: [
       t.greeting(params.customerName),
       '',
-      t.paid.intro(params.orderNumber),
-      t.paid.detail,
+      copy.intro,
+      copy.detail,
       `${t.worksLabel} : ${params.items.join(', ')}`,
       params.totalCents > 0 ? `${t.totalLabel} : ${formatEurCents(params.totalCents)}` : '',
       '',
-      t.paid.closing,
-      textSignature(lang),
+      copy.closing,
+      textSignature(lang, signOff),
     ]
       .filter(Boolean)
       .join('\n'),
@@ -644,40 +735,44 @@ export function renderPreparingEmail(params: {
   items: string[];
   siteUrl: string;
   assetBaseUrl?: string;
+  overrides?: EmailTemplateOverrides;
 }): { subject: string; html: string; text: string } {
   const lang = resolveEmailLang(params.lang);
   const t = STRINGS[lang];
+  const copy = resolveStage(lang, 'preparing', params.orderNumber, params.overrides);
+  const signOff = params.overrides?.[lang]?.signOff;
 
   const bodyHtml = `
     <p style="margin: 0 0 14px;">${esc(t.greeting(params.customerName))}</p>
-    <p style="margin: 0 0 14px;">${esc(t.preparing.intro(params.orderNumber))}</p>
-    <p style="margin: 0 0 16px; font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #44403C;">${esc(t.preparing.detail)}</p>
+    <p style="margin: 0 0 14px;">${esc(copy.intro)}</p>
+    <p style="margin: 0 0 16px; font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #44403C;">${esc(copy.detail)}</p>
     ${renderRowsHtml([
       [t.orderNumberLabel, params.orderNumber],
       [t.worksLabel, params.items.join(' · ')],
     ])}
-    <p style="margin: 0; font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: #57534E;">${esc(t.preparing.closing)}</p>
+    <p style="margin: 0; font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: #57534E;">${esc(copy.closing)}</p>
   `;
 
   return {
-    subject: t.preparing.subject(params.orderNumber),
+    subject: copy.subject,
     html: wrapGalleryShell({
       lang,
-      headline: t.preparing.headline,
-      badge: t.preparing.badge,
+      headline: copy.headline,
+      badge: copy.badge,
       bodyHtml,
       assetBaseUrl: params.assetBaseUrl ?? params.siteUrl,
       activeStep: 3,
+      signOff,
     }),
     text: [
       t.greeting(params.customerName),
       '',
-      t.preparing.intro(params.orderNumber),
-      t.preparing.detail,
+      copy.intro,
+      copy.detail,
       `${t.worksLabel} : ${params.items.join(', ')}`,
       '',
-      t.preparing.closing,
-      textSignature(lang),
+      copy.closing,
+      textSignature(lang, signOff),
     ].join('\n'),
   };
 }
@@ -691,13 +786,16 @@ export function renderShipmentEmail(params: {
   trackingNumber: string;
   siteUrl: string;
   assetBaseUrl?: string;
+  overrides?: EmailTemplateOverrides;
 }): { subject: string; html: string; text: string } {
   const lang = resolveEmailLang(params.lang);
   const t = STRINGS[lang];
+  const copy = resolveStage(lang, 'shipped', params.orderNumber, params.overrides);
+  const signOff = params.overrides?.[lang]?.signOff;
 
   const bodyHtml = `
     <p style="margin: 0 0 14px;">${esc(t.greeting(params.customerName))}</p>
-    <p style="margin: 0 0 14px;">${esc(t.shipped.intro(params.orderNumber))}</p>
+    <p style="margin: 0 0 14px;">${esc(copy.intro)}</p>
     ${renderRowsHtml([
       [t.orderNumberLabel, params.orderNumber],
       [t.worksLabel, params.items.join(' · ')],
@@ -705,32 +803,33 @@ export function renderShipmentEmail(params: {
       [t.trackingNumberLabel, params.trackingNumber],
     ])}
     <div style="margin: 20px 0; padding: 16px 20px; background-color: #FAF8F4; border-left: 3px solid #B8923A; font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: #44403C;">
-      ${esc(t.shipped.detail)}
+      ${esc(copy.detail)}
     </div>
-    <p style="margin: 0; font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: #57534E;">${esc(t.shipped.closing)}</p>
+    <p style="margin: 0; font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: #57534E;">${esc(copy.closing)}</p>
   `;
 
   return {
-    subject: t.shipped.subject(params.orderNumber),
+    subject: copy.subject,
     html: wrapGalleryShell({
       lang,
-      headline: t.shipped.headline,
-      badge: t.shipped.badge,
+      headline: copy.headline,
+      badge: copy.badge,
       bodyHtml,
       assetBaseUrl: params.assetBaseUrl ?? params.siteUrl,
       activeStep: 4,
+      signOff,
     }),
     text: [
       t.greeting(params.customerName),
       '',
-      t.shipped.intro(params.orderNumber),
+      copy.intro,
       `${t.worksLabel} : ${params.items.join(', ')}`,
       `${t.carrierLabel} : ${params.carrier}`,
       `${t.trackingNumberLabel} : ${params.trackingNumber}`,
       '',
-      t.shipped.detail,
-      t.shipped.closing,
-      textSignature(lang),
+      copy.detail,
+      copy.closing,
+      textSignature(lang, signOff),
     ].join('\n'),
   };
 }
@@ -742,13 +841,16 @@ export function renderDeliveredEmail(params: {
   items: string[];
   siteUrl: string;
   assetBaseUrl?: string;
+  overrides?: EmailTemplateOverrides;
 }): { subject: string; html: string; text: string } {
   const lang = resolveEmailLang(params.lang);
   const t = STRINGS[lang];
+  const copy = resolveStage(lang, 'delivered', params.orderNumber, params.overrides);
+  const signOff = params.overrides?.[lang]?.signOff;
 
   const bodyHtml = `
     <p style="margin: 0 0 14px;">${esc(t.greeting(params.customerName))}</p>
-    <p style="margin: 0 0 16px;">${esc(t.delivered.intro(params.orderNumber))}</p>
+    <p style="margin: 0 0 16px;">${esc(copy.intro)}</p>
     ${renderRowsHtml([
       [t.orderNumberLabel, params.orderNumber],
       [t.worksLabel, params.items.join(' · ')],
@@ -758,32 +860,33 @@ export function renderDeliveredEmail(params: {
         ${esc(t.delivered.careTitle)}
       </p>
       <p style="margin: 0; font-size: 13px; line-height: 1.65; color: #44403C;">
-        ${esc(t.delivered.careText)}
+        ${esc(copy.detail)}
       </p>
     </div>
-    <p style="margin: 0; font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: #57534E;">${esc(t.delivered.closing)}</p>
+    <p style="margin: 0; font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: #57534E;">${esc(copy.closing)}</p>
   `;
 
   return {
-    subject: t.delivered.subject(params.orderNumber),
+    subject: copy.subject,
     html: wrapGalleryShell({
       lang,
-      headline: t.delivered.headline,
-      badge: t.delivered.badge,
+      headline: copy.headline,
+      badge: copy.badge,
       bodyHtml,
       assetBaseUrl: params.assetBaseUrl ?? params.siteUrl,
       activeStep: 5,
+      signOff,
     }),
     text: [
       t.greeting(params.customerName),
       '',
-      t.delivered.intro(params.orderNumber),
+      copy.intro,
       `${t.worksLabel} : ${params.items.join(', ')}`,
       '',
-      `${t.delivered.careTitle} : ${t.delivered.careText}`,
+      `${t.delivered.careTitle} : ${copy.detail}`,
       '',
-      t.delivered.closing,
-      textSignature(lang),
+      copy.closing,
+      textSignature(lang, signOff),
     ].join('\n'),
   };
 }
@@ -796,6 +899,7 @@ export function renderStatusUpdateEmail(params: {
   status: string;
   siteUrl: string;
   assetBaseUrl?: string;
+  overrides?: EmailTemplateOverrides;
 }): { subject: string; html: string; text: string } {
   if (params.status === 'preparing') {
     return renderPreparingEmail(params);
@@ -806,6 +910,7 @@ export function renderStatusUpdateEmail(params: {
 
   const lang = resolveEmailLang(params.lang);
   const t = STRINGS[lang];
+  const signOff = params.overrides?.[lang]?.signOff;
   const statusLabel = t.statuses[params.status] ?? params.status;
   const note = t.statusNotes[params.status] ?? '';
   const activeStep =
@@ -840,6 +945,7 @@ export function renderStatusUpdateEmail(params: {
       bodyHtml,
       assetBaseUrl: params.assetBaseUrl ?? params.siteUrl,
       activeStep,
+      signOff,
     }),
     text: [
       t.greeting(params.customerName),
@@ -850,7 +956,7 @@ export function renderStatusUpdateEmail(params: {
       note,
       '',
       t.statusUpdate.closing,
-      textSignature(lang),
+      textSignature(lang, signOff),
     ]
       .filter(Boolean)
       .join('\n'),

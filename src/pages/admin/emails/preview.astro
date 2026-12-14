@@ -1,5 +1,7 @@
 ---
+import { env } from 'cloudflare:workers';
 import Admin from '@/layouts/Admin.astro';
+import { resolveArtistCopyEmail } from '@/lib/mail/resend';
 import {
   getCustomRequestEmailSubject,
   renderCustomRequestEmailHtml,
@@ -15,11 +17,19 @@ import {
   type EmailLang,
 } from '@/lib/mail/templates/gallery-emails';
 import { renderInvoiceHtml } from '@/lib/mail/templates/invoice';
+import { getEmailTemplateOverrides } from '@/lib/mail/templates/overrides';
 
 const template = Astro.url.searchParams.get('template') ?? 'order_created';
 const lang: EmailLang = resolveEmailLang(Astro.url.searchParams.get('lang') ?? 'fr');
+const msg = Astro.url.searchParams.get('msg');
+const err = Astro.url.searchParams.get('err');
 const siteUrl = 'https://www.nathaliefalck.fr';
 const assetBaseUrl = Astro.url.origin;
+
+const [overrides, bccEmail] = await Promise.all([
+  getEmailTemplateOverrides(env.DB),
+  resolveArtistCopyEmail(env.DB, env),
+]);
 
 const TEMPLATES = [
   { key: 'order_created', label: '1. Commande enregistrée + code /suivi' },
@@ -45,6 +55,7 @@ if (template === 'payment_confirmed') {
     totalCents: 131100,
     siteUrl,
     assetBaseUrl,
+    overrides,
   });
   subject = res.subject;
   html = res.html;
@@ -56,6 +67,7 @@ if (template === 'payment_confirmed') {
     items: ['Gaïa Ronde Ø 80 cm — Écume & Or'],
     siteUrl,
     assetBaseUrl,
+    overrides,
   });
   subject = res.subject;
   html = res.html;
@@ -69,6 +81,7 @@ if (template === 'payment_confirmed') {
     trackingNumber: 'XY894512004FR',
     siteUrl,
     assetBaseUrl,
+    overrides,
   });
   subject = res.subject;
   html = res.html;
@@ -80,6 +93,7 @@ if (template === 'payment_confirmed') {
     items: ['Gaïa Ronde Ø 80 cm — Écume & Or'],
     siteUrl,
     assetBaseUrl,
+    overrides,
   });
   subject = res.subject;
   html = res.html;
@@ -92,6 +106,7 @@ if (template === 'payment_confirmed') {
     status: 'awaiting_transfer',
     siteUrl,
     assetBaseUrl,
+    overrides,
   });
   subject = res.subject;
   html = res.html;
@@ -158,21 +173,81 @@ if (template === 'payment_confirmed') {
     accessCode: 'K7M9-P2XQ-4R8V',
     siteUrl,
     assetBaseUrl,
+    overrides,
   });
   subject = res.subject;
   html = res.html;
 }
 ---
 
-<Admin title="Aperçu des trames d’emails (Resend)" activeNav="emails">
-  <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-    <p class="text-sm font-light" style="color: var(--color-slate);">
-      Expédiés depuis <code>noreply@nathaliefalck.fr</code> avec copie CCI systématique vers l’email de Nathalie. Français pour les clients FR, Anglais par défaut à l’international.
+<Admin title="Aperçu & envoi de test (Resend)" activeNav="emails">
+  <!-- Navigation onglets Emails -->
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-3 border-b pb-4" style="border-color: var(--color-border);">
+    <div class="flex flex-wrap gap-2">
+      <a
+        href="/admin/emails"
+        class="border px-4 py-2 text-xs uppercase tracking-wider transition hover:opacity-75"
+        style="border-color: var(--color-border-strong); color: var(--color-ink);"
+      >
+        Historique
+      </a>
+      <a
+        href={`/admin/emails/templates?lang=${lang}`}
+        class="border px-4 py-2 text-xs uppercase tracking-wider transition hover:opacity-75"
+        style="border-color: var(--color-border-strong); color: var(--color-ink);"
+      >
+        Modifier les trames &amp; CCI
+      </a>
+      <a
+        href={`/admin/emails/preview?template=${template}&lang=${lang}`}
+        class="border px-4 py-2 text-xs font-medium uppercase tracking-wider"
+        style="background: var(--btn-primary-bg); color: var(--btn-primary-ink); border-color: var(--btn-primary-bg);"
+      >
+        Aperçu &amp; test
+      </a>
+    </div>
+    <p class="text-xs" style="color: var(--color-slate-muted);">
+      CCI : <strong>{bccEmail ?? 'nathaliefalck9@gmail.com'}</strong>
     </p>
-    <a href="/admin/emails" class="text-xs underline" style="color: var(--color-slate);">
-      ← Retour aux emails envoyés
-    </a>
   </div>
+
+  {msg && (
+    <div class="mb-5 border p-3.5 text-sm" style="border-color: var(--color-gold-decor); background: var(--color-surface); color: var(--color-ink);">
+      {msg}
+    </div>
+  )}
+  {err && (
+    <div class="mb-5 border p-3.5 text-sm" style="border-color: #b91c1c; background: var(--color-surface); color: #b91c1c;">
+      {err}
+    </div>
+  )}
+
+  <!-- Envoi d'un email de test réel via Resend -->
+  <form
+    method="POST"
+    action="/api/admin/emails/test"
+    class="mb-6 flex flex-wrap items-end gap-3 border p-4"
+    style="background: var(--color-surface); border-color: var(--color-border);"
+  >
+    <input type="hidden" name="template" value={template} />
+    <input type="hidden" name="lang" value={lang} />
+    <div class="min-w-[240px] flex-1">
+      <label class="mb-1 block text-[11px] uppercase tracking-wider" style="color: var(--color-slate-muted);">
+        Tester cet email en conditions réelles (Resend)
+      </label>
+      <input
+        type="email"
+        name="to"
+        required
+        placeholder="votre-email@exemple.fr"
+        class="w-full border px-3 py-2 text-xs"
+        style="border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-ink);"
+      />
+    </div>
+    <button type="submit" class="btn-cta text-xs">
+      Envoyer un test
+    </button>
+  </form>
 
   <!-- Sélecteur de langue (FR / EN) -->
   <div class="mb-4 flex flex-wrap items-center gap-2">
@@ -192,7 +267,7 @@ if (template === 'payment_confirmed') {
     ))}
   </div>
 
-  <!-- Sélecteur de trame sur toute la chaîne de valeur -->
+  <!-- Sélecteur de trame -->
   <div class="mb-6 flex flex-wrap gap-2">
     {TEMPLATES.map((tpl) => (
       <a

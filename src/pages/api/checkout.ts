@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { lookupGaiaCustomPrice } from '@/lib/gaia-catalog';
 import { createAtelierMailProvider, logEmailAttempt } from '@/lib/mail/resend';
 import { renderOrderCreatedEmail } from '@/lib/mail/templates/gallery-emails';
+import { getEmailTemplateOverrides } from '@/lib/mail/templates/overrides';
 import { generateOrderAccessCode, sha256Hex } from '@/lib/security/crypto';
 
 export const prerender = false;
@@ -255,7 +256,10 @@ export const POST: APIRoute = async ({ request }) => {
   const paypalHandle = paypalSetting?.value ?? '';
 
   // Send confirmation email containing the unique access code (FR for French clients, EN for international)
-  const siteUrl = env.SITE_URL ?? 'https://www.nathaliefalck.fr';
+  const [siteUrl, emailOverrides] = [
+    env.SITE_URL ?? 'https://www.nathaliefalck.fr',
+    await getEmailTemplateOverrides(env.DB),
+  ];
   const rendered = renderOrderCreatedEmail({
     lang,
     customerName: customer.full_name,
@@ -265,6 +269,7 @@ export const POST: APIRoute = async ({ request }) => {
     paymentMethod: payment_method,
     accessCode,
     siteUrl,
+    overrides: emailOverrides,
   });
 
   const mailProvider = await createAtelierMailProvider(env.DB, env);

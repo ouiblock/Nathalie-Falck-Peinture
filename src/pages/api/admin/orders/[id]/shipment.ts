@@ -4,6 +4,7 @@ import { recordAdminAudit } from '@/lib/audit';
 import { getOrderDetail } from '@/lib/db';
 import { createAtelierMailProvider, logEmailAttempt } from '@/lib/mail/resend';
 import { renderShipmentEmail } from '@/lib/mail/templates/gallery-emails';
+import { getEmailTemplateOverrides } from '@/lib/mail/templates/overrides';
 import { canTransitionOrderStatus, shipmentInputSchema } from '@/lib/schemas';
 
 export const POST: APIRoute = async ({ params, request, locals, redirect }) => {
@@ -40,7 +41,10 @@ export const POST: APIRoute = async ({ params, request, locals, redirect }) => {
     env.DB.prepare('UPDATE orders SET status = ?2, updated_at = ?3 WHERE id = ?1').bind(id, 'shipped', now),
   ]);
 
-  const mailProvider = await createAtelierMailProvider(env.DB, env);
+  const [mailProvider, emailOverrides] = await Promise.all([
+    createAtelierMailProvider(env.DB, env),
+    getEmailTemplateOverrides(env.DB),
+  ]);
   const rendered = renderShipmentEmail({
     lang: detail.order.client_lang,
     customerName: detail.order.customer_name,
@@ -49,6 +53,7 @@ export const POST: APIRoute = async ({ params, request, locals, redirect }) => {
     carrier: parsed.data.carrier,
     trackingNumber: parsed.data.tracking_number,
     siteUrl: env.SITE_URL ?? 'https://www.nathaliefalck.fr',
+    overrides: emailOverrides,
   });
   const subject = rendered.subject;
   const result = await mailProvider.send({
