@@ -142,15 +142,15 @@ const STRINGS: Record<EmailLang, GalleryStrings> = {
         'Chaque toile est une pièce unique réalisée à la main, accompagnée de son certificat d’authenticité signé.',
     },
     paid: {
-      subject: (n) => `Votre règlement est confirmé — Commande ${n}`,
-      badge: 'Étape 2 · Paiement confirmé',
-      headline: 'Votre règlement a bien été reçu',
+      subject: (n) => `Bonne réception de votre paiement — Commande ${n}`,
+      badge: 'Étape 2 · Bonne réception de paiement',
+      headline: 'Votre paiement a bien été reçu',
       intro: (n) =>
-        `Je vous confirme avec joie la bonne réception de votre règlement pour la commande ${n}.`,
+        `Je vous confirme avec gratitude la bonne réception de votre paiement pour la commande ${n}.`,
       detail:
-        'Votre œuvre vous est désormais officiellement réservée et entre dans sa phase de préparation (ou de création sur mesure) à l’atelier de Strasbourg.',
+        'Votre règlement est validé : votre œuvre vous est désormais officiellement attribuée et entre en préparation (ou en création sur mesure) à l’atelier de Strasbourg avec son certificat d’authenticité signé.',
       closing:
-        'Je vous tiendrai informé(e) à chaque nouvelle étape, de la préparation de l’emballage jusqu’au départ de votre toile.',
+        'Je vous tiendrai personnellement informé(e) à chaque nouvelle étape, de la préparation de l’emballage jusqu’à la livraison chez vous.',
     },
     preparing: {
       subject: (n) => `Votre œuvre est en préparation à l’atelier — Commande ${n}`,
@@ -254,15 +254,15 @@ const STRINGS: Record<EmailLang, GalleryStrings> = {
         'Every canvas is a one-of-a-kind handmade piece, accompanied by its hand-signed certificate of authenticity.',
     },
     paid: {
-      subject: (n) => `Your payment is confirmed — Order ${n}`,
-      badge: 'Step 2 · Payment confirmed',
-      headline: 'Your payment has been received',
+      subject: (n) => `Payment receipt confirmed — Order ${n}`,
+      badge: 'Step 2 · Payment receipt confirmed',
+      headline: 'Your payment has been safely received',
       intro: (n) =>
-        `I am delighted to confirm that your payment for order ${n} has been safely received.`,
+        `I am delighted to confirm the safe receipt of your payment for order ${n}.`,
       detail:
-        'Your artwork is now officially reserved for you and entering its preparation (or bespoke creation) phase at my studio in Strasbourg.',
+        'Your payment is validated: your artwork is now officially yours and entering its preparation (or bespoke creation) phase at my studio in Strasbourg, complete with its hand-signed certificate of authenticity.',
       closing:
-        'I will keep you informed at every milestone, from custom protective packaging all the way to delivery.',
+        'I will personally keep you updated at every milestone, from protective custom packaging all the way to delivery.',
     },
     preparing: {
       subject: (n) => `Your artwork is being prepared in the studio — Order ${n}`,
@@ -679,6 +679,7 @@ export function renderPaymentConfirmedEmail(params: {
   orderNumber: string;
   items: string[];
   totalCents: number;
+  paymentMethod?: 'transfer' | 'paypal' | 'stripe';
   siteUrl: string;
   assetBaseUrl?: string;
   overrides?: EmailTemplateOverrides;
@@ -687,17 +688,28 @@ export function renderPaymentConfirmedEmail(params: {
   const t = STRINGS[lang];
   const copy = resolveStage(lang, 'paid', params.orderNumber, params.overrides);
   const signOff = params.overrides?.[lang]?.signOff;
+  const trackingUrl = `${params.siteUrl.replace(/\/$/, '')}/suivi`;
   const rows: Array<[string, string]> = [
     [t.orderNumberLabel, params.orderNumber],
     [t.worksLabel, params.items.join(' · ')],
   ];
   if (params.totalCents > 0) rows.push([t.totalLabel, formatEurCents(params.totalCents)]);
+  if (params.paymentMethod) {
+    const payText =
+      params.paymentMethod === 'paypal' ? t.payPaypal : params.paymentMethod === 'stripe' ? t.payStripe : t.payTransfer;
+    rows.push([t.paymentLabel, payText]);
+  }
 
   const bodyHtml = `
     <p style="margin: 0 0 14px;">${esc(t.greeting(params.customerName))}</p>
     <p style="margin: 0 0 14px;">${esc(copy.intro)}</p>
     <p style="margin: 0 0 16px; font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #44403C;">${esc(copy.detail)}</p>
     ${renderRowsHtml(rows)}
+    <div style="margin: 20px 0 22px;">
+      <a href="${esc(trackingUrl)}" style="display: inline-block; padding: 10px 18px; background-color: #B8923A; color: #FFFFFF; font-family: Arial, Helvetica, sans-serif; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; font-weight: 600;">
+        ${esc(t.trackLink)} &rarr;
+      </a>
+    </div>
     <p style="margin: 0; font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: #57534E;">${esc(copy.closing)}</p>
   `;
 
@@ -717,8 +729,10 @@ export function renderPaymentConfirmedEmail(params: {
       '',
       copy.intro,
       copy.detail,
+      `${t.orderNumberLabel} : ${params.orderNumber}`,
       `${t.worksLabel} : ${params.items.join(', ')}`,
       params.totalCents > 0 ? `${t.totalLabel} : ${formatEurCents(params.totalCents)}` : '',
+      `${t.trackLink} : ${trackingUrl}`,
       '',
       copy.closing,
       textSignature(lang, signOff),
@@ -897,10 +911,18 @@ export function renderStatusUpdateEmail(params: {
   orderNumber: string;
   items: string[];
   status: string;
+  totalCents?: number;
+  paymentMethod?: 'transfer' | 'paypal' | 'stripe';
   siteUrl: string;
   assetBaseUrl?: string;
   overrides?: EmailTemplateOverrides;
 }): { subject: string; html: string; text: string } {
+  if (params.status === 'paid') {
+    return renderPaymentConfirmedEmail({
+      ...params,
+      totalCents: params.totalCents ?? 0,
+    });
+  }
   if (params.status === 'preparing') {
     return renderPreparingEmail(params);
   }

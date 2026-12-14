@@ -24,7 +24,7 @@ export type EmailTemplateOverrides = Partial<Record<EmailLang, LangEmailOverride
 
 export const EDITABLE_STAGES: Array<{ key: EditableEmailStage; label: string }> = [
   { key: 'created', label: '1. Commande enregistrée (+ code de suivi)' },
-  { key: 'paid', label: '2. Paiement confirmé' },
+  { key: 'paid', label: '2. Bonne réception de paiement' },
   { key: 'preparing', label: '3. En préparation à l’atelier' },
   { key: 'shipped', label: '4. Expédiée avec assurance' },
   { key: 'delivered', label: '5. Livrée (+ entretien & photo)' },

@@ -33,7 +33,7 @@ const [overrides, bccEmail] = await Promise.all([
 
 const TEMPLATES = [
   { key: 'order_created', label: '1. Commande enregistrée + code /suivi' },
-  { key: 'payment_confirmed', label: '2. Paiement confirmé' },
+  { key: 'payment_confirmed', label: '2. Bonne réception de paiement' },
   { key: 'preparing', label: '3. En préparation à l’atelier' },
   { key: 'shipment', label: '4. Expédiée avec suivi' },
   { key: 'delivered', label: '5. Livrée + conseils d’entretien' },
@@ -53,6 +53,7 @@ if (template === 'payment_confirmed') {
     orderNumber: 'NF-2026-0042',
     items: ['Gaïa Ronde Ø 80 cm — Écume & Or'],
     totalCents: 131100,
+    paymentMethod: 'transfer',
     siteUrl,
     assetBaseUrl,
     overrides,

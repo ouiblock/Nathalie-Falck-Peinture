@@ -48,12 +48,16 @@ export const POST: APIRoute = async ({ params, request, locals, redirect }) => {
       orderNumber: detail.order.number,
       items: detail.items.map((i) => i.title_snapshot),
       status: nextStatus,
+      totalCents: detail.order.total_cents,
+      paymentMethod: detail.order.payment_method,
       siteUrl: env.SITE_URL ?? 'https://www.nathaliefalck.fr',
       overrides: emailOverrides,
     });
     const subject = rendered.subject;
     const tplName =
-      nextStatus === 'preparing'
+      nextStatus === 'paid'
+        ? 'payment_received'
+        : nextStatus === 'preparing'
         ? 'order_preparing'
         : nextStatus === 'delivered'
         ? 'order_delivered'
