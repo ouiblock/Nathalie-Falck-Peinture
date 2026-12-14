@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { recordAdminAudit } from '@/lib/audit';
 import { getOrderDetail } from '@/lib/db';
-import { logEmailAttempt, ResendMailProvider } from '@/lib/mail/resend';
+import { createAtelierMailProvider, logEmailAttempt } from '@/lib/mail/resend';
 import { renderStatusUpdateEmail } from '@/lib/mail/templates/gallery-emails';
 import { canTransitionOrderStatus, orderStatusUpdateSchema } from '@/lib/schemas';
 
@@ -37,30 +37,32 @@ export const POST: APIRoute = async ({ params, request, locals, redirect }) => {
     .run();
 
   if (nextStatus !== detail.order.status) {
-    const mailProvider = new ResendMailProvider({
-      apiKey: env.RESEND_API_KEY,
-      from: env.MAIL_FROM ?? 'Nathalie Falck <atelier@nathaliefalck.fr>',
-    });
+    const mailProvider = await createAtelierMailProvider(env.DB, env);
     const rendered = renderStatusUpdateEmail({
       lang: detail.order.client_lang,
       customerName: detail.order.customer_name,
       orderNumber: detail.order.number,
       items: detail.items.map((i) => i.title_snapshot),
       status: nextStatus,
-      siteUrl: env.SITE_URL ?? 'https://nathaliefalck.fr',
+      siteUrl: env.SITE_URL ?? 'https://www.nathaliefalck.fr',
     });
     const subject = rendered.subject;
+    const tplName =
+      nextStatus === 'preparing'
+        ? 'order_preparing'
+        : nextStatus === 'delivered'
+        ? 'order_delivered'
+        : 'order_status_update';
     const result = await mailProvider.send({
       to: detail.order.customer_email,
       subject,
       html: rendered.html,
       text: rendered.text,
-      template: 'order_status_update',
-      replyTo: env.ARTIST_EMAIL,
+      template: tplName,
     });
     await logEmailAttempt(env.DB, {
       to: detail.order.customer_email,
-      template: 'order_status_update',
+      template: tplName,
       subject,
       result,
       orderId: id,

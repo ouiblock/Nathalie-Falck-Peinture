@@ -7,6 +7,7 @@ declare global {
   interface Env {
     RESEND_API_KEY?: string;
     ARTIST_EMAIL?: string;
+    MAIL_BCC?: string;
     CF_ACCESS_TEAM_DOMAIN?: string;
     CF_ACCESS_AUD?: string;
     DEV_ADMIN_BYPASS?: string;

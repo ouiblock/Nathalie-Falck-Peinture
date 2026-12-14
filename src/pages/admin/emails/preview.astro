@@ -1,31 +1,36 @@
 ---
 import Admin from '@/layouts/Admin.astro';
-import { SUPPORTED_LANGS, type SupportedLang } from '@/lib/i18n/translations';
 import {
   getCustomRequestEmailSubject,
   renderCustomRequestEmailHtml,
 } from '@/lib/mail/templates/custom-request-reply';
 import {
-  normalizeLang,
+  renderDeliveredEmail,
   renderOrderCreatedEmail,
   renderPaymentConfirmedEmail,
+  renderPreparingEmail,
   renderShipmentEmail,
   renderStatusUpdateEmail,
+  resolveEmailLang,
+  type EmailLang,
 } from '@/lib/mail/templates/gallery-emails';
 import { renderInvoiceHtml } from '@/lib/mail/templates/invoice';
 
 const template = Astro.url.searchParams.get('template') ?? 'order_created';
-const lang: SupportedLang = normalizeLang(Astro.url.searchParams.get('lang') ?? 'fr');
-const siteUrl = 'https://nathaliefalck.fr';
+const lang: EmailLang = resolveEmailLang(Astro.url.searchParams.get('lang') ?? 'fr');
+const siteUrl = 'https://www.nathaliefalck.fr';
+const assetBaseUrl = Astro.url.origin;
 
 const TEMPLATES = [
-  { key: 'order_created', label: '1. Confirmation commande + code /suivi' },
+  { key: 'order_created', label: '1. Commande enregistrée + code /suivi' },
   { key: 'payment_confirmed', label: '2. Paiement confirmé' },
-  { key: 'shipment', label: '3. Expédition + suivi' },
-  { key: 'status_update', label: '4. Mise à jour statut' },
-  { key: 'custom_approved', label: '5. Sur mesure validé' },
-  { key: 'custom_replied', label: '6. Sur mesure — réponse' },
-  { key: 'invoice', label: '7. Facture officielle (FR)' },
+  { key: 'preparing', label: '3. En préparation à l’atelier' },
+  { key: 'shipment', label: '4. Expédiée avec suivi' },
+  { key: 'delivered', label: '5. Livrée + conseils d’entretien' },
+  { key: 'status_update', label: '6. Virement attendu / autre statut' },
+  { key: 'custom_approved', label: '7. Sur mesure validé' },
+  { key: 'custom_replied', label: '8. Sur mesure — réponse' },
+  { key: 'invoice', label: '9. Facture officielle' },
 ] as const;
 
 let subject: string;
@@ -36,9 +41,21 @@ if (template === 'payment_confirmed') {
     lang,
     customerName: 'Camille Laurent',
     orderNumber: 'NF-2026-0042',
-    items: ['Souffle Boréal · Format rond Ø 80 cm'],
-    totalCents: 240000,
+    items: ['Gaïa Ronde Ø 80 cm — Écume & Or'],
+    totalCents: 131100,
     siteUrl,
+    assetBaseUrl,
+  });
+  subject = res.subject;
+  html = res.html;
+} else if (template === 'preparing') {
+  const res = renderPreparingEmail({
+    lang,
+    customerName: 'Camille Laurent',
+    orderNumber: 'NF-2026-0042',
+    items: ['Gaïa Ronde Ø 80 cm — Écume & Or'],
+    siteUrl,
+    assetBaseUrl,
   });
   subject = res.subject;
   html = res.html;
@@ -47,10 +64,22 @@ if (template === 'payment_confirmed') {
     lang,
     customerName: 'Camille Laurent',
     orderNumber: 'NF-2026-0042',
-    items: ['Souffle Boréal · Format rond Ø 80 cm'],
-    carrier: 'DHL Express Assuré',
-    trackingNumber: 'DHL-8945120042FR',
+    items: ['Gaïa Ronde Ø 80 cm — Écume & Or'],
+    carrier: 'Chronopost Assuré',
+    trackingNumber: 'XY894512004FR',
     siteUrl,
+    assetBaseUrl,
+  });
+  subject = res.subject;
+  html = res.html;
+} else if (template === 'delivered') {
+  const res = renderDeliveredEmail({
+    lang,
+    customerName: 'Camille Laurent',
+    orderNumber: 'NF-2026-0042',
+    items: ['Gaïa Ronde Ø 80 cm — Écume & Or'],
+    siteUrl,
+    assetBaseUrl,
   });
   subject = res.subject;
   html = res.html;
@@ -59,9 +88,10 @@ if (template === 'payment_confirmed') {
     lang,
     customerName: 'Camille Laurent',
     orderNumber: 'NF-2026-0042',
-    items: ['Souffle Boréal · Format rond Ø 80 cm'],
-    status: 'preparing',
+    items: ['Gaïa Ronde Ø 80 cm — Écume & Or'],
+    status: 'awaiting_transfer',
     siteUrl,
+    assetBaseUrl,
   });
   subject = res.subject;
   html = res.html;
@@ -73,33 +103,41 @@ if (template === 'payment_confirmed') {
     lang,
     status: st,
     artistReply:
-      'Votre projet sur mesure s’accorde parfaitement avec la lumière naturelle de votre salon. Les nuances bleu glacier et la feuille d’or réagiront magnifiquement au fil de la journée.',
+      lang === 'fr'
+        ? 'Votre projet sur mesure s’accorde merveilleusement avec la lumière naturelle de votre salon. Les nuances bleu glacier et la feuille d’or vibreront doucement au fil de la journée.'
+        : 'Your bespoke project harmonizes wonderfully with the natural light in your living room. The glacier-blue pigments and gold leaf will gently shift throughout the day.',
     shape: 'rond',
     variantName: 'Écume & Or',
     dimensions: 'Ø 100 cm',
     room: 'Salon principal, au-dessus du canapé',
     naturalLight: 'Grande baie vitrée plein sud',
     desiredColors: 'Bleu glacier, turquoise profond et feuille d’or',
-    specialRequests: 'Système d’accroche invisible souhaité',
+    specialRequests: 'Dédicace personnelle au dos de la toile',
     siteUrl,
+    assetBaseUrl,
   });
 } else if (template === 'invoice') {
-  subject = 'Facture F-2026-0042 — Nathalie Falck (Commande NF-2026-0042)';
+  subject =
+    lang === 'fr'
+      ? 'Facture F-2026-0042 — Nathalie Falck (Commande NF-2026-0042)'
+      : 'Invoice F-2026-0042 — Nathalie Falck (Order NF-2026-0042)';
   html = renderInvoiceHtml({
+    lang,
+    assetBaseUrl,
     invoiceNumber: 'F-2026-0042',
     orderNumber: 'NF-2026-0042',
-    issuedAtIso: '2026-12-09T12:00:00Z',
+    issuedAtIso: '2026-12-14T10:00:00Z',
     customerName: 'Camille Laurent',
     customerEmail: 'camille@exemple.fr',
     shippingAddress: '12 Rue des Orfèvres',
     shippingPostalCode: '67000',
     shippingCity: 'Strasbourg',
     shippingCountry: 'FR',
-    items: [{ title: 'Souffle Boréal · Format rond Ø 80 cm', priceCents: 240000 }],
+    items: [{ title: 'Gaïa Ronde Ø 80 cm — Écume & Or', priceCents: 131100 }],
     shippingCents: 0,
-    subtotalHtCents: 227488,
-    vatCents: 12512,
-    totalTtcCents: 240000,
+    subtotalHtCents: 124265,
+    vatCents: 6835,
+    totalTtcCents: 131100,
     vatRateBp: 550,
     seller: {
       legalName: 'Nathalie Falck — Entrepreneur individuel (Artiste-Auteur, APE 90.03A)',
@@ -114,45 +152,47 @@ if (template === 'payment_confirmed') {
     lang,
     customerName: 'Camille Laurent',
     orderNumber: 'NF-2026-0042',
-    items: ['Souffle Boréal · Format rond Ø 80 cm'],
+    items: ['Gaïa Ronde Ø 80 cm — Écume & Or'],
+    totalCents: 131100,
     paymentMethod: 'transfer',
     accessCode: 'K7M9-P2XQ-4R8V',
     siteUrl,
+    assetBaseUrl,
   });
   subject = res.subject;
   html = res.html;
 }
 ---
 
-<Admin title="Aperçu des trames d’emails" activeNav="emails">
+<Admin title="Aperçu des trames d’emails (Resend)" activeNav="emails">
   <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
     <p class="text-sm font-light" style="color: var(--color-slate);">
-      Visualisez en un clic chaque trame d’email automatique envoyée aux clients dans les 7 langues.
+      Expédiés depuis <code>noreply@nathaliefalck.fr</code> avec copie CCI systématique vers l’email de Nathalie. Français pour les clients FR, Anglais par défaut à l’international.
     </p>
     <a href="/admin/emails" class="text-xs underline" style="color: var(--color-slate);">
       ← Retour aux emails envoyés
     </a>
   </div>
 
-  <!-- Sélecteur de langue -->
+  <!-- Sélecteur de langue (FR / EN) -->
   <div class="mb-4 flex flex-wrap items-center gap-2">
     <span class="text-xs uppercase tracking-wider" style="color: var(--color-slate-muted);">Langue :</span>
-    {SUPPORTED_LANGS.map((l) => (
+    {(['fr', 'en'] as const).map((l) => (
       <a
         href={`/admin/emails/preview?template=${template}&lang=${l}`}
-        class="border px-3 py-1 text-xs uppercase tracking-wider"
+        class="border px-3.5 py-1.5 text-xs uppercase tracking-wider"
         style={
           lang === l
             ? 'background: var(--btn-primary-bg); color: var(--btn-primary-ink); border-color: var(--btn-primary-bg);'
             : 'border-color: var(--color-border-strong); color: var(--color-slate);'
         }
       >
-        {l === 'zh' ? 'ZH (中文)' : l}
+        {l === 'fr' ? 'Français (FR)' : 'English (International)'}
       </a>
     ))}
   </div>
 
-  <!-- Sélecteur de trame -->
+  <!-- Sélecteur de trame sur toute la chaîne de valeur -->
   <div class="mb-6 flex flex-wrap gap-2">
     {TEMPLATES.map((tpl) => (
       <a
@@ -171,12 +211,13 @@ if (template === 'payment_confirmed') {
 
   <div class="border" style="background: var(--color-surface); border-color: var(--color-border-strong);">
     <div class="border-b px-5 py-3 text-xs" style="border-color: var(--color-border); color: var(--color-slate);">
+      <strong>De :</strong> Atelier Nathalie Falck &lt;noreply@nathaliefalck.fr&gt; &nbsp;·&nbsp;
       <strong>Objet :</strong> <span style="color: var(--color-ink);">{subject}</span>
     </div>
     <iframe
       title="Aperçu HTML de l’email"
       srcdoc={html}
-      class="h-[720px] w-full bg-[#f4f2ee]"
+      class="h-[760px] w-full bg-[#f4f1ea]"
       sandbox="allow-same-origin"
     ></iframe>
   </div>

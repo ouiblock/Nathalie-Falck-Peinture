@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { recordAdminAudit } from '@/lib/audit';
 import { getOrderDetail } from '@/lib/db';
-import { logEmailAttempt, ResendMailProvider } from '@/lib/mail/resend';
+import { createAtelierMailProvider, logEmailAttempt } from '@/lib/mail/resend';
 import { renderShipmentEmail } from '@/lib/mail/templates/gallery-emails';
 import { canTransitionOrderStatus, shipmentInputSchema } from '@/lib/schemas';
 
@@ -40,10 +40,7 @@ export const POST: APIRoute = async ({ params, request, locals, redirect }) => {
     env.DB.prepare('UPDATE orders SET status = ?2, updated_at = ?3 WHERE id = ?1').bind(id, 'shipped', now),
   ]);
 
-  const mailProvider = new ResendMailProvider({
-    apiKey: env.RESEND_API_KEY,
-    from: env.MAIL_FROM ?? 'Nathalie Falck <atelier@nathaliefalck.fr>',
-  });
+  const mailProvider = await createAtelierMailProvider(env.DB, env);
   const rendered = renderShipmentEmail({
     lang: detail.order.client_lang,
     customerName: detail.order.customer_name,
@@ -51,7 +48,7 @@ export const POST: APIRoute = async ({ params, request, locals, redirect }) => {
     items: detail.items.map((i) => i.title_snapshot),
     carrier: parsed.data.carrier,
     trackingNumber: parsed.data.tracking_number,
-    siteUrl: env.SITE_URL ?? 'https://nathaliefalck.fr',
+    siteUrl: env.SITE_URL ?? 'https://www.nathaliefalck.fr',
   });
   const subject = rendered.subject;
   const result = await mailProvider.send({
@@ -60,7 +57,6 @@ export const POST: APIRoute = async ({ params, request, locals, redirect }) => {
     html: rendered.html,
     text: rendered.text,
     template: 'shipped',
-    replyTo: env.ARTIST_EMAIL,
   });
 
   await logEmailAttempt(env.DB, {

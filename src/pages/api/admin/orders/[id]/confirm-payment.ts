@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { recordAdminAudit } from '@/lib/audit';
 import { getOrderDetail } from '@/lib/db';
-import { logEmailAttempt, ResendMailProvider } from '@/lib/mail/resend';
+import { createAtelierMailProvider, logEmailAttempt } from '@/lib/mail/resend';
 import { renderPaymentConfirmedEmail } from '@/lib/mail/templates/gallery-emails';
 
 export const POST: APIRoute = async ({ params, locals, redirect }) => {
@@ -29,17 +29,14 @@ export const POST: APIRoute = async ({ params, locals, redirect }) => {
   ];
   await env.DB.batch(statements);
 
-  const mailProvider = new ResendMailProvider({
-    apiKey: env.RESEND_API_KEY,
-    from: env.MAIL_FROM ?? 'Nathalie Falck <atelier@nathaliefalck.fr>',
-  });
+  const mailProvider = await createAtelierMailProvider(env.DB, env);
   const rendered = renderPaymentConfirmedEmail({
     lang: order.client_lang,
     customerName: order.customer_name,
     orderNumber: order.number,
     items: items.map((i) => i.title_snapshot),
     totalCents: order.total_cents,
-    siteUrl: env.SITE_URL ?? 'https://nathaliefalck.fr',
+    siteUrl: env.SITE_URL ?? 'https://www.nathaliefalck.fr',
   });
   const subject = rendered.subject;
   const result = await mailProvider.send({
@@ -48,7 +45,6 @@ export const POST: APIRoute = async ({ params, locals, redirect }) => {
     html: rendered.html,
     text: rendered.text,
     template: 'payment_received',
-    replyTo: env.ARTIST_EMAIL,
   });
 
   await logEmailAttempt(env.DB, {

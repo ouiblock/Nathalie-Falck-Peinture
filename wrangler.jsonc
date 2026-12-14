@@ -12,8 +12,8 @@
   },
   "vars": {
     "ENVIRONMENT": "production",
-    "SITE_URL": "https://nathaliefalck.fr",
-    "MAIL_FROM": "atelier@nathaliefalck.fr"
+    "SITE_URL": "https://www.nathaliefalck.fr",
+    "MAIL_FROM": "Atelier Nathalie Falck <noreply@nathaliefalck.fr>"
   },
   "d1_databases": [
     {
@@ -47,7 +47,7 @@
       "vars": {
         "ENVIRONMENT": "preview",
         "SITE_URL": "https://preview.nathaliefalck.fr",
-        "MAIL_FROM": "atelier@nathaliefalck.fr"
+        "MAIL_FROM": "Atelier Nathalie Falck <noreply@nathaliefalck.fr>"
       },
       "d1_databases": [
         {
@@ -67,8 +67,8 @@
     "production": {
       "vars": {
         "ENVIRONMENT": "production",
-        "SITE_URL": "https://nathaliefalck.fr",
-        "MAIL_FROM": "atelier@nathaliefalck.fr"
+        "SITE_URL": "https://www.nathaliefalck.fr",
+        "MAIL_FROM": "Atelier Nathalie Falck <noreply@nathaliefalck.fr>"
       },
       "d1_databases": [
         {

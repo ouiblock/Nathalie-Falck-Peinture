@@ -1,13 +1,32 @@
 import type { MailProvider, SendMailInput, SendMailResult } from './provider';
 
+export const DEFAULT_MAIL_FROM = 'Atelier Nathalie Falck <noreply@nathaliefalck.fr>';
+
+export function normalizeMailFrom(raw?: string | null): string {
+  const trimmed = String(raw ?? '').trim();
+  if (!trimmed) return DEFAULT_MAIL_FROM;
+  if (trimmed.includes('<')) return trimmed;
+  return `Atelier Nathalie Falck <${trimmed}>`;
+}
+
 export class ResendMailProvider implements MailProvider {
   private readonly apiKey: string | undefined;
   private readonly from: string;
+  private readonly defaultBcc: string | undefined;
+  private readonly defaultReplyTo: string | undefined;
   private readonly fetchImpl: typeof fetch;
 
-  constructor(options: { apiKey?: string; from: string; fetchImpl?: typeof fetch }) {
+  constructor(options: {
+    apiKey?: string;
+    from: string;
+    defaultBcc?: string;
+    defaultReplyTo?: string;
+    fetchImpl?: typeof fetch;
+  }) {
     this.apiKey = options.apiKey;
     this.from = options.from;
+    this.defaultBcc = options.defaultBcc?.trim() || undefined;
+    this.defaultReplyTo = options.defaultReplyTo?.trim() || undefined;
     this.fetchImpl = options.fetchImpl ?? ((...args) => globalThis.fetch(...args));
   }
 
@@ -20,6 +39,19 @@ export class ResendMailProvider implements MailProvider {
       };
     }
 
+    const toLower = input.to.trim().toLowerCase();
+    const rawBcc = input.bcc !== undefined
+      ? (Array.isArray(input.bcc) ? input.bcc : [input.bcc])
+      : (this.defaultBcc ? [this.defaultBcc] : []);
+    const bccList = Array.from(
+      new Set(
+        rawBcc
+          .map((e) => e.trim())
+          .filter((e) => e.length > 3 && e.toLowerCase() !== toLower)
+      )
+    );
+    const replyTo = (input.replyTo ?? this.defaultReplyTo)?.trim();
+
     const doFetch = this.fetchImpl;
     const res = await doFetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -30,10 +62,11 @@ export class ResendMailProvider implements MailProvider {
       body: JSON.stringify({
         from: this.from,
         to: [input.to],
+        ...(bccList.length > 0 ? { bcc: bccList } : {}),
         subject: input.subject,
         html: input.html,
         text: input.text,
-        ...(input.replyTo ? { reply_to: input.replyTo } : {}),
+        ...(replyTo ? { reply_to: replyTo } : {}),
       }),
     });
 
@@ -53,6 +86,32 @@ export class ResendMailProvider implements MailProvider {
       status: 'sent',
     };
   }
+}
+
+export async function resolveArtistCopyEmail(
+  db: D1Database,
+  envObj: { MAIL_BCC?: string; ARTIST_EMAIL?: string }
+): Promise<string | undefined> {
+  if (envObj.MAIL_BCC?.trim()) return envObj.MAIL_BCC.trim();
+  const row = await db
+    .prepare("SELECT value FROM settings WHERE key = 'artist_email' LIMIT 1")
+    .first<{ value: string }>()
+    .catch(() => null);
+  const candidate = row?.value?.trim() || envObj.ARTIST_EMAIL?.trim();
+  return candidate || undefined;
+}
+
+export async function createAtelierMailProvider(
+  db: D1Database,
+  envObj: { RESEND_API_KEY?: string; MAIL_FROM?: string; MAIL_BCC?: string; ARTIST_EMAIL?: string }
+): Promise<ResendMailProvider> {
+  const artistEmail = await resolveArtistCopyEmail(db, envObj);
+  return new ResendMailProvider({
+    apiKey: envObj.RESEND_API_KEY,
+    from: normalizeMailFrom(envObj.MAIL_FROM),
+    defaultBcc: artistEmail,
+    defaultReplyTo: artistEmail,
+  });
 }
 
 export async function logEmailAttempt(

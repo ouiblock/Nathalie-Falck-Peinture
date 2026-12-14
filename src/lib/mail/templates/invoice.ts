@@ -1,6 +1,15 @@
 import { formatEurCents } from '@/lib/invoice';
+import {
+  ARTIST_PHONE_DISPLAY,
+  ARTIST_PHONE_HREF,
+  ARTIST_WEBSITE_DISPLAY,
+  ARTIST_WEBSITE_URL,
+  resolveEmailLang,
+} from './gallery-emails';
 
 export interface InvoiceTemplateData {
+  lang?: string;
+  assetBaseUrl?: string;
   invoiceNumber: string;
   orderNumber: string;
   issuedAtIso: string;
@@ -35,7 +44,10 @@ export function escapeHtml(str: string): string {
 }
 
 export function renderInvoiceHtml(data: InvoiceTemplateData): string {
-  const issuedDate = new Date(data.issuedAtIso).toLocaleDateString('fr-FR', {
+  const lang = resolveEmailLang(data.lang);
+  const assetBase = (data.assetBaseUrl ?? ARTIST_WEBSITE_URL).replace(/\/$/, '');
+  const sigUrl = `${assetBase}/mail/signature-nathalie-falck.png`;
+  const issuedDate = new Date(data.issuedAtIso).toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-US', {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
@@ -132,7 +144,22 @@ export function renderInvoiceHtml(data: InvoiceTemplateData): string {
       </tr>
     </table>
 
-    <p style="margin:32px 0 0;padding-top:16px;border-top:1px solid rgba(62,74,89,0.14);font-size:11px;color:#5C6978;line-height:1.6;">
+    <table style="width:100%;border-collapse:collapse;margin-top:28px;padding-top:18px;border-top:1px solid rgba(62,74,89,0.14);">
+      <tr>
+        <td style="padding-top:18px;vertical-align:bottom;">
+          <p style="margin:0 0 6px;font-family:Georgia,serif;font-style:italic;font-size:14px;color:#57534E;">
+            ${lang === 'fr' ? 'Avec toute ma bienveillance,' : 'With warmth and gratitude,'}
+          </p>
+          <img src="${escapeHtml(sigUrl)}" alt="Nathalie Falck" width="168" style="display:block;width:168px;height:auto;border:0;" />
+        </td>
+        <td style="padding-top:18px;text-align:right;vertical-align:bottom;font-size:12px;color:#5C6978;line-height:1.6;">
+          <a href="${ARTIST_PHONE_HREF}" style="color:#8F6F22;text-decoration:none;font-weight:600;">${ARTIST_PHONE_DISPLAY}</a><br/>
+          <a href="${ARTIST_WEBSITE_URL}" style="color:#8F6F22;text-decoration:underline;">${ARTIST_WEBSITE_DISPLAY}</a>
+        </td>
+      </tr>
+    </table>
+
+    <p style="margin:24px 0 0;padding-top:14px;border-top:1px solid rgba(62,74,89,0.12);font-size:11px;color:#5C6978;line-height:1.6;">
       Œuvre originale créée par l’artiste-auteur (code APE 90.03A). Conformément aux articles L. 111-1 et L. 111-3 du Code de la propriété intellectuelle, la cession du support matériel n’emporte pas cession des droits de reproduction ou de représentation.
     </p>
   </div>
@@ -157,6 +184,7 @@ export function renderInvoiceText(data: InvoiceTemplateData): string {
     '',
     `${data.seller.legalName} — ${data.seller.address}`,
     `SIREN ${data.seller.siren} — TVA ${data.seller.vatNumber}`,
+    `Tél. : ${ARTIST_PHONE_DISPLAY} · ${ARTIST_WEBSITE_DISPLAY}`,
   ];
   return lines.join('\n');
 }

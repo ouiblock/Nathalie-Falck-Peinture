@@ -3,7 +3,8 @@ import { env } from 'cloudflare:workers';
 import { recordAdminAudit } from '@/lib/audit';
 import { getOrderDetail, getSettingsMap } from '@/lib/db';
 import { computeInvoiceTotals } from '@/lib/invoice';
-import { logEmailAttempt, ResendMailProvider } from '@/lib/mail/resend';
+import { createAtelierMailProvider, logEmailAttempt } from '@/lib/mail/resend';
+import { resolveEmailLang } from '@/lib/mail/templates/gallery-emails';
 import { renderInvoiceHtml, renderInvoiceText } from '@/lib/mail/templates/invoice';
 
 export const POST: APIRoute = async ({ params, locals, redirect }) => {
@@ -22,10 +23,7 @@ export const POST: APIRoute = async ({ params, locals, redirect }) => {
     vatNumber: settings.legal_vat ?? 'FR90429502446',
   };
 
-  const mailProvider = new ResendMailProvider({
-    apiKey: env.RESEND_API_KEY,
-    from: env.MAIL_FROM ?? 'Nathalie Falck <atelier@nathaliefalck.fr>',
-  });
+  const mailProvider = await createAtelierMailProvider(env.DB, env);
 
   const existing = detail.invoices[0];
   let invoiceId: string;
@@ -88,7 +86,10 @@ export const POST: APIRoute = async ({ params, locals, redirect }) => {
     invoiceNumber = created.number;
   }
 
+  const emailLang = resolveEmailLang(detail.order.client_lang);
   const templateData = {
+    lang: emailLang,
+    assetBaseUrl: env.SITE_URL ?? 'https://www.nathaliefalck.fr',
     invoiceNumber,
     orderNumber: detail.order.number,
     issuedAtIso,
@@ -118,14 +119,16 @@ export const POST: APIRoute = async ({ params, locals, redirect }) => {
     await env.DB.prepare('UPDATE invoices SET r2_key = ?2 WHERE id = ?1').bind(invoiceId, r2Key).run();
   }
 
-  const subject = `Facture ${invoiceNumber} — Nathalie Falck (Commande ${detail.order.number})`;
+  const subject =
+    emailLang === 'fr'
+      ? `Facture ${invoiceNumber} — Nathalie Falck (Commande ${detail.order.number})`
+      : `Invoice ${invoiceNumber} — Nathalie Falck (Order ${detail.order.number})`;
   const mailResult = await mailProvider.send({
     to: detail.order.customer_email,
     subject,
     html,
     text,
     template: 'invoice',
-    replyTo: settings.artist_email ?? env.ARTIST_EMAIL,
   });
 
   if (mailResult.status === 'sent') {

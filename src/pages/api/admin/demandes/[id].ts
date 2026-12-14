@@ -1,8 +1,7 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { recordAdminAudit } from '@/lib/audit';
-import { getSettingsMap } from '@/lib/db';
-import { logEmailAttempt, ResendMailProvider } from '@/lib/mail/resend';
+import { createAtelierMailProvider, logEmailAttempt } from '@/lib/mail/resend';
 import {
   getCustomRequestEmailSubject,
   renderCustomRequestEmailHtml,
@@ -63,8 +62,7 @@ export const POST: APIRoute = async ({ params, request, locals, redirect }) => {
   const rawLang = (row.client_lang ?? 'fr') as SupportedLang;
   const clientLang: SupportedLang = SUPPORTED_LANGS.includes(rawLang) ? rawLang : 'fr';
 
-  const settings = await getSettingsMap(env.DB);
-  const siteUrl = (env.SITE_URL ?? 'https://nathaliefalck.fr').replace(/\/$/, '');
+  const siteUrl = (env.SITE_URL ?? 'https://www.nathaliefalck.fr').replace(/\/$/, '');
   const emailData = {
     clientName: row.client_name,
     lang: clientLang,
@@ -80,10 +78,7 @@ export const POST: APIRoute = async ({ params, request, locals, redirect }) => {
     siteUrl,
   };
 
-  const mailProvider = new ResendMailProvider({
-    apiKey: env.RESEND_API_KEY,
-    from: env.MAIL_FROM ?? 'Nathalie Falck <atelier@nathaliefalck.fr>',
-  });
+  const mailProvider = await createAtelierMailProvider(env.DB, env);
 
   const subject = getCustomRequestEmailSubject(status, clientLang);
 
@@ -93,7 +88,6 @@ export const POST: APIRoute = async ({ params, request, locals, redirect }) => {
     subject,
     html: renderCustomRequestEmailHtml(emailData),
     text: renderCustomRequestEmailText(emailData),
-    replyTo: settings.artist_email ?? env.ARTIST_EMAIL,
   });
 
   await logEmailAttempt(env.DB, {

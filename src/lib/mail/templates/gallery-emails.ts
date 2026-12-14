@@ -1,5 +1,12 @@
-import { SUPPORTED_LANGS, type SupportedLang } from '@/lib/i18n/translations';
 import { formatEurCents } from '@/lib/invoice';
+
+export type EmailLang = 'fr' | 'en';
+
+export const ARTIST_PHONE_DISPLAY = '+33 6 62 11 41 47';
+export const ARTIST_PHONE_HREF = 'tel:+33662114147';
+export const ARTIST_WEBSITE_DISPLAY = 'www.nathaliefalck.fr';
+export const ARTIST_WEBSITE_URL = 'https://www.nathaliefalck.fr';
+export const ARTIST_ADDRESS = '19 Boulevard de Nancy · 67000 Strasbourg, France';
 
 function esc(value: string): string {
   return value
@@ -10,15 +17,21 @@ function esc(value: string): string {
     .replaceAll("'", '&#39;');
 }
 
-export function normalizeLang(raw?: string | null): SupportedLang {
-  const code = String(raw ?? 'fr').toLowerCase().slice(0, 2) as SupportedLang;
-  return SUPPORTED_LANGS.includes(code) ? code : 'fr';
+/**
+ * French if the customer is French ('fr'), otherwise English by default.
+ */
+export function resolveEmailLang(raw?: string | null): EmailLang {
+  const code = String(raw ?? 'fr').trim().toLowerCase().slice(0, 2);
+  return code === 'fr' ? 'fr' : 'en';
 }
+
+export const normalizeLang = resolveEmailLang;
 
 interface GalleryStrings {
   studioTag: string;
   greeting: (name: string) => string;
   worksLabel: string;
+  orderNumberLabel: string;
   totalLabel: string;
   paymentLabel: string;
   payTransfer: string;
@@ -29,472 +42,468 @@ interface GalleryStrings {
   trackLink: string;
   carrierLabel: string;
   trackingNumberLabel: string;
+  signOff: string;
+  artistRole: string;
+  phoneLabel: string;
+  websiteLabel: string;
   replyHint: string;
-  visitGallery: string;
-  created: { subject: (n: string) => string; badge: string; headline: string; intro: (n: string) => string; closing: string };
-  paid: { subject: (n: string) => string; badge: string; headline: string; intro: (n: string) => string; closing: string };
-  shipped: { subject: (n: string) => string; badge: string; headline: string; intro: (n: string) => string; closing: string };
-  statusUpdate: { subject: (n: string, s: string) => string; badge: string; headline: string; intro: (n: string) => string; closing: string };
+  steps: [string, string, string, string, string];
+  created: {
+    subject: (n: string) => string;
+    badge: string;
+    headline: string;
+    intro: (n: string) => string;
+    detail: string;
+    closing: string;
+  };
+  paid: {
+    subject: (n: string) => string;
+    badge: string;
+    headline: string;
+    intro: (n: string) => string;
+    detail: string;
+    closing: string;
+  };
+  preparing: {
+    subject: (n: string) => string;
+    badge: string;
+    headline: string;
+    intro: (n: string) => string;
+    detail: string;
+    closing: string;
+  };
+  shipped: {
+    subject: (n: string) => string;
+    badge: string;
+    headline: string;
+    intro: (n: string) => string;
+    detail: string;
+    closing: string;
+  };
+  delivered: {
+    subject: (n: string) => string;
+    badge: string;
+    headline: string;
+    intro: (n: string) => string;
+    careTitle: string;
+    careText: string;
+    closing: string;
+  };
+  statusUpdate: {
+    subject: (n: string, s: string) => string;
+    badge: string;
+    headline: string;
+    intro: (n: string) => string;
+    closing: string;
+  };
   statuses: Record<string, string>;
+  statusNotes: Record<string, string>;
 }
 
-const STRINGS: Record<SupportedLang, GalleryStrings> = {
+const STRINGS: Record<EmailLang, GalleryStrings> = {
   fr: {
-    studioTag: 'Atelier Nathalie Falck · Strasbourg',
+    studioTag: 'ATELIER NATHALIE FALCK · STRASBOURG',
     greeting: (n) => (n ? `Bonjour ${n},` : 'Bonjour,'),
-    worksLabel: 'Œuvres concernées',
+    worksLabel: 'Œuvre(s)',
+    orderNumberLabel: 'Référence',
     totalLabel: 'Montant TTC',
     paymentLabel: 'Mode de règlement',
     payTransfer: 'Virement bancaire (100 % à la commande)',
     payPaypal: 'PayPal (100 % à la commande)',
     payStripe: 'Carte bancaire',
     codeTitle: 'Votre code personnel de suivi sécurisé',
-    codeHint: 'Conservez ce code précieusement : il vous permet de consulter à tout moment l’avancement de votre commande sans créer de compte.',
-    trackLink: 'Suivre ma commande',
+    codeHint:
+      'Conservez ce code précieusement : il vous permet de suivre chaque étape de votre commande en toute sérénité, sans créer de compte.',
+    trackLink: 'Suivre ma commande en ligne',
     carrierLabel: 'Transporteur',
     trackingNumberLabel: 'Numéro de suivi',
-    replyHint: 'Vous pouvez répondre directement à cet email pour échanger avec Nathalie.',
-    visitGallery: 'Visiter la galerie',
+    signOff: 'Avec toute ma bienveillance et ma gratitude,',
+    artistRole: 'Artiste peintre · Pièces uniques & œuvres vibratoires',
+    phoneLabel: 'Téléphone / WhatsApp',
+    websiteLabel: 'Site officiel',
+    replyHint:
+      'Vous pouvez répondre directement à cet email ou me contacter par téléphone pour toute question.',
+    steps: ['Commande', 'Règlement', 'Atelier', 'Expédition', 'Livraison'],
     created: {
-      subject: (n) => `Confirmation de votre commande ${n} — Atelier Nathalie Falck`,
-      badge: 'Commande enregistrée',
-      headline: 'Votre commande est enregistrée',
-      intro: (n) => `Votre demande de commande ${n} a bien été enregistrée auprès de l’atelier de Nathalie Falck.`,
-      closing: 'Nathalie vous recontactera personnellement sous 48 h avec les modalités de règlement et le calendrier précis.',
+      subject: (n) => `Merci pour votre commande ${n} — Atelier Nathalie Falck`,
+      badge: 'Étape 1 · Commande enregistrée',
+      headline: 'Merci infiniment pour votre confiance',
+      intro: (n) =>
+        `Votre commande ${n} a bien été enregistrée à l’atelier. Je suis profondément touchée que vous ayez choisi d’accueillir l’une de mes œuvres dans votre espace.`,
+      detail:
+        'Je reviens personnellement vers vous sous 48 h pour vous transmettre les coordonnées de règlement ainsi que le calendrier précis de préparation ou de création.',
+      closing:
+        'Chaque toile est une pièce unique réalisée à la main, accompagnée de son certificat d’authenticité signé.',
     },
     paid: {
-      subject: (n) => `Paiement confirmé — Commande ${n}`,
-      badge: 'Règlement confirmé',
+      subject: (n) => `Votre règlement est confirmé — Commande ${n}`,
+      badge: 'Étape 2 · Paiement confirmé',
       headline: 'Votre règlement a bien été reçu',
-      intro: (n) => `Nous vous confirmons la bonne réception de votre règlement pour la commande ${n}.`,
-      closing: 'Votre œuvre est désormais officiellement réservée / en cours de préparation à l’atelier avec son certificat d’authenticité signé.',
+      intro: (n) =>
+        `Je vous confirme avec joie la bonne réception de votre règlement pour la commande ${n}.`,
+      detail:
+        'Votre œuvre vous est désormais officiellement réservée et entre dans sa phase de préparation (ou de création sur mesure) à l’atelier de Strasbourg.',
+      closing:
+        'Je vous tiendrai informé(e) à chaque nouvelle étape, de la préparation de l’emballage jusqu’au départ de votre toile.',
+    },
+    preparing: {
+      subject: (n) => `Votre œuvre est en préparation à l’atelier — Commande ${n}`,
+      badge: 'Étape 3 · Préparation à l’atelier',
+      headline: 'Votre toile se prépare pour son voyage',
+      intro: (n) =>
+        `Je prends actuellement grand soin de préparer votre commande ${n} à l’atelier.`,
+      detail:
+        'Dernières vérifications sous la lumière du jour, rédaction et signature à la main de votre certificat d’authenticité, puis confection d’un emballage sur mesure haute protection pour préserver chaque relief.',
+      closing:
+        'Vous recevrez un nouvel email avec votre numéro de suivi dès sa remise au transporteur.',
     },
     shipped: {
-      subject: (n) => `Votre œuvre est expédiée — Commande ${n}`,
-      badge: 'Expédiée avec assurance',
-      headline: 'Votre œuvre est en route',
-      intro: (n) => `Votre commande ${n} a été emballée sur mesure à l’atelier et confiée au transporteur.`,
-      closing: 'Nous vous souhaitons une très belle découverte lors de la réception.',
+      subject: (n) => `Votre œuvre est en route — Commande ${n}`,
+      badge: 'Étape 4 · Expédiée avec assurance',
+      headline: 'Votre toile vient de quitter l’atelier',
+      intro: (n) =>
+        `Quelle joie de vous annoncer que votre commande ${n} a été emballée avec le plus grand soin et confiée au transporteur avec assurance.`,
+      detail:
+        'À la réception, prenez simplement un moment calme pour ouvrir le colis délicatement en évitant tout objet tranchant près de la toile.',
+      closing:
+        'Je vous souhaite une merveilleuse rencontre avec votre œuvre lors de son ouverture.',
+    },
+    delivered: {
+      subject: (n) => `Votre œuvre est bien arrivée — Commande ${n}`,
+      badge: 'Étape 5 · Livrée',
+      headline: 'Belle installation dans votre espace',
+      intro: (n) =>
+        `Votre commande ${n} est désormais arrivée chez vous. J’espère de tout cœur que cette toile vous apporte autant de lumière, de paix et d’harmonie que j’ai eu de joie à la créer.`,
+      careTitle: 'Prendre soin de votre toile',
+      careText:
+        'Dépoussiérez délicatement les reliefs à l’aide d’un chiffon doux et sec, sans produit chimique, et privilégiez une lumière naturelle indirecte afin de préserver tout l’éclat des pigments et de la feuille d’or.',
+      closing:
+        'Si le cœur vous en dit, je serais ravie de recevoir une photo de l’œuvre une fois installée chez vous !',
     },
     statusUpdate: {
-      subject: (n, s) => `Commande ${n} — ${s}`,
+      subject: (n, s) => `Commande ${n} — ${s} · Atelier Nathalie Falck`,
       badge: 'Suivi de commande',
-      headline: 'Mise à jour de votre commande',
-      intro: (n) => `Le statut de votre commande ${n} vient d’être mis à jour par l’atelier.`,
-      closing: 'Nathalie reste à votre écoute pour toute question.',
+      headline: 'Nouvelle étape pour votre commande',
+      intro: (n) =>
+        `Je vous informe que le statut de votre commande ${n} vient d’être mis à jour à l’atelier.`,
+      closing: 'Je reste bien entendu à votre entière disposition si vous avez la moindre question.',
     },
     statuses: {
-      pending_payment: 'Paiement en cours',
-      awaiting_transfer: 'Virement attendu',
-      payment_mismatch: 'Vérification du règlement',
-      paid: 'Payée',
+      pending_payment: 'Paiement en attente',
+      awaiting_transfer: 'En attente de votre virement',
+      payment_mismatch: 'Vérification du règlement en cours',
+      paid: 'Règlement confirmé',
       preparing: 'En préparation à l’atelier',
-      shipped: 'Expédiée',
+      shipped: 'Expédiée avec assurance',
       delivered: 'Livrée',
-      completed: 'Terminée',
-      cancelled: 'Annulée',
-      refunded: 'Remboursée',
+      completed: 'Commande clôturée',
+      cancelled: 'Commande annulée',
+      refunded: 'Commande remboursée',
+    },
+    statusNotes: {
+      awaiting_transfer:
+        'Votre œuvre reste réservée le temps de la réception de votre virement bancaire. Dès réception, je vous enverrai la confirmation immédiatement.',
+      completed:
+        'Merci encore chaleureusement pour votre confiance et votre accueil de mon travail.',
+      cancelled:
+        'Votre commande a bien été annulée conformément à nos échanges. N’hésitez pas à me contacter si je peux vous accompagner autrement.',
+      refunded:
+        'Le remboursement de votre commande a bien été enregistré par l’atelier.',
+      payment_mismatch:
+        'Une petite vérification est en cours concernant votre règlement ; je reviens vers vous très rapidement.',
     },
   },
   en: {
-    studioTag: 'Atelier Nathalie Falck · Strasbourg',
-    greeting: (n) => (n ? `Hello ${n},` : 'Hello,'),
-    worksLabel: 'Artworks',
+    studioTag: 'ATELIER NATHALIE FALCK · STRASBOURG, FRANCE',
+    greeting: (n) => (n ? `Dear ${n},` : 'Hello,'),
+    worksLabel: 'Artwork(s)',
+    orderNumberLabel: 'Order reference',
     totalLabel: 'Total (incl. VAT)',
     paymentLabel: 'Payment method',
     payTransfer: 'Bank transfer (100% upon order)',
     payPaypal: 'PayPal (100% upon order)',
     payStripe: 'Card payment',
     codeTitle: 'Your personal secure tracking code',
-    codeHint: 'Keep this code safely: it lets you check your order status and details anytime without creating an account.',
-    trackLink: 'Track my order',
+    codeHint:
+      'Please keep this code safely: it lets you follow every step of your order online at any time, without creating an account.',
+    trackLink: 'Track my order online',
     carrierLabel: 'Carrier',
     trackingNumberLabel: 'Tracking number',
-    replyHint: 'You may reply directly to this email to reach Nathalie.',
-    visitGallery: 'Visit the gallery',
+    signOff: 'With warmth and gratitude,',
+    artistRole: 'Visual artist · One-of-a-kind relief & vibrational paintings',
+    phoneLabel: 'Phone / WhatsApp',
+    websiteLabel: 'Official website',
+    replyHint:
+      'You may reply directly to this email or reach out by phone whenever you have a question.',
+    steps: ['Order', 'Payment', 'Studio', 'Shipped', 'Delivered'],
     created: {
-      subject: (n) => `Order confirmation ${n} — Atelier Nathalie Falck`,
-      badge: 'Order received',
-      headline: 'Your order has been registered',
-      intro: (n) => `Your order ${n} has been registered with Nathalie Falck’s studio.`,
-      closing: 'Nathalie will contact you personally within 48 hours with payment details and schedule.',
+      subject: (n) => `Thank you for your order ${n} — Atelier Nathalie Falck`,
+      badge: 'Step 1 · Order received',
+      headline: 'Thank you warmly for your trust',
+      intro: (n) =>
+        `Your order ${n} has been registered at the studio. I am deeply grateful that you have chosen to welcome one of my artworks into your home.`,
+      detail:
+        'I will personally get back to you within 48 hours with the payment details and the exact preparation or bespoke creation timeline.',
+      closing:
+        'Every canvas is a one-of-a-kind handmade piece, accompanied by its hand-signed certificate of authenticity.',
     },
     paid: {
-      subject: (n) => `Payment confirmed — Order ${n}`,
-      badge: 'Payment confirmed',
+      subject: (n) => `Your payment is confirmed — Order ${n}`,
+      badge: 'Step 2 · Payment confirmed',
       headline: 'Your payment has been received',
-      intro: (n) => `We confirm receipt of your payment for order ${n}.`,
-      closing: 'Your piece is now being prepared at the studio along with its signed certificate of authenticity.',
+      intro: (n) =>
+        `I am delighted to confirm that your payment for order ${n} has been safely received.`,
+      detail:
+        'Your artwork is now officially reserved for you and entering its preparation (or bespoke creation) phase at my studio in Strasbourg.',
+      closing:
+        'I will keep you informed at every milestone, from custom protective packaging all the way to delivery.',
+    },
+    preparing: {
+      subject: (n) => `Your artwork is being prepared in the studio — Order ${n}`,
+      badge: 'Step 3 · Studio preparation',
+      headline: 'Your canvas is getting ready for its journey',
+      intro: (n) =>
+        `I am currently taking great care preparing your order ${n} at the studio.`,
+      detail:
+        'Final inspection in natural daylight, hand-signing your certificate of authenticity, and crafting custom high-protection packaging to keep every relief texture safe.',
+      closing:
+        'You will receive another email with your tracking number as soon as the carrier collects your parcel.',
     },
     shipped: {
-      subject: (n) => `Your artwork has shipped — Order ${n}`,
-      badge: 'Insured shipment',
-      headline: 'Your artwork is on its way',
-      intro: (n) => `Your order ${n} has been custom-packed at the studio and handed over to the carrier.`,
-      closing: 'We hope you enjoy discovering your piece upon arrival.',
+      subject: (n) => `Your artwork is on its way — Order ${n}`,
+      badge: 'Step 4 · Insured shipment',
+      headline: 'Your painting has just left the studio',
+      intro: (n) =>
+        `I am thrilled to let you know that your order ${n} has been custom-packed with utmost care and handed over to our insured carrier.`,
+      detail:
+        'Upon arrival, please take a quiet moment to unpack gently, keeping sharp blades away from the canvas surface.',
+      closing:
+        'I wish you a wonderful first encounter with your artwork when you unbox it.',
+    },
+    delivered: {
+      subject: (n) => `Your artwork has arrived — Order ${n}`,
+      badge: 'Step 5 · Delivered',
+      headline: 'Wishing you joy as you welcome your piece',
+      intro: (n) =>
+        `Your order ${n} has now arrived. I wholeheartedly hope this painting brings as much light, serenity, and harmony to your space as I felt while creating it.`,
+      careTitle: 'Caring for your artwork',
+      careText:
+        'Gently dust the relief texture with a soft dry cloth without cleaning products, and prefer soft natural light away from prolonged harsh direct sun to preserve the pigments and gold leaf.',
+      closing:
+        'If you ever feel like sharing a photo once it is hung in your home, it would truly brighten my day.',
     },
     statusUpdate: {
-      subject: (n, s) => `Order ${n} — ${s}`,
+      subject: (n, s) => `Order ${n} — ${s} · Atelier Nathalie Falck`,
       badge: 'Order update',
-      headline: 'Update on your order',
-      intro: (n) => `The status of your order ${n} has just been updated by the studio.`,
-      closing: 'Nathalie remains at your disposal for any question.',
+      headline: 'An update on your order',
+      intro: (n) =>
+        `This is a gentle note to let you know that the status of your order ${n} has been updated at the studio.`,
+      closing: 'I remain warmly at your disposal for any question.',
     },
     statuses: {
       pending_payment: 'Payment pending',
-      awaiting_transfer: 'Awaiting bank transfer',
+      awaiting_transfer: 'Awaiting your bank transfer',
       payment_mismatch: 'Payment under review',
-      paid: 'Paid',
-      preparing: 'Preparing in studio',
-      shipped: 'Shipped',
+      paid: 'Payment confirmed',
+      preparing: 'Preparing in the studio',
+      shipped: 'Shipped with insurance',
       delivered: 'Delivered',
-      completed: 'Completed',
-      cancelled: 'Cancelled',
-      refunded: 'Refunded',
+      completed: 'Order completed',
+      cancelled: 'Order cancelled',
+      refunded: 'Order refunded',
     },
-  },
-  de: {
-    studioTag: 'Atelier Nathalie Falck · Straßburg',
-    greeting: (n) => (n ? `Guten Tag ${n},` : 'Guten Tag,'),
-    worksLabel: 'Werke',
-    totalLabel: 'Gesamtbetrag (inkl. MwSt.)',
-    paymentLabel: 'Zahlungsart',
-    payTransfer: 'Banküberweisung (100 % bei Bestellung)',
-    payPaypal: 'PayPal (100 % bei Bestellung)',
-    payStripe: 'Kartenzahlung',
-    codeTitle: 'Ihr persönlicher Tracking-Code',
-    codeHint: 'Bewahren Sie diesen Code sicher auf: Damit verfolgen Sie Ihre Bestellung jederzeit ohne Konto.',
-    trackLink: 'Bestellung verfolgen',
-    carrierLabel: 'Versanddienstleister',
-    trackingNumberLabel: 'Sendungsnummer',
-    replyHint: 'Sie können direkt auf diese E-Mail antworten, um Nathalie zu schreiben.',
-    visitGallery: 'Galerie besuchen',
-    created: {
-      subject: (n) => `Bestellbestätigung ${n} — Atelier Nathalie Falck`,
-      badge: 'Bestellung eingegangen',
-      headline: 'Ihre Bestellung wurde registriert',
-      intro: (n) => `Ihre Bestellung ${n} wurde im Atelier von Nathalie Falck aufgenommen.`,
-      closing: 'Nathalie meldet sich innerhalb von 48 Stunden persönlich bei Ihnen.',
-    },
-    paid: {
-      subject: (n) => `Zahlung bestätigt — Bestellung ${n}`,
-      badge: 'Zahlung eingegangen',
-      headline: 'Ihre Zahlung ist eingegangen',
-      intro: (n) => `Wir bestätigen den Zahlungseingang für Ihre Bestellung ${n}.`,
-      closing: 'Ihr Werk wird nun im Atelier mit signiertem Echtheitszertifikat vorbereitet.',
-    },
-    shipped: {
-      subject: (n) => `Ihr Werk wurde versandt — Bestellung ${n}`,
-      badge: 'Versicherter Versand',
-      headline: 'Ihr Werk ist unterwegs',
-      intro: (n) => `Ihre Bestellung ${n} wurde maßgefertigt verpackt und dem Transportdienst übergeben.`,
-      closing: 'Wir wünschen Ihnen viel Freude beim Auspacken.',
-    },
-    statusUpdate: {
-      subject: (n, s) => `Bestellung ${n} — ${s}`,
-      badge: 'Bestellstatus',
-      headline: 'Aktualisierung Ihrer Bestellung',
-      intro: (n) => `Der Status Ihrer Bestellung ${n} wurde vom Atelier aktualisiert.`,
-      closing: 'Bei Fragen steht Ihnen Nathalie gerne zur Verfügung.',
-    },
-    statuses: {
-      pending_payment: 'Zahlung ausstehend',
-      awaiting_transfer: 'Überweisung erwartet',
-      payment_mismatch: 'Zahlungsprüfung',
-      paid: 'Bezahlt',
-      preparing: 'In Vorbereitung im Atelier',
-      shipped: 'Versandt',
-      delivered: 'Zugestellt',
-      completed: 'Abgeschlossen',
-      cancelled: 'Storniert',
-      refunded: 'Erstattet',
-    },
-  },
-  es: {
-    studioTag: 'Atelier Nathalie Falck · Estrasburgo',
-    greeting: (n) => (n ? `Hola ${n},` : 'Hola,'),
-    worksLabel: 'Obras',
-    totalLabel: 'Importe total (IVA incl.)',
-    paymentLabel: 'Forma de pago',
-    payTransfer: 'Transferencia bancaria (100 % al pedir)',
-    payPaypal: 'PayPal (100 % al pedir)',
-    payStripe: 'Tarjeta bancaria',
-    codeTitle: 'Su código personal de seguimiento seguro',
-    codeHint: 'Guarde este código: le permite consultar el estado de su pedido en cualquier momento sin crear cuenta.',
-    trackLink: 'Seguir mi pedido',
-    carrierLabel: 'Transportista',
-    trackingNumberLabel: 'Número de seguimiento',
-    replyHint: 'Puede responder directamente a este correo para escribir a Nathalie.',
-    visitGallery: 'Visitar la galería',
-    created: {
-      subject: (n) => `Confirmación de pedido ${n} — Atelier Nathalie Falck`,
-      badge: 'Pedido registrado',
-      headline: 'Su pedido ha sido registrado',
-      intro: (n) => `Su pedido ${n} ha sido registrado en el taller de Nathalie Falck.`,
-      closing: 'Nathalie se pondrá en contacto personalmente en menos de 48 h.',
-    },
-    paid: {
-      subject: (n) => `Pago confirmado — Pedido ${n}`,
-      badge: 'Pago recibido',
-      headline: 'Hemos recibido su pago',
-      intro: (n) => `Confirmamos la recepción de su pago para el pedido ${n}.`,
-      closing: 'Su obra se prepara ahora en el taller junto con su certificado de autenticidad firmado.',
-    },
-    shipped: {
-      subject: (n) => `Su obra ha sido enviada — Pedido ${n}`,
-      badge: 'Envío asegurado',
-      headline: 'Su obra está en camino',
-      intro: (n) => `Su pedido ${n} ha sido embalado a medida y entregado al transportista.`,
-      closing: 'Le deseamos una maravillosa recepción.',
-    },
-    statusUpdate: {
-      subject: (n, s) => `Pedido ${n} — ${s}`,
-      badge: 'Seguimiento',
-      headline: 'Actualización de su pedido',
-      intro: (n) => `El taller acaba de actualizar el estado de su pedido ${n}.`,
-      closing: 'Nathalie queda a su disposición para cualquier consulta.',
-    },
-    statuses: {
-      pending_payment: 'Pago pendiente',
-      awaiting_transfer: 'Esperando transferencia',
-      payment_mismatch: 'Pago en revisión',
-      paid: 'Pagado',
-      preparing: 'En preparación en el taller',
-      shipped: 'Enviado',
-      delivered: 'Entregado',
-      completed: 'Finalizado',
-      cancelled: 'Cancelado',
-      refunded: 'Reembolsado',
-    },
-  },
-  it: {
-    studioTag: 'Atelier Nathalie Falck · Strasburgo',
-    greeting: (n) => (n ? `Buongiorno ${n},` : 'Buongiorno,'),
-    worksLabel: 'Opere',
-    totalLabel: 'Totale (IVA incl.)',
-    paymentLabel: 'Metodo di pagamento',
-    payTransfer: 'Bonifico bancario (100% all’ordine)',
-    payPaypal: 'PayPal (100% all’ordine)',
-    payStripe: 'Carta di credito',
-    codeTitle: 'Il suo codice personale di tracciamento',
-    codeHint: 'Conservi questo codice: le permette di consultare l’avanzamento dell’ordine senza creare un account.',
-    trackLink: 'Segui il mio ordine',
-    carrierLabel: 'Corriere',
-    trackingNumberLabel: 'Numero di tracciamento',
-    replyHint: 'Può rispondere direttamente a questa email per scrivere a Nathalie.',
-    visitGallery: 'Visita la galleria',
-    created: {
-      subject: (n) => `Conferma ordine ${n} — Atelier Nathalie Falck`,
-      badge: 'Ordine registrato',
-      headline: 'Il suo ordine è stato registrato',
-      intro: (n) => `Il suo ordine ${n} è stato registrato presso l’atelier di Nathalie Falck.`,
-      closing: 'Nathalie la ricontatterà personalmente entro 48 ore.',
-    },
-    paid: {
-      subject: (n) => `Pagamento confermato — Ordine ${n}`,
-      badge: 'Pagamento ricevuto',
-      headline: 'Il suo pagamento è stato ricevuto',
-      intro: (n) => `Confermiamo la ricezione del pagamento per l’ordine ${n}.`,
-      closing: 'La sua opera è ora in preparazione in atelier con il certificato di autenticità firmato.',
-    },
-    shipped: {
-      subject: (n) => `La sua opera è stata spedita — Ordine ${n}`,
-      badge: 'Spedizione assicurata',
-      headline: 'La sua opera è in viaggio',
-      intro: (n) => `Il suo ordine ${n} è stato imballato su misura e affidato al corriere.`,
-      closing: 'Le auguriamo una splendida scoperta alla consegna.',
-    },
-    statusUpdate: {
-      subject: (n, s) => `Ordine ${n} — ${s}`,
-      badge: 'Stato ordine',
-      headline: 'Aggiornamento del suo ordine',
-      intro: (n) => `Lo stato del suo ordine ${n} è stato aggiornato dall’atelier.`,
-      closing: 'Nathalie resta a sua disposizione per qualsiasi domanda.',
-    },
-    statuses: {
-      pending_payment: 'Pagamento in corso',
-      awaiting_transfer: 'In attesa di bonifico',
-      payment_mismatch: 'Verifica pagamento',
-      paid: 'Pagato',
-      preparing: 'In preparazione in atelier',
-      shipped: 'Spedito',
-      delivered: 'Consegnato',
-      completed: 'Completato',
-      cancelled: 'Annullato',
-      refunded: 'Rimborsato',
-    },
-  },
-  ru: {
-    studioTag: 'Мастерская Натали Фальк · Страсбург',
-    greeting: (n) => (n ? `Здравствуйте, ${n}!` : 'Здравствуйте!'),
-    worksLabel: 'Работы',
-    totalLabel: 'Итого (с НДС)',
-    paymentLabel: 'Способ оплаты',
-    payTransfer: 'Банковский перевод (100% при заказе)',
-    payPaypal: 'PayPal (100% при заказе)',
-    payStripe: 'Банковская карта',
-    codeTitle: 'Ваш персональный код отслеживания',
-    codeHint: 'Сохраните этот код: он позволяет в любой момент проверить статус заказа без регистрации.',
-    trackLink: 'Отследить заказ',
-    carrierLabel: 'Служба доставки',
-    trackingNumberLabel: 'Трек-номер',
-    replyHint: 'Вы можете ответить прямо на это письмо, чтобы связаться с Натали.',
-    visitGallery: 'Перейти в галерею',
-    created: {
-      subject: (n) => `Подтверждение заказа ${n} — Atelier Nathalie Falck`,
-      badge: 'Заказ оформлен',
-      headline: 'Ваш заказ зарегистрирован',
-      intro: (n) => `Ваш заказ ${n} успешно зарегистрирован в мастерской Натали Фальк.`,
-      closing: 'Натали свяжется с вами лично в течение 48 часов.',
-    },
-    paid: {
-      subject: (n) => `Оплата подтверждена — Заказ ${n}`,
-      badge: 'Оплата получена',
-      headline: 'Оплата успешно получена',
-      intro: (n) => `Мы подтверждаем получение оплаты по заказу ${n}.`,
-      closing: 'Ваша работа готовится в мастерской вместе с подписанным сертификатом подлинности.',
-    },
-    shipped: {
-      subject: (n) => `Ваша картина отправлена — Заказ ${n}`,
-      badge: 'Застрахованная доставка',
-      headline: 'Ваша картина в пути',
-      intro: (n) => `Ваш заказ ${n} надёжно упакован в мастерской и передан в службу доставки.`,
-      closing: 'Желаем вам прекрасных впечатлений при получении.',
-    },
-    statusUpdate: {
-      subject: (n, s) => `Заказ ${n} — ${s}`,
-      badge: 'Статус заказа',
-      headline: 'Обновление статуса заказа',
-      intro: (n) => `Статус вашего заказа ${n} обновлён мастерской.`,
-      closing: 'Натали всегда на связи, если у вас появятся вопросы.',
-    },
-    statuses: {
-      pending_payment: 'Ожидается оплата',
-      awaiting_transfer: 'Ожидается перевод',
-      payment_mismatch: 'Проверка оплаты',
-      paid: 'Оплачен',
-      preparing: 'В подготовке в мастерской',
-      shipped: 'Отправлен',
-      delivered: 'Доставлен',
-      completed: 'Завершён',
-      cancelled: 'Отменён',
-      refunded: 'Возврат',
-    },
-  },
-  zh: {
-    studioTag: 'Nathalie Falck 工作室 · 斯特拉斯堡',
-    greeting: (n) => (n ? `您好 ${n}，` : '您好，'),
-    worksLabel: '作品明细',
-    totalLabel: '总金额（含税）',
-    paymentLabel: '付款方式',
-    payTransfer: '银行转账（下单时支付 100%）',
-    payPaypal: 'PayPal（下单时支付 100%）',
-    payStripe: '银行卡支付',
-    codeTitle: '您的专属安全查询码',
-    codeHint: '请妥善保存此查询码，无需注册账户即可随时查询订单状态与物流信息。',
-    trackLink: '查询我的订单',
-    carrierLabel: '承运商',
-    trackingNumberLabel: '物流单号',
-    replyHint: '您可以直接回复此邮件，与 Nathalie 保持联系。',
-    visitGallery: '访问画廊网站',
-    created: {
-      subject: (n) => `订单确认 ${n} — Atelier Nathalie Falck`,
-      badge: '订单已登记',
-      headline: '您的订单已成功登记',
-      intro: (n) => `您的订单 ${n} 已在 Nathalie Falck 工作室登记。`,
-      closing: 'Nathalie 将在 48 小时内亲自与您联系确认付款与交付安排。',
-    },
-    paid: {
-      subject: (n) => `付款已确认 — 订单 ${n}`,
-      badge: '已确认收款',
-      headline: '我们已收到您的付款',
-      intro: (n) => `我们已确认收到您订单 ${n} 的款项。`,
-      closing: '工作室正在为您精心准备作品及艺术家亲笔签名的真品证书。',
-    },
-    shipped: {
-      subject: (n) => `您的作品已发出 — 订单 ${n}`,
-      badge: '保价运输中',
-      headline: '您的作品正在途中',
-      intro: (n) => `您的订单 ${n} 已在工作室完成定制包装并交由承运商发出。`,
-      closing: '祝您开箱愉快，期待作品点亮您的空间。',
-    },
-    statusUpdate: {
-      subject: (n, s) => `订单 ${n} — ${s}`,
-      badge: '订单更新',
-      headline: '您的订单状态已更新',
-      intro: (n) => `工作室刚刚更新了您订单 ${n} 的最新状态。`,
-      closing: '如有任何疑问，欢迎随时回复此邮件。',
-    },
-    statuses: {
-      pending_payment: '待付款',
-      awaiting_transfer: '等待银行转账',
-      payment_mismatch: '款项核对中',
-      paid: '已付款',
-      preparing: '工作室准备中',
-      shipped: '已发货',
-      delivered: '已送达',
-      completed: '已完成',
-      cancelled: '已取消',
-      refunded: '已退款',
+    statusNotes: {
+      awaiting_transfer:
+        'Your artwork remains reserved while we await your bank transfer. As soon as it arrives, I will send your confirmation right away.',
+      completed:
+        'Thank you once again for your trust and for welcoming my work into your space.',
+      cancelled:
+        'Your order has been cancelled as agreed. Please feel free to reach out anytime if I can assist you with another piece.',
+      refunded:
+        'Your refund has been recorded by the studio.',
+      payment_mismatch:
+        'A quick verification is underway regarding your payment; I will get back to you very shortly.',
     },
   },
 };
 
-function wrapGalleryShell(params: {
-  lang: SupportedLang;
-  t: GalleryStrings;
+function renderProgressBar(steps: [string, string, string, string, string], activeStep: number): string {
+  const cells = steps
+    .map((label, idx) => {
+      const stepNum = idx + 1;
+      const isDone = stepNum < activeStep;
+      const isCurrent = stepNum === activeStep;
+      const dotBg = isCurrent ? '#B8923A' : isDone ? '#1C1917' : '#E7E2D8';
+      const dotInk = isCurrent || isDone ? '#FFFFFF' : '#8C8477';
+      const textColor = isCurrent ? '#8F6F22' : isDone ? '#1C1917' : '#A0988A';
+      const weight = isCurrent ? '700' : isDone ? '600' : '400';
+
+      return `<td align="center" width="20%" style="padding: 0 2px; vertical-align: top;">
+        <div style="display:inline-block;width:22px;height:22px;line-height:22px;border-radius:11px;background-color:${dotBg};color:${dotInk};font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:700;text-align:center;">
+          ${isDone ? '&#10003;' : stepNum}
+        </div>
+        <div style="margin-top:6px;font-family:Arial,Helvetica,sans-serif;font-size:10px;letter-spacing:0.06em;text-transform:uppercase;color:${textColor};font-weight:${weight};">
+          ${esc(label)}
+        </div>
+      </td>`;
+    })
+    .join('');
+
+  return `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin: 0 0 24px; padding: 16px 10px; background-color: #FAF8F4; border: 1px solid #ECE7DC;">
+    <tr>${cells}</tr>
+  </table>`;
+}
+
+export function renderAtelierSignatureHtml(params: {
+  lang: EmailLang;
+  assetBaseUrl: string;
+}): string {
+  const t = STRINGS[params.lang];
+  const base = params.assetBaseUrl.replace(/\/$/, '');
+  const sigUrl = `${base}/mail/signature-nathalie-falck.png`;
+
+  return `
+    <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin-top: 28px; padding-top: 22px; border-top: 1px solid #EAE4D8;">
+      <tr>
+        <td>
+          <p style="margin: 0 0 10px; font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 15px; color: #57534E;">
+            ${esc(t.signOff)}
+          </p>
+          <img
+            src="${esc(sigUrl)}"
+            alt="Nathalie Falck"
+            width="186"
+            style="display: block; width: 186px; max-width: 100%; height: auto; border: 0; margin: 4px 0 6px; font-family: 'Brush Script MT', Georgia, serif; font-size: 26px; color: #1C1917;"
+          />
+          <p style="margin: 0; font-family: Arial, Helvetica, sans-serif; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #8F6F22;">
+            ${esc(t.artistRole)}
+          </p>
+        </td>
+      </tr>
+    </table>`;
+}
+
+export function renderAtelierFooterHtml(params: { lang: EmailLang }): string {
+  const t = STRINGS[params.lang];
+  return `
+    <tr>
+      <td style="padding: 22px 34px 28px; border-top: 1px solid #E6E0D4; background-color: #FAF8F4; font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 1.7; color: #6B655D;">
+        <p style="margin: 0 0 10px; color: #57534E;">${esc(t.replyHint)}</p>
+        <p style="margin: 0; font-size: 12px; color: #1C1917;">
+          <strong>${esc(t.phoneLabel)} :</strong>
+          <a href="${ARTIST_PHONE_HREF}" style="color: #8F6F22; text-decoration: none; font-weight: 600;">${ARTIST_PHONE_DISPLAY}</a>
+          &nbsp;&nbsp;&middot;&nbsp;&nbsp;
+          <strong>${esc(t.websiteLabel)} :</strong>
+          <a href="${ARTIST_WEBSITE_URL}" style="color: #8F6F22; text-decoration: underline;">${ARTIST_WEBSITE_DISPLAY}</a>
+        </p>
+        <p style="margin: 8px 0 0; font-size: 11px; color: #8C8477;">
+          ${esc(t.studioTag)} &middot; ${ARTIST_ADDRESS}
+        </p>
+      </td>
+    </tr>`;
+}
+
+export function wrapGalleryShell(params: {
+  lang: EmailLang;
   headline: string;
   badge: string;
   bodyHtml: string;
-  siteUrl: string;
+  assetBaseUrl: string;
+  activeStep?: number;
 }): string {
+  const t = STRINGS[params.lang];
+  const base = params.assetBaseUrl.replace(/\/$/, '');
+  const badgeUrl = `${base}/mail/atelier-badge.jpg`;
+  const sigUrl = `${base}/mail/signature-nathalie-falck.png`;
+
   return `<!doctype html>
 <html lang="${params.lang}">
-  <body style="margin: 0; padding: 24px 12px; background-color: #f4f2ee; font-family: Georgia, 'Times New Roman', serif; color: #1c1917;">
-    <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width: 620px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e5e1d8;">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>${esc(params.headline)}</title>
+  </head>
+  <body style="margin: 0; padding: 28px 14px; background-color: #F4F1EA; color: #1C1917; -webkit-font-smoothing: antialiased;">
+    <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width: 640px; margin: 0 auto; background-color: #FFFFFF; border: 1px solid #E6E0D4;">
       <tr>
-        <td style="padding: 28px 32px 20px; border-bottom: 1px solid #e5e1d8; background-color: #faf9f6;">
-          <p style="margin: 0 0 8px; font-family: Arial, sans-serif; font-size: 11px; text-transform: uppercase; letter-spacing: 0.16em; color: #9a7b3e;">
-            ${esc(params.t.studioTag)}
-          </p>
-          <h1 style="margin: 0; font-size: 26px; font-weight: normal; line-height: 1.25; color: #1c1917;">
-            ${esc(params.headline)}
-          </h1>
-          <div style="margin-top: 14px; display: inline-block; padding: 6px 12px; background-color: #f8f4ea; border: 1px solid #9a7b3e; font-family: Arial, sans-serif; font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: #9a7b3e;">
-            ${esc(params.badge)}
+        <td style="height: 4px; background-color: #B8923A; font-size: 0; line-height: 0;">&nbsp;</td>
+      </tr>
+      <tr>
+        <td style="padding: 28px 34px 22px; border-bottom: 1px solid #EFEAE0; background-color: #FCFBF9;">
+          <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
+            <tr>
+              <td width="52" style="vertical-align: middle;">
+                <a href="${ARTIST_WEBSITE_URL}" style="text-decoration: none;">
+                  <img
+                    src="${esc(badgeUrl)}"
+                    alt="Atelier Nathalie Falck"
+                    width="44"
+                    height="44"
+                    style="display: block; width: 44px; height: 44px; border-radius: 22px; border: 1px solid #D6C39A; object-fit: cover;"
+                  />
+                </a>
+              </td>
+              <td style="vertical-align: middle; padding-left: 10px;">
+                <a href="${ARTIST_WEBSITE_URL}" style="text-decoration: none;">
+                  <img
+                    src="${esc(sigUrl)}"
+                    alt="Nathalie Falck"
+                    width="156"
+                    style="display: block; width: 156px; height: auto; border: 0; font-family: 'Brush Script MT', Georgia, serif; font-size: 24px; color: #1C1917;"
+                  />
+                </a>
+                <p style="margin: 2px 0 0; font-family: Arial, Helvetica, sans-serif; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: #8C8477;">
+                  ${esc(t.studioTag)}
+                </p>
+              </td>
+            </tr>
+          </table>
+          <div style="margin-top: 20px;">
+            <span style="display: inline-block; padding: 4px 10px; border: 1px solid #D9C498; background-color: #FAF6EC; font-family: Arial, Helvetica, sans-serif; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #8F6F22;">
+              ${esc(params.badge)}
+            </span>
+            <h1 style="margin: 12px 0 0; font-family: Georgia, 'Times New Roman', serif; font-size: 27px; line-height: 1.25; font-weight: 400; color: #1C1917;">
+              ${esc(params.headline)}
+            </h1>
           </div>
         </td>
       </tr>
       <tr>
-        <td style="padding: 28px 32px 22px; font-size: 15px; line-height: 1.65; color: #292524;">
+        <td style="padding: 28px 34px 30px; font-family: Georgia, 'Times New Roman', serif; font-size: 15px; line-height: 1.72; color: #292524;">
+          ${params.activeStep ? renderProgressBar(t.steps, params.activeStep) : ''}
           ${params.bodyHtml}
+          ${renderAtelierSignatureHtml({ lang: params.lang, assetBaseUrl: base })}
         </td>
       </tr>
-      <tr>
-        <td style="padding: 20px 32px 28px; border-top: 1px solid #e5e1d8; background-color: #faf9f6; font-family: Arial, sans-serif; font-size: 12px; color: #78716c;">
-          <p style="margin: 0 0 8px;">${esc(params.t.replyHint)}</p>
-          <p style="margin: 0;">
-            ${esc(params.t.studioTag)} · 19 Boulevard de Nancy, 67000 Strasbourg ·
-            <a href="${esc(params.siteUrl)}" style="color: #9a7b3e; text-decoration: underline;">${esc(params.t.visitGallery)}</a>
-          </p>
-        </td>
-      </tr>
+      ${renderAtelierFooterHtml({ lang: params.lang })}
     </table>
   </body>
 </html>`;
 }
 
 function renderRowsHtml(rows: Array<[string, string]>): string {
-  return `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border: 1px solid #e7e5e4; border-collapse: collapse; font-family: Arial, sans-serif; margin: 18px 0;">
+  return `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border: 1px solid #E7E2D8; border-collapse: collapse; font-family: Arial, Helvetica, sans-serif; margin: 20px 0;">
     ${rows
       .map(
         ([label, val]) => `<tr>
-          <td style="padding: 10px 14px; border-bottom: 1px solid #e7e5e4; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #78716c; width: 38%; vertical-align: top;">${esc(label)}</td>
-          <td style="padding: 10px 14px; border-bottom: 1px solid #e7e5e4; font-size: 14px; color: #1c1917; vertical-align: top;">${esc(val)}</td>
+          <td style="padding: 11px 15px; border-bottom: 1px solid #EFEAE0; background-color: #FAF8F4; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #78716C; width: 36%; vertical-align: top;">${esc(label)}</td>
+          <td style="padding: 11px 15px; border-bottom: 1px solid #EFEAE0; font-size: 14px; color: #1C1917; vertical-align: top;">${esc(val)}</td>
         </tr>`
       )
       .join('')}
   </table>`;
+}
+
+function textSignature(lang: EmailLang): string {
+  const t = STRINGS[lang];
+  return [
+    '',
+    t.signOff,
+    'Nathalie Falck',
+    `${t.phoneLabel} : ${ARTIST_PHONE_DISPLAY}`,
+    `${t.websiteLabel} : ${ARTIST_WEBSITE_DISPLAY}`,
+    ARTIST_ADDRESS,
+  ].join('\n');
 }
 
 export function renderOrderCreatedEmail(params: {
@@ -502,52 +511,78 @@ export function renderOrderCreatedEmail(params: {
   customerName: string;
   orderNumber: string;
   items: string[];
+  totalCents?: number;
   paymentMethod: 'transfer' | 'paypal' | 'stripe';
   accessCode: string;
   siteUrl: string;
+  assetBaseUrl?: string;
 }): { subject: string; html: string; text: string } {
-  const lang = normalizeLang(params.lang);
+  const lang = resolveEmailLang(params.lang);
   const t = STRINGS[lang];
   const trackingUrl = `${params.siteUrl.replace(/\/$/, '')}/suivi`;
   const payText =
     params.paymentMethod === 'paypal' ? t.payPaypal : params.paymentMethod === 'stripe' ? t.payStripe : t.payTransfer;
 
+  const rows: Array<[string, string]> = [
+    [t.orderNumberLabel, params.orderNumber],
+    [t.worksLabel, params.items.join(' · ')],
+  ];
+  if (params.totalCents && params.totalCents > 0) {
+    rows.push([t.totalLabel, formatEurCents(params.totalCents)]);
+  }
+  rows.push([t.paymentLabel, payText]);
+
   const bodyHtml = `
     <p style="margin: 0 0 14px;">${esc(t.greeting(params.customerName))}</p>
-    <p style="margin: 0 0 16px;">${esc(t.created.intro(params.orderNumber))}</p>
-    ${renderRowsHtml([
-      [t.worksLabel, params.items.join(' · ')],
-      [t.paymentLabel, payText],
-    ])}
-    <div style="margin: 22px 0; padding: 18px 20px; background-color: #fafaf9; border-left: 3px solid #c8a96e;">
-      <p style="margin: 0 0 6px; font-family: Arial, sans-serif; font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: #78716c;">
+    <p style="margin: 0 0 14px;">${esc(t.created.intro(params.orderNumber))}</p>
+    <p style="margin: 0 0 16px; font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #44403C;">${esc(t.created.detail)}</p>
+    ${renderRowsHtml(rows)}
+    <div style="margin: 22px 0; padding: 20px 22px; background-color: #FAF8F4; border-left: 3px solid #B8923A;">
+      <p style="margin: 0 0 6px; font-family: Arial, Helvetica, sans-serif; font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: #8F6F22;">
         ${esc(t.codeTitle)}
       </p>
-      <p style="margin: 0; font-family: monospace; font-size: 20px; letter-spacing: 0.14em; font-weight: bold; color: #1c1917;">
+      <p style="margin: 0; font-family: 'Courier New', Courier, monospace; font-size: 21px; letter-spacing: 0.16em; font-weight: bold; color: #1C1917;">
         ${esc(params.accessCode)}
       </p>
-      <p style="margin: 10px 0 0; font-family: Arial, sans-serif; font-size: 12px; color: #57534e;">
-        ${esc(t.codeHint)} <a href="${esc(trackingUrl)}" style="color: #9a7b3e; text-decoration: underline;">${esc(t.trackLink)}</a>
+      <p style="margin: 10px 0 14px; font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 1.6; color: #57534E;">
+        ${esc(t.codeHint)}
       </p>
+      <a href="${esc(trackingUrl)}" style="display: inline-block; padding: 10px 18px; background-color: #B8923A; color: #FFFFFF; font-family: Arial, Helvetica, sans-serif; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; font-weight: 600;">
+        ${esc(t.trackLink)} &rarr;
+      </a>
     </div>
-    <p style="margin: 0; font-family: Arial, sans-serif; font-size: 13px; color: #57534e;">${esc(t.created.closing)}</p>
+    <p style="margin: 0; font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: #57534E;">${esc(t.created.closing)}</p>
   `;
 
   return {
     subject: t.created.subject(params.orderNumber),
-    html: wrapGalleryShell({ lang, t, headline: t.created.headline, badge: t.created.badge, bodyHtml, siteUrl: params.siteUrl }),
+    html: wrapGalleryShell({
+      lang,
+      headline: t.created.headline,
+      badge: t.created.badge,
+      bodyHtml,
+      assetBaseUrl: params.assetBaseUrl ?? params.siteUrl,
+      activeStep: 1,
+    }),
     text: [
       t.greeting(params.customerName),
       '',
       t.created.intro(params.orderNumber),
+      t.created.detail,
+      '',
+      `${t.orderNumberLabel} : ${params.orderNumber}`,
       `${t.worksLabel} : ${params.items.join(', ')}`,
+      params.totalCents && params.totalCents > 0 ? `${t.totalLabel} : ${formatEurCents(params.totalCents)}` : '',
       `${t.paymentLabel} : ${payText}`,
       '',
       `${t.codeTitle} : ${params.accessCode}`,
       `${t.trackLink} : ${trackingUrl}`,
       '',
       t.created.closing,
-    ].join('\n'),
+      textSignature(lang),
+    ]
+      .filter((l, i, arr) => l !== '' || (i > 0 && arr[i - 1] !== ''))
+      .join('\n'),
   };
 }
 
@@ -558,33 +593,92 @@ export function renderPaymentConfirmedEmail(params: {
   items: string[];
   totalCents: number;
   siteUrl: string;
+  assetBaseUrl?: string;
 }): { subject: string; html: string; text: string } {
-  const lang = normalizeLang(params.lang);
+  const lang = resolveEmailLang(params.lang);
   const t = STRINGS[lang];
-  const rows: Array<[string, string]> = [[t.worksLabel, params.items.join(' · ')]];
+  const rows: Array<[string, string]> = [
+    [t.orderNumberLabel, params.orderNumber],
+    [t.worksLabel, params.items.join(' · ')],
+  ];
   if (params.totalCents > 0) rows.push([t.totalLabel, formatEurCents(params.totalCents)]);
 
   const bodyHtml = `
     <p style="margin: 0 0 14px;">${esc(t.greeting(params.customerName))}</p>
-    <p style="margin: 0 0 16px;">${esc(t.paid.intro(params.orderNumber))}</p>
+    <p style="margin: 0 0 14px;">${esc(t.paid.intro(params.orderNumber))}</p>
+    <p style="margin: 0 0 16px; font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #44403C;">${esc(t.paid.detail)}</p>
     ${renderRowsHtml(rows)}
-    <p style="margin: 0; font-family: Arial, sans-serif; font-size: 13px; color: #57534e;">${esc(t.paid.closing)}</p>
+    <p style="margin: 0; font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: #57534E;">${esc(t.paid.closing)}</p>
   `;
 
   return {
     subject: t.paid.subject(params.orderNumber),
-    html: wrapGalleryShell({ lang, t, headline: t.paid.headline, badge: t.paid.badge, bodyHtml, siteUrl: params.siteUrl }),
+    html: wrapGalleryShell({
+      lang,
+      headline: t.paid.headline,
+      badge: t.paid.badge,
+      bodyHtml,
+      assetBaseUrl: params.assetBaseUrl ?? params.siteUrl,
+      activeStep: 2,
+    }),
     text: [
       t.greeting(params.customerName),
       '',
       t.paid.intro(params.orderNumber),
+      t.paid.detail,
       `${t.worksLabel} : ${params.items.join(', ')}`,
       params.totalCents > 0 ? `${t.totalLabel} : ${formatEurCents(params.totalCents)}` : '',
       '',
       t.paid.closing,
+      textSignature(lang),
     ]
       .filter(Boolean)
       .join('\n'),
+  };
+}
+
+export function renderPreparingEmail(params: {
+  lang?: string;
+  customerName: string;
+  orderNumber: string;
+  items: string[];
+  siteUrl: string;
+  assetBaseUrl?: string;
+}): { subject: string; html: string; text: string } {
+  const lang = resolveEmailLang(params.lang);
+  const t = STRINGS[lang];
+
+  const bodyHtml = `
+    <p style="margin: 0 0 14px;">${esc(t.greeting(params.customerName))}</p>
+    <p style="margin: 0 0 14px;">${esc(t.preparing.intro(params.orderNumber))}</p>
+    <p style="margin: 0 0 16px; font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #44403C;">${esc(t.preparing.detail)}</p>
+    ${renderRowsHtml([
+      [t.orderNumberLabel, params.orderNumber],
+      [t.worksLabel, params.items.join(' · ')],
+    ])}
+    <p style="margin: 0; font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: #57534E;">${esc(t.preparing.closing)}</p>
+  `;
+
+  return {
+    subject: t.preparing.subject(params.orderNumber),
+    html: wrapGalleryShell({
+      lang,
+      headline: t.preparing.headline,
+      badge: t.preparing.badge,
+      bodyHtml,
+      assetBaseUrl: params.assetBaseUrl ?? params.siteUrl,
+      activeStep: 3,
+    }),
+    text: [
+      t.greeting(params.customerName),
+      '',
+      t.preparing.intro(params.orderNumber),
+      t.preparing.detail,
+      `${t.worksLabel} : ${params.items.join(', ')}`,
+      '',
+      t.preparing.closing,
+      textSignature(lang),
+    ].join('\n'),
   };
 }
 
@@ -596,24 +690,36 @@ export function renderShipmentEmail(params: {
   carrier: string;
   trackingNumber: string;
   siteUrl: string;
+  assetBaseUrl?: string;
 }): { subject: string; html: string; text: string } {
-  const lang = normalizeLang(params.lang);
+  const lang = resolveEmailLang(params.lang);
   const t = STRINGS[lang];
 
   const bodyHtml = `
     <p style="margin: 0 0 14px;">${esc(t.greeting(params.customerName))}</p>
-    <p style="margin: 0 0 16px;">${esc(t.shipped.intro(params.orderNumber))}</p>
+    <p style="margin: 0 0 14px;">${esc(t.shipped.intro(params.orderNumber))}</p>
     ${renderRowsHtml([
+      [t.orderNumberLabel, params.orderNumber],
       [t.worksLabel, params.items.join(' · ')],
       [t.carrierLabel, params.carrier],
       [t.trackingNumberLabel, params.trackingNumber],
     ])}
-    <p style="margin: 0; font-family: Arial, sans-serif; font-size: 13px; color: #57534e;">${esc(t.shipped.closing)}</p>
+    <div style="margin: 20px 0; padding: 16px 20px; background-color: #FAF8F4; border-left: 3px solid #B8923A; font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: #44403C;">
+      ${esc(t.shipped.detail)}
+    </div>
+    <p style="margin: 0; font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: #57534E;">${esc(t.shipped.closing)}</p>
   `;
 
   return {
     subject: t.shipped.subject(params.orderNumber),
-    html: wrapGalleryShell({ lang, t, headline: t.shipped.headline, badge: t.shipped.badge, bodyHtml, siteUrl: params.siteUrl }),
+    html: wrapGalleryShell({
+      lang,
+      headline: t.shipped.headline,
+      badge: t.shipped.badge,
+      bodyHtml,
+      assetBaseUrl: params.assetBaseUrl ?? params.siteUrl,
+      activeStep: 4,
+    }),
     text: [
       t.greeting(params.customerName),
       '',
@@ -622,7 +728,62 @@ export function renderShipmentEmail(params: {
       `${t.carrierLabel} : ${params.carrier}`,
       `${t.trackingNumberLabel} : ${params.trackingNumber}`,
       '',
+      t.shipped.detail,
       t.shipped.closing,
+      textSignature(lang),
+    ].join('\n'),
+  };
+}
+
+export function renderDeliveredEmail(params: {
+  lang?: string;
+  customerName: string;
+  orderNumber: string;
+  items: string[];
+  siteUrl: string;
+  assetBaseUrl?: string;
+}): { subject: string; html: string; text: string } {
+  const lang = resolveEmailLang(params.lang);
+  const t = STRINGS[lang];
+
+  const bodyHtml = `
+    <p style="margin: 0 0 14px;">${esc(t.greeting(params.customerName))}</p>
+    <p style="margin: 0 0 16px;">${esc(t.delivered.intro(params.orderNumber))}</p>
+    ${renderRowsHtml([
+      [t.orderNumberLabel, params.orderNumber],
+      [t.worksLabel, params.items.join(' · ')],
+    ])}
+    <div style="margin: 20px 0; padding: 18px 20px; background-color: #FAF8F4; border-left: 3px solid #B8923A; font-family: Arial, Helvetica, sans-serif;">
+      <p style="margin: 0 0 6px; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #8F6F22; font-weight: 700;">
+        ${esc(t.delivered.careTitle)}
+      </p>
+      <p style="margin: 0; font-size: 13px; line-height: 1.65; color: #44403C;">
+        ${esc(t.delivered.careText)}
+      </p>
+    </div>
+    <p style="margin: 0; font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: #57534E;">${esc(t.delivered.closing)}</p>
+  `;
+
+  return {
+    subject: t.delivered.subject(params.orderNumber),
+    html: wrapGalleryShell({
+      lang,
+      headline: t.delivered.headline,
+      badge: t.delivered.badge,
+      bodyHtml,
+      assetBaseUrl: params.assetBaseUrl ?? params.siteUrl,
+      activeStep: 5,
+    }),
+    text: [
+      t.greeting(params.customerName),
+      '',
+      t.delivered.intro(params.orderNumber),
+      `${t.worksLabel} : ${params.items.join(', ')}`,
+      '',
+      `${t.delivered.careTitle} : ${t.delivered.careText}`,
+      '',
+      t.delivered.closing,
+      textSignature(lang),
     ].join('\n'),
   };
 }
@@ -634,32 +795,64 @@ export function renderStatusUpdateEmail(params: {
   items: string[];
   status: string;
   siteUrl: string;
+  assetBaseUrl?: string;
 }): { subject: string; html: string; text: string } {
-  const lang = normalizeLang(params.lang);
+  if (params.status === 'preparing') {
+    return renderPreparingEmail(params);
+  }
+  if (params.status === 'delivered') {
+    return renderDeliveredEmail(params);
+  }
+
+  const lang = resolveEmailLang(params.lang);
   const t = STRINGS[lang];
   const statusLabel = t.statuses[params.status] ?? params.status;
+  const note = t.statusNotes[params.status] ?? '';
+  const activeStep =
+    params.status === 'awaiting_transfer' || params.status === 'pending_payment'
+      ? 1
+      : params.status === 'paid'
+      ? 2
+      : params.status === 'shipped'
+      ? 4
+      : params.status === 'completed'
+      ? 5
+      : undefined;
 
   const bodyHtml = `
     <p style="margin: 0 0 14px;">${esc(t.greeting(params.customerName))}</p>
     <p style="margin: 0 0 16px;">${esc(t.statusUpdate.intro(params.orderNumber))}</p>
     ${renderRowsHtml([
+      [t.orderNumberLabel, params.orderNumber],
       [t.worksLabel, params.items.join(' · ')],
       [t.statusUpdate.badge, statusLabel],
     ])}
-    <p style="margin: 0; font-family: Arial, sans-serif; font-size: 13px; color: #57534e;">${esc(t.statusUpdate.closing)}</p>
+    ${note ? `<p style="margin: 0 0 14px; font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #44403C;">${esc(note)}</p>` : ''}
+    <p style="margin: 0; font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: #57534E;">${esc(t.statusUpdate.closing)}</p>
   `;
 
   return {
     subject: t.statusUpdate.subject(params.orderNumber, statusLabel),
-    html: wrapGalleryShell({ lang, t, headline: t.statusUpdate.headline, badge: statusLabel, bodyHtml, siteUrl: params.siteUrl }),
+    html: wrapGalleryShell({
+      lang,
+      headline: t.statusUpdate.headline,
+      badge: statusLabel,
+      bodyHtml,
+      assetBaseUrl: params.assetBaseUrl ?? params.siteUrl,
+      activeStep,
+    }),
     text: [
       t.greeting(params.customerName),
       '',
       t.statusUpdate.intro(params.orderNumber),
       `${t.worksLabel} : ${params.items.join(', ')}`,
-      `${statusLabel}`,
+      statusLabel,
+      note,
       '',
       t.statusUpdate.closing,
-    ].join('\n'),
+      textSignature(lang),
+    ]
+      .filter(Boolean)
+      .join('\n'),
   };
 }

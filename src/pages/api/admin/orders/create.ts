@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { recordAdminAudit } from '@/lib/audit';
-import { logEmailAttempt, ResendMailProvider } from '@/lib/mail/resend';
+import { createAtelierMailProvider, logEmailAttempt } from '@/lib/mail/resend';
 import { normalizeLang, renderOrderCreatedEmail } from '@/lib/mail/templates/gallery-emails';
 import { ORDER_STATUSES, type OrderStatus } from '@/lib/schemas';
 import { generateOrderAccessCode, sha256Hex } from '@/lib/security/crypto';
@@ -158,20 +158,18 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
 
   let emailNote = '';
   if (sendEmail) {
-    const siteUrl = (env.SITE_URL ?? 'https://nathaliefalck.fr').replace(/\/$/, '');
+    const siteUrl = (env.SITE_URL ?? 'https://www.nathaliefalck.fr').replace(/\/$/, '');
     const rendered = renderOrderCreatedEmail({
       lang: clientLang,
       customerName: fullName,
       orderNumber,
       items: [titleSnapshot],
+      totalCents,
       paymentMethod,
       accessCode,
       siteUrl,
     });
-    const mailProvider = new ResendMailProvider({
-      apiKey: env.RESEND_API_KEY,
-      from: env.MAIL_FROM ?? 'Atelier Nathalie Falck <atelier@nathaliefalck.fr>',
-    });
+    const mailProvider = await createAtelierMailProvider(env.DB, env);
     const mailResult = await mailProvider.send({
       to: email,
       template: 'manual_order_confirmation',

@@ -5,6 +5,7 @@ export interface SendMailInput {
   text: string;
   template: string;
   replyTo?: string;
+  bcc?: string | string[];
 }
 
 export interface SendMailResult {

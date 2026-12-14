@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { z } from 'zod';
 import { lookupGaiaCustomPrice } from '@/lib/gaia-catalog';
-import { ResendMailProvider, logEmailAttempt } from '@/lib/mail/resend';
+import { createAtelierMailProvider, logEmailAttempt } from '@/lib/mail/resend';
 import { renderOrderCreatedEmail } from '@/lib/mail/templates/gallery-emails';
 import { generateOrderAccessCode, sha256Hex } from '@/lib/security/crypto';
 
@@ -254,22 +254,20 @@ export const POST: APIRoute = async ({ request }) => {
     .catch(() => null);
   const paypalHandle = paypalSetting?.value ?? '';
 
-  // Send confirmation email containing the unique access code (unified gallery design, 7 languages)
-  const siteUrl = env.SITE_URL ?? 'https://nathaliefalck.fr';
+  // Send confirmation email containing the unique access code (FR for French clients, EN for international)
+  const siteUrl = env.SITE_URL ?? 'https://www.nathaliefalck.fr';
   const rendered = renderOrderCreatedEmail({
     lang,
     customerName: customer.full_name,
     orderNumber,
     items: resolvedItems.map((i) => i.titleSnapshot),
+    totalCents: subtotalCents,
     paymentMethod: payment_method,
     accessCode,
     siteUrl,
   });
 
-  const mailProvider = new ResendMailProvider({
-    apiKey: env.RESEND_API_KEY,
-    from: env.MAIL_FROM ?? 'Atelier Nathalie Falck <contact@nathaliefalck.fr>',
-  });
+  const mailProvider = await createAtelierMailProvider(env.DB, env);
 
   const subject = rendered.subject;
   const mailResult = await mailProvider.send({
