@@ -1,5 +1,6 @@
 ---
 import Base from '@/layouts/Base.astro';
+import { DEFAULT_CAROUSEL_SLIDES } from '@/lib/carousel';
 import { GAIA_ROUND_SIZES, GAIA_SQUARE_SIZES } from '@/lib/gaia-catalog';
 import { TRANSLATIONS } from '@/lib/i18n/translations';
 
@@ -155,6 +156,24 @@ const defaultFaq = [
       'Oui. La Boutique (Éditions & Objets) présente notamment le Calendrier d’art 2027 « GAÏA » (bientôt disponible, fabriqué en production à la demande) ainsi qu’une future collection d’objets et bracelets inspirés de l’atelier. Les éditions produites à la demande sont fabriquées individuellement après commande (100 % à la commande, sans droit de rétractation une fois la fabrication engagée, hors défaut avéré ; photos de présentation non contractuelles).',
   },
 ];
+
+const carouselSchemaJson = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'ImageGallery',
+  name: 'Plus belles créations — Atelier Nathalie Falck',
+  creator: {
+    '@type': 'Person',
+    name: 'Nathalie Falck',
+    url: 'https://www.nathaliefalck.fr',
+  },
+  associatedMedia: DEFAULT_CAROUSEL_SLIDES.map((s) => ({
+    '@type': 'ImageObject',
+    name: s.seo_title || s.title,
+    description: s.seo_alt,
+    keywords: s.seo_keywords,
+    contentUrl: `https://www.nathaliefalck.fr${s.image_src}`,
+  })),
+});
 ---
 
 <Base>
@@ -332,6 +351,98 @@ const defaultFaq = [
                 class="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover opacity-0 transition-all duration-700 ease-out group-hover:scale-110 group-hover:opacity-100"
               />
             </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCÈNE 1B : CARROUSEL CONTEMPLATIF DES PLUS BELLES CRÉATIONS (NEUROSCIENCES : RYTHME LENT + PAUSE AU SURVOL) -->
+    <section
+      id="creations-phares"
+      class="border-y py-16 md:py-20"
+      style="border-color: var(--color-border); background-color: var(--color-surface);"
+      aria-labelledby="carousel-title"
+    >
+      <script type="application/ld+json" set:html={carouselSchemaJson} />
+      <div class="mx-auto mb-10 flex max-w-[1200px] flex-wrap items-end justify-between gap-4 px-5 md:px-10">
+        <div>
+          <p class="mb-2 text-xs uppercase tracking-[0.18em]" style="color: var(--color-gold-text);">
+            Sélection de l’atelier
+          </p>
+          <h2 id="carousel-title" class="font-display text-[clamp(1.9rem,3.4vw,2.8rem)] leading-tight font-normal" style="color: var(--color-ink);">
+            Les plus belles créations
+          </h2>
+        </div>
+        <p class="text-xs font-light" style="color: var(--color-slate-muted);">
+          Survolez une œuvre pour suspendre le défilement · Cliquez pour admirer en grand
+        </p>
+      </div>
+
+      <div id="hero-carousel-viewport" class="gallery-carousel-viewport">
+        <div id="hero-carousel-track" class="gallery-carousel-track gap-6 pr-6 md:gap-8 md:pr-8">
+          {[...DEFAULT_CAROUSEL_SLIDES, ...DEFAULT_CAROUSEL_SLIDES].map((slide, i) => (
+            <figure
+              class="carousel-slide-card group relative w-[250px] shrink-0 cursor-pointer overflow-hidden border sm:w-[290px] md:w-[320px]"
+              style="border-color: var(--color-border); background-color: var(--color-bg-alt);"
+              data-carousel-src={slide.image_src}
+              data-carousel-title={slide.title}
+              data-carousel-caption={slide.caption}
+              data-carousel-alt={slide.seo_alt}
+              aria-hidden={i >= DEFAULT_CAROUSEL_SLIDES.length ? 'true' : undefined}
+            >
+              <div class="aspect-[4/5] w-full overflow-hidden">
+                <img
+                  src={slide.image_src}
+                  alt={slide.seo_alt}
+                  title={slide.seo_title}
+                  width="640"
+                  height="800"
+                  loading="lazy"
+                  decoding="async"
+                  class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                />
+              </div>
+              <figcaption
+                class="border-t px-4 py-3.5 transition-colors"
+                style="border-color: var(--color-border); background-color: var(--color-surface);"
+              >
+                <p class="font-display text-lg leading-snug font-normal" style="color: var(--color-ink);">
+                  {slide.title}
+                </p>
+                {slide.caption && (
+                  <p class="mt-0.5 text-[11px] font-light" style="color: var(--color-slate-muted);">
+                    {slide.caption}
+                  </p>
+                )}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+
+      <!-- Lightbox plein écran sobre pour le carrousel -->
+      <div
+        id="carousel-lightbox"
+        class="fixed inset-0 z-50 hidden items-center justify-center p-4 backdrop-blur-sm"
+        style="background-color: var(--modal-backdrop);"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Aperçu de la création"
+      >
+        <div class="relative max-h-[92vh] w-full max-w-3xl overflow-hidden border" style="background-color: var(--color-surface); border-color: var(--color-border);">
+          <button
+            type="button"
+            id="carousel-lightbox-close"
+            aria-label="Fermer"
+            class="absolute top-3 right-3 z-10 grid h-9 w-9 cursor-pointer place-items-center rounded-full border text-lg"
+            style="background-color: var(--badge-bg); border-color: var(--color-border-strong); color: var(--color-ink);"
+          >
+            &times;
+          </button>
+          <img id="carousel-lightbox-img" src="" alt="" class="max-h-[76vh] w-full object-contain" style="background-color: var(--color-bg-alt);" />
+          <div class="border-t px-6 py-4" style="border-color: var(--color-border);">
+            <p id="carousel-lightbox-title" class="font-display text-2xl font-normal" style="color: var(--color-ink);"></p>
+            <p id="carousel-lightbox-caption" class="mt-0.5 text-xs" style="color: var(--color-slate-muted);"></p>
           </div>
         </div>
       </div>
@@ -2074,6 +2185,9 @@ const defaultFaq = [
               });
             renderCatalogGrid();
           }
+          if (Array.isArray(data.carouselSlides) && data.carouselSlides.length > 0) {
+            renderHeroCarousel(data.carouselSlides);
+          }
           renderConfigurator();
 
           const faqList = document.getElementById('faq-list');
@@ -2496,6 +2610,88 @@ const defaultFaq = [
 
       renderCart();
 
+      // Neuroscience Showcase Carousel: hover/touch pause, lightbox & live D1 hydration
+      const carouselViewport = document.getElementById('hero-carousel-viewport');
+      const carouselTrack = document.getElementById('hero-carousel-track');
+      const carouselLightbox = document.getElementById('carousel-lightbox');
+      const carouselLightboxImg = document.getElementById('carousel-lightbox-img');
+      const carouselLightboxTitle = document.getElementById('carousel-lightbox-title');
+      const carouselLightboxCaption = document.getElementById('carousel-lightbox-caption');
+
+      function closeCarouselLightbox() {
+        carouselLightbox?.classList.add('hidden');
+        carouselLightbox?.classList.remove('flex');
+        carouselViewport?.classList.remove('is-paused');
+        document.body.style.overflow = '';
+      }
+
+      document.getElementById('carousel-lightbox-close')?.addEventListener('click', closeCarouselLightbox);
+      carouselLightbox?.addEventListener('click', (e) => {
+        if (e.target === carouselLightbox) closeCarouselLightbox();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && carouselLightbox && !carouselLightbox.classList.contains('hidden')) {
+          closeCarouselLightbox();
+        }
+      });
+
+      function bindCarouselCards() {
+        document.querySelectorAll('.carousel-slide-card').forEach((card) => {
+          if (card.dataset.bound) return;
+          card.dataset.bound = '1';
+          card.addEventListener('click', () => {
+            if (!carouselLightbox || !carouselLightboxImg) return;
+            carouselLightboxImg.src = card.getAttribute('data-carousel-src') || '';
+            carouselLightboxImg.alt = card.getAttribute('data-carousel-alt') || '';
+            if (carouselLightboxTitle) carouselLightboxTitle.textContent = card.getAttribute('data-carousel-title') || '';
+            if (carouselLightboxCaption) carouselLightboxCaption.textContent = card.getAttribute('data-carousel-caption') || '';
+            carouselViewport?.classList.add('is-paused');
+            carouselLightbox.classList.remove('hidden');
+            carouselLightbox.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+          });
+        });
+      }
+
+      carouselViewport?.addEventListener('touchstart', () => carouselViewport.classList.add('is-paused'), { passive: true });
+      carouselViewport?.addEventListener('touchend', () => {
+        setTimeout(() => carouselViewport.classList.remove('is-paused'), 2400);
+      }, { passive: true });
+
+      function renderHeroCarousel(slides) {
+        if (!carouselTrack || !slides.length) return;
+        const doubled = [...slides, ...slides];
+        const durationSec = Math.max(36, slides.length * 8.5);
+        carouselTrack.style.animationDuration = `${durationSec}s`;
+        carouselTrack.innerHTML = doubled
+          .map((s, idx) => {
+            const safeTitle = String(s.title || '').replace(/</g, '&lt;');
+            const safeCaption = String(s.caption || '').replace(/</g, '&lt;');
+            const safeAlt = String(s.seo_alt || s.title || '').replace(/"/g, '&quot;');
+            const safeSeoTitle = String(s.seo_title || s.title || '').replace(/"/g, '&quot;');
+            return `<figure
+              class="carousel-slide-card group relative w-[250px] shrink-0 cursor-pointer overflow-hidden border sm:w-[290px] md:w-[320px]"
+              style="border-color: var(--color-border); background-color: var(--color-bg-alt);"
+              data-carousel-src="${s.image_src}"
+              data-carousel-title="${safeTitle.replace(/"/g, '&quot;')}"
+              data-carousel-caption="${safeCaption.replace(/"/g, '&quot;')}"
+              data-carousel-alt="${safeAlt}"
+              ${idx >= slides.length ? 'aria-hidden="true"' : ''}
+            >
+              <div class="aspect-[4/5] w-full overflow-hidden">
+                <img src="${s.image_src}" alt="${safeAlt}" title="${safeSeoTitle}" width="640" height="800" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]" />
+              </div>
+              <figcaption class="border-t px-4 py-3.5" style="border-color: var(--color-border); background-color: var(--color-surface);">
+                <p class="font-display text-lg leading-snug font-normal" style="color: var(--color-ink);">${safeTitle}</p>
+                ${safeCaption ? `<p class="mt-0.5 text-[11px] font-light" style="color: var(--color-slate-muted);">${safeCaption}</p>` : ''}
+              </figcaption>
+            </figure>`;
+          })
+          .join('');
+        bindCarouselCards();
+      }
+      bindCarouselCards();
+
       // Discreet AI Personal Assistant widget
       const chatToggle = document.getElementById('chat-toggle');
       const chatPanel = document.getElementById('chat-panel');
@@ -2546,14 +2742,25 @@ const defaultFaq = [
         if (!msg) return;
         chatInput.value = '';
         appendChatBubble('user', msg);
+        const priorHistory = chatHistory.slice(-8);
         chatHistory.push({ role: 'user', text: msg });
+
+        const loadingEl = document.createElement('div');
+        loadingEl.className = 'mr-auto max-w-[88%] border px-3.5 py-2 text-xs italic opacity-75';
+        loadingEl.style.backgroundColor = 'var(--color-bg-alt)';
+        loadingEl.style.borderColor = 'var(--color-border)';
+        loadingEl.style.color = 'var(--color-slate-muted)';
+        loadingEl.textContent = 'L’atelier vous répond...';
+        chatMessages?.appendChild(loadingEl);
+        if (chatMessages) chatMessages.scrollTop = chatMessages.scrollHeight;
 
         try {
           const res = await fetch('/api/agent', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ message: msg, lang: currentLang, history: chatHistory.slice(-8) }),
+            body: JSON.stringify({ message: msg, lang: currentLang, history: priorHistory }),
           });
+          loadingEl.remove();
           const data = await res.json();
           const reply = data.reply || data.error || 'Une erreur est survenue.';
           appendChatBubble('assistant', reply);
@@ -2591,6 +2798,7 @@ const defaultFaq = [
             document.getElementById('contact')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
           }
         } catch {
+          loadingEl.remove();
           appendChatBubble('assistant', 'Impossible de joindre l’assistant pour le moment.');
         }
       });

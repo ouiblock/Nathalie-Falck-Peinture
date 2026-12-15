@@ -114,11 +114,13 @@ export const POST: APIRoute = async ({ request }) => {
     .join('\n');
 
   const catalogContext = artworks
-    .slice(0, 12)
-    .map(
-      (a) =>
-        `- ${a.title} | format: ${a.format} | statut: ${a.status} | tarif: Nous consulter | technique: ${a.technique}`
-    )
+    .filter((a) => a.status === 'available')
+    .slice(0, 18)
+    .map((a) => {
+      const priceStr = a.price_cents > 0 ? `${Math.round(a.price_cents / 100)} €` : 'Sur demande';
+      const dim = a.diameter_cm ? `Ø ${a.diameter_cm} cm` : a.width_cm ? `${a.width_cm}×${a.height_cm ?? a.width_cm} cm` : '';
+      return `- ${a.title} | format: ${a.format} ${dim} | prix: ${priceStr} | technique: ${a.technique}`;
+    })
     .join('\n');
 
   const faqContext = faq.map((f) => `Q: ${f.question}\nR: ${f.answer}`).join('\n\n');
@@ -181,7 +183,7 @@ FORMAT DE RÉPONSE JSON STRICT :
       messages,
       jsonMode: true,
       temperature: 0.55,
-      maxOutputTokens: 550,
+      maxOutputTokens: 1000,
     });
 
     const json = JSON.parse(raw) as {

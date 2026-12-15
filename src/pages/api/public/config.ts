@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
+import { listCarouselSlides } from '@/lib/carousel';
 import { getSettingsMap, listFaqItems } from '@/lib/db';
 import { DEFAULT_ROUND_DIAMETERS_CSV, DEFAULT_SQUARE_SIZES_CSV } from '@/lib/gaia-catalog';
 
@@ -26,7 +27,7 @@ interface RawImage {
 }
 
 export const GET: APIRoute = async () => {
-  const [faq, settings, artworksRes, imagesRes] = await Promise.all([
+  const [faq, settings, artworksRes, imagesRes, carouselSlides] = await Promise.all([
     listFaqItems(env.DB, true),
     getSettingsMap(env.DB),
     env.DB.prepare(
@@ -41,6 +42,7 @@ export const GET: APIRoute = async () => {
     env.DB.prepare(
       'SELECT artwork_id, r2_key, alt, position FROM artwork_images ORDER BY position ASC, created_at ASC'
     ).all<RawImage>(),
+    listCarouselSlides(env.DB, { onlyPublished: true }),
   ]);
 
   const imagesByArtwork = new Map<string, Array<{ src: string; alt: string }>>();
@@ -80,6 +82,15 @@ export const GET: APIRoute = async () => {
     JSON.stringify({
       faq: faq.map((item) => ({ id: item.id, question: item.question, answer: item.answer })),
       artworks,
+      carouselSlides: carouselSlides.map((s) => ({
+        id: s.id,
+        title: s.title,
+        caption: s.caption,
+        image_src: s.image_src,
+        seo_alt: s.seo_alt,
+        seo_title: s.seo_title,
+        seo_keywords: s.seo_keywords,
+      })),
       custom: {
         roundDiameters,
         squareSizes,
