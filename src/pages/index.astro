@@ -1,4 +1,5 @@
 ---
+import ArtistSignature from '@/components/ArtistSignature.astro';
 import Base from '@/layouts/Base.astro';
 import { DEFAULT_CAROUSEL_SLIDES } from '@/lib/carousel';
 import { getFaqIconClientMap, renderFaqIconSvg } from '@/lib/faq-icons';
@@ -232,9 +233,7 @@ const carouselSchemaJson = JSON.stringify({
           class="h-9 w-9 shrink-0 rounded-full border object-cover"
           style="border-color: var(--color-border-strong);"
         />
-        <span class="font-signature text-3xl leading-none font-normal tracking-wide" style="color: var(--color-ink);">
-          Nathalie Falck
-        </span>
+        <ArtistSignature size="sm" />
       </a>
 
       <nav class="hidden items-center gap-6 md:flex" aria-label="Navigation principale">
@@ -503,9 +502,7 @@ const carouselSchemaJson = JSON.stringify({
           <p class="mb-3 text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);" data-i18n="artist.eyebrow">
             L’artiste · Strasbourg
           </p>
-          <h2 id="artiste-title" class="font-signature text-[clamp(2.8rem,4.6vw,4.2rem)] leading-tight font-normal" style="color: var(--color-ink);">
-            Nathalie Falck
-          </h2>
+          <ArtistSignature as="h2" id="artiste-title" size="xl" />
           <p class="mt-6 max-w-[48ch] text-base font-light leading-relaxed" style="color: var(--color-slate);">
             Installée à Strasbourg, Nathalie Falck peint et sculpte la matière depuis plus de vingt-cinq ans. Son travail explore la Terre vue de loin, les reliefs organiques et la rencontre entre bleus profonds et éclats d’or.
           </p>
@@ -1230,9 +1227,7 @@ const carouselSchemaJson = JSON.stringify({
               class="h-8 w-8 rounded-full border object-cover"
               style="border-color: var(--color-border-strong);"
             />
-            <span class="font-signature text-3xl leading-none font-normal tracking-wide" style="color: var(--color-ink);">
-              Nathalie Falck
-            </span>
+            <ArtistSignature size="md" />
           </a>
           <p class="mt-4 max-w-[30ch] text-xs font-light leading-relaxed" style="color: var(--color-slate);">
             Œuvres originales en relief, pigments minéraux et feuille d’or. Pièces uniques façonnées à la main.

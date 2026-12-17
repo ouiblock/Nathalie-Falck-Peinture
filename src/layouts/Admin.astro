@@ -1,5 +1,6 @@
 ---
 import '@/styles/global.css';
+import ArtistSignature from '@/components/ArtistSignature.astro';
 
 interface Props {
   title: string;
@@ -60,7 +61,7 @@ const navItems = [
         <div class="flex items-center justify-between border-b px-5 py-4" style="border-color: var(--color-border);">
           <a href="/admin" class="inline-flex items-center gap-2.5">
             <img src="/demo/hero-artwork-white.jpg" alt="" width="28" height="28" class="h-7 w-7 rounded-full border object-cover" style="border-color: var(--color-gold-decor);" />
-            <span class="font-display text-xl font-medium">Atelier Falck</span>
+            <ArtistSignature size="xs" />
           </a>
           <button
             type="button"

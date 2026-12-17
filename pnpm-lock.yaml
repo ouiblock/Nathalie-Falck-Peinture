@@ -17,6 +17,9 @@ importers:
       '@fontsource/inter':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource/jost':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@7.3.8(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.9.1))
@@ -712,6 +715,9 @@ packages:
 
   '@fontsource/inter@5.3.1':
     resolution: {integrity: sha512-RaUCOltVCcHt10SO6RK5+93r+TfQkvgqZNetztdxEfEwb/+nLNGrDryDKg3giaDv5w5b9jL3WGFh4PIBUHhRHw==}
+
+  '@fontsource/jost@5.3.1':
+    resolution: {integrity: sha512-6UPWMmnf1toSJKwYy/h1bVrUo+ORtkOwlJWwfxQHGpdPc1306UKajSAEAEVU0OKVila82QMdj2Am5ckzkhW+Bw==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -3859,6 +3865,8 @@ snapshots:
   '@fontsource/cormorant-garamond@5.3.1': {}
 
   '@fontsource/inter@5.3.1': {}
+
+  '@fontsource/jost@5.3.1': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

@@ -46,7 +46,7 @@ export function escapeHtml(str: string): string {
 export function renderInvoiceHtml(data: InvoiceTemplateData): string {
   const lang = resolveEmailLang(data.lang);
   const assetBase = (data.assetBaseUrl ?? ARTIST_WEBSITE_URL).replace(/\/$/, '');
-  const sigUrl = `${assetBase}/mail/signature-nathalie-falck.png`;
+  const sigUrl = `${assetBase}/mail/signature-nathalie-falck.png?v=2`;
   const issuedDate = new Date(data.issuedAtIso).toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-US', {
     year: 'numeric',
     month: 'long',
@@ -89,7 +89,7 @@ export function renderInvoiceHtml(data: InvoiceTemplateData): string {
       <tr>
         <td style="vertical-align:top;">
           <p style="margin:0 0 6px;font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:#8F6F22;">Facture d’œuvre d’art originale</p>
-          <h1 style="margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-size:30px;font-weight:500;color:#232B35;">Nathalie Falck</h1>
+          <img src="${escapeHtml(sigUrl)}" alt="Nathalie Falck" width="94" style="display:block;width:94px;height:auto;border:0;margin:4px 0 6px;" />
           <p style="margin:6px 0 0;font-size:13px;color:#5C6978;line-height:1.5;">
             ${escapeHtml(data.seller.legalName)}<br/>
             ${escapeHtml(data.seller.address)}<br/>
@@ -150,7 +150,7 @@ export function renderInvoiceHtml(data: InvoiceTemplateData): string {
           <p style="margin:0 0 6px;font-family:Georgia,serif;font-style:italic;font-size:14px;color:#57534E;">
             ${lang === 'fr' ? 'Avec toute ma bienveillance,' : 'With warmth and gratitude,'}
           </p>
-          <img src="${escapeHtml(sigUrl)}" alt="Nathalie Falck" width="168" style="display:block;width:168px;height:auto;border:0;" />
+          <img src="${escapeHtml(sigUrl)}" alt="Nathalie Falck" width="118" style="display:block;width:118px;height:auto;border:0;" />
         </td>
         <td style="padding-top:18px;text-align:right;vertical-align:bottom;font-size:12px;color:#5C6978;line-height:1.6;">
           <a href="${ARTIST_PHONE_HREF}" style="color:#8F6F22;text-decoration:none;font-weight:600;">${ARTIST_PHONE_DISPLAY}</a><br/>

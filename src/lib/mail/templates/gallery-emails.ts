@@ -441,7 +441,7 @@ export function renderAtelierSignatureHtml(params: {
 }): string {
   const t = STRINGS[params.lang];
   const base = params.assetBaseUrl.replace(/\/$/, '');
-  const sigUrl = `${base}/mail/signature-nathalie-falck.png`;
+  const sigUrl = `${base}/mail/signature-nathalie-falck.png?v=2`;
   const signOffText = params.signOff || t.signOff;
 
   return `
@@ -453,9 +453,9 @@ export function renderAtelierSignatureHtml(params: {
           </p>
           <img
             src="${esc(sigUrl)}"
-            alt="Nathalie Falck"
-            width="186"
-            style="display: block; width: 186px; max-width: 100%; height: auto; border: 0; margin: 4px 0 6px; font-family: 'Brush Script MT', Georgia, serif; font-size: 26px; color: #1C1917;"
+            alt="Falck — Nathalie"
+            width="124"
+            style="display: block; width: 124px; max-width: 100%; height: auto; border: 0; margin: 4px 0 8px; font-family: 'Brush Script MT', Georgia, serif; font-size: 26px; color: #1C1917;"
           />
           <p style="margin: 0; font-family: Arial, Helvetica, sans-serif; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #8F6F22;">
             ${esc(t.artistRole)}
@@ -497,7 +497,7 @@ export function wrapGalleryShell(params: {
   const t = STRINGS[params.lang];
   const base = params.assetBaseUrl.replace(/\/$/, '');
   const badgeUrl = `${base}/mail/atelier-badge.jpg`;
-  const sigUrl = `${base}/mail/signature-nathalie-falck.png`;
+  const sigUrl = `${base}/mail/signature-nathalie-falck.png?v=2`;
 
   return `<!doctype html>
 <html lang="${params.lang}">
@@ -530,9 +530,9 @@ export function wrapGalleryShell(params: {
                 <a href="${ARTIST_WEBSITE_URL}" style="text-decoration: none;">
                   <img
                     src="${esc(sigUrl)}"
-                    alt="Nathalie Falck"
-                    width="156"
-                    style="display: block; width: 156px; height: auto; border: 0; font-family: 'Brush Script MT', Georgia, serif; font-size: 24px; color: #1C1917;"
+                    alt="Falck — Nathalie"
+                    width="88"
+                    style="display: block; width: 88px; height: auto; border: 0; font-family: 'Brush Script MT', Georgia, serif; font-size: 24px; color: #1C1917;"
                   />
                 </a>
                 <p style="margin: 2px 0 0; font-family: Arial, Helvetica, sans-serif; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: #8C8477;">

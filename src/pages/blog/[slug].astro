@@ -1,5 +1,6 @@
 ---
 import { env } from 'cloudflare:workers';
+import ArtistSignature from '@/components/ArtistSignature.astro';
 import Base from '@/layouts/Base.astro';
 import { getBlogPostBySlug } from '@/lib/db';
 
@@ -33,9 +34,9 @@ const jsonLd = {
 
   <header class="border-b py-5" style="border-color: var(--color-border); background: var(--header-bg);">
     <div class="mx-auto flex max-w-[900px] items-center justify-between px-5 md:px-10">
-      <a href="/" class="inline-flex items-center gap-3 font-signature text-3xl leading-none font-normal" style="color: var(--color-ink);">
-        <img src="/demo/hero-artwork-white.jpg" alt="" width="32" height="32" class="h-8 w-8 rounded-full border object-cover" style="border-color: var(--color-border-strong);" />
-        <span>Nathalie Falck</span>
+      <a href="/" class="inline-flex items-center gap-3">
+        <img src="/demo/hero-artwork-white.jpg" alt="Nathalie Falck" width="32" height="32" class="h-8 w-8 rounded-full border object-cover" style="border-color: var(--color-border-strong);" />
+        <ArtistSignature size="sm" />
       </a>
       <a href="/blog" class="text-xs uppercase tracking-[0.12em] underline" style="color: var(--color-slate);">← Tous les articles</a>
     </div>

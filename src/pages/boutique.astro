@@ -1,5 +1,6 @@
 ---
 import { env } from 'cloudflare:workers';
+import ArtistSignature from '@/components/ArtistSignature.astro';
 import Base from '@/layouts/Base.astro';
 import { formatEurCents } from '@/lib/invoice';
 import { listShopProducts } from '@/lib/shop';
@@ -26,7 +27,7 @@ const STATUS_LABELS: Record<string, string> = {
     style="background-color: var(--header-bg); border-color: var(--color-border);"
   >
     <div class="mx-auto flex h-full max-w-[1200px] items-center justify-between px-5 md:px-10">
-      <a href="/" class="inline-flex items-center gap-3 font-signature text-3xl leading-none font-normal tracking-wide" style="color: var(--color-ink);">
+      <a href="/" class="inline-flex items-center gap-3">
         <img
           src="/demo/hero-artwork-white.jpg"
           alt="Nathalie Falck"
@@ -35,7 +36,7 @@ const STATUS_LABELS: Record<string, string> = {
           class="h-8 w-8 rounded-full border object-cover"
           style="border-color: var(--color-border-strong);"
         />
-        <span>Nathalie Falck</span>
+        <ArtistSignature size="sm" />
       </a>
 
       <div class="flex items-center gap-5">
@@ -241,8 +242,8 @@ const STATUS_LABELS: Record<string, string> = {
 
   <footer class="border-t py-10 text-xs" style="border-color: var(--color-border); color: var(--color-slate-muted);">
     <div class="mx-auto flex max-w-[1200px] flex-col items-center justify-between gap-4 px-5 sm:flex-row md:px-10">
-      <a href="/" class="font-signature text-2xl leading-none font-normal" style="color: var(--color-ink);">
-        Nathalie Falck
+      <a href="/" class="inline-flex items-center">
+        <ArtistSignature size="sm" />
       </a>
       <div class="flex flex-wrap items-center gap-5">
         <a href="/" class="transition hover:opacity-70">Galerie</a>

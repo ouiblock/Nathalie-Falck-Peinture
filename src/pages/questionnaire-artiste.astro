@@ -1,4 +1,5 @@
 ---
+import ArtistSignature from '@/components/ArtistSignature.astro';
 import Base from '@/layouts/Base.astro';
 
 export const prerender = true;
@@ -92,9 +93,9 @@ const SECTIONS = [
     style="background-color: var(--header-bg); border-color: var(--color-border);"
   >
     <div class="mx-auto flex h-full max-w-[1000px] items-center justify-between px-5 md:px-10">
-      <a href="/" class="inline-flex items-center gap-3 font-signature text-3xl leading-none font-normal tracking-wide" style="color: var(--color-ink);">
-        <img src="/demo/hero-artwork-white.jpg" alt="" width="34" height="34" class="h-8 w-8 rounded-full border object-cover" style="border-color: var(--color-border-strong);" />
-        <span>Nathalie Falck</span>
+      <a href="/" class="inline-flex items-center gap-3">
+        <img src="/demo/hero-artwork-white.jpg" alt="Nathalie Falck" width="34" height="34" class="h-8 w-8 rounded-full border object-cover" style="border-color: var(--color-border-strong);" />
+        <ArtistSignature size="sm" />
       </a>
       <span class="text-xs uppercase tracking-[0.14em]" style="color: var(--color-slate-muted);">
         Espace privé · Cadrage

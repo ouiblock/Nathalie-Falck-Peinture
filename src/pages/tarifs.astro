@@ -1,5 +1,6 @@
 ---
 import { env } from 'cloudflare:workers';
+import ArtistSignature from '@/components/ArtistSignature.astro';
 import Base from '@/layouts/Base.astro';
 import { getPricingPageData, type PricingLine } from '@/lib/pricing';
 
@@ -64,7 +65,7 @@ const spatialGuides = [
     style="background-color: var(--header-bg); border-color: var(--color-border);"
   >
     <div class="mx-auto flex h-full max-w-[1200px] items-center justify-between px-5 md:px-10">
-      <a href="/" class="inline-flex items-center gap-3 font-signature text-3xl leading-none font-normal tracking-wide" style="color: var(--color-ink);">
+      <a href="/" class="inline-flex items-center gap-3">
         <img
           src="/demo/hero-artwork-white.jpg"
           alt="Nathalie Falck"
@@ -73,7 +74,7 @@ const spatialGuides = [
           class="h-8 w-8 rounded-full border object-cover"
           style="border-color: var(--color-border-strong);"
         />
-        <span>Nathalie Falck</span>
+        <ArtistSignature size="sm" />
       </a>
 
       <div class="flex items-center gap-5">
@@ -153,12 +154,7 @@ const spatialGuides = [
           </blockquote>
           <figcaption class="mt-7 flex flex-col items-center justify-center gap-1.5">
             <span class="h-px w-12" style="background-color: var(--color-gold-decor);"></span>
-            <span
-              class="mt-2 font-signature text-4xl leading-none font-normal tracking-wide md:text-5xl"
-              style="color: var(--color-ink);"
-            >
-              Nathalie Falck
-            </span>
+            <ArtistSignature size="lg" class="mt-2" />
             <span class="text-[11px] uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);">
               Artiste peintre · Atelier de Strasbourg
             </span>
@@ -411,9 +407,9 @@ const spatialGuides = [
                 <li>• Emballage protecteur sur mesure &amp; assurance transport</li>
                 <li>• Certificat d’authenticité signé par l’artiste</li>
               </ul>
-              <p class="mt-6 font-signature text-3xl leading-none font-normal tracking-wide" style="color: var(--color-ink);">
-                Nathalie Falck
-              </p>
+              <div class="mt-6">
+                <ArtistSignature size="md" />
+              </div>
             </div>
           </div>
         </div>
@@ -423,7 +419,7 @@ const spatialGuides = [
 
   <footer class="border-t py-10" style="border-color: var(--color-border); background-color: var(--color-surface);">
     <div class="mx-auto flex max-w-[1100px] flex-col items-center justify-between gap-4 px-5 text-xs md:flex-row md:px-10" style="color: var(--color-slate-muted);">
-      <span class="font-signature text-2xl leading-none font-normal tracking-wide" style="color: var(--color-ink);">Nathalie Falck</span>
+      <a href="/" class="inline-flex items-center"><ArtistSignature size="sm" /></a>
       <span>19 Boulevard de Nancy · 67000 Strasbourg · Certificat d’authenticité signé</span>
       <a href="/" class="underline transition hover:opacity-70" style="color: var(--color-ink);">Retour à la galerie</a>
     </div>

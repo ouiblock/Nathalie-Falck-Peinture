@@ -5,6 +5,8 @@
 @import "@fontsource/inter/300.css";
 @import "@fontsource/inter/400.css";
 @import "@fontsource/inter/500.css";
+@import "@fontsource/jost/400.css";
+@import "@fontsource/jost/500.css";
 @import "./tokens.css";
 
 @font-face {
@@ -34,6 +36,40 @@ body {
 
 .font-signature {
   font-family: "Raustila", var(--font-display), cursive;
+}
+
+.font-futura {
+  font-family: "Futura", "Jost", "Century Gothic", "Avenir", sans-serif;
+}
+
+/* Stacked artist signature: "Falck" in Raustila above "NATHALIE" in Futura */
+.nf-signature {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  color: var(--color-ink);
+  white-space: nowrap;
+}
+
+.nf-signature-surname {
+  display: block;
+  font-family: "Raustila", var(--font-display), cursive;
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+}
+
+.nf-signature-firstname {
+  display: block;
+  font-family: "Futura", "Jost", "Century Gothic", "Avenir", sans-serif;
+  font-weight: 400;
+  font-size: 0.24em;
+  line-height: 1;
+  letter-spacing: 0.3em;
+  padding-left: 0.3em;
+  text-transform: uppercase;
+  margin-top: 0.04em;
 }
 
 :focus-visible {
