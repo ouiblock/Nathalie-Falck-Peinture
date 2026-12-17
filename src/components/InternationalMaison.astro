@@ -10,21 +10,21 @@ const MAJOR_ROUND_SIZES = GAIA_ROUND_SIZES.filter((s) => s.sizeCm >= 80);
 const MAJOR_SQUARE_SIZES = GAIA_SQUARE_SIZES.filter((s) => s.sizeCm >= 70);
 
 const ROUND_VARIANTS = [
-  { id: 'rond-1', name: 'Polar Lagoon', src: '/demo/configurator/rond-1.png', texture: '/demo/configurator/tex-rond-1.jpg' },
-  { id: 'rond-2', name: 'Seafoam & Gold', src: '/demo/configurator/rond-2.png', texture: '/demo/configurator/tex-rond-2.jpg' },
-  { id: 'rond-3', name: 'Deep Azure', src: '/demo/configurator/rond-3.png', texture: '/demo/configurator/tex-rond-3.jpg' },
-  { id: 'rond-4', name: 'Emerald Earth', src: '/demo/configurator/rond-4.png', texture: '/demo/configurator/tex-rond-4.jpg' },
-  { id: 'rond-5', name: 'Solar Relief', src: '/demo/configurator/rond-5.png', texture: '/demo/configurator/tex-rond-5.jpg' },
-  { id: 'rond-6', name: 'Continent of Gold', src: '/demo/configurator/rond-6.png', texture: '/demo/configurator/tex-rond-6.jpg' },
-  { id: 'rond-7', name: 'Ochre & Ocean', src: '/demo/configurator/rond-7.png', texture: '/demo/configurator/tex-rond-7.jpg' },
-  { id: 'rond-8', name: 'Boreal Breath', src: '/demo/configurator/rond-8.png', texture: '/demo/configurator/tex-rond-8.jpg' },
-  { id: 'rond-9', name: 'Copper Earth', src: '/demo/configurator/rond-9.png', texture: '/demo/configurator/tex-rond-9.jpg' },
+  { id: 'rond-1', name: 'Polar Lagoon', src: '/demo/configurator/rond-1.png', texture: '/demo/configurator/rond-1-macro.jpg' },
+  { id: 'rond-2', name: 'Seafoam & Gold', src: '/demo/configurator/rond-2.png', texture: '/demo/configurator/rond-2-macro.jpg' },
+  { id: 'rond-3', name: 'Deep Azure', src: '/demo/configurator/rond-3.png', texture: '/demo/configurator/rond-3-macro.jpg' },
+  { id: 'rond-4', name: 'Emerald Earth', src: '/demo/configurator/rond-4.png', texture: '/demo/configurator/rond-4-macro.jpg' },
+  { id: 'rond-5', name: 'Solar Relief', src: '/demo/configurator/rond-5.png', texture: '/demo/configurator/rond-5-macro.jpg' },
+  { id: 'rond-6', name: 'Continent of Gold', src: '/demo/configurator/rond-6.png', texture: '/demo/configurator/rond-6-macro.jpg' },
+  { id: 'rond-7', name: 'Ochre & Ocean', src: '/demo/configurator/rond-7.png', texture: '/demo/configurator/rond-7-macro.jpg' },
+  { id: 'rond-8', name: 'Boreal Breath', src: '/demo/configurator/rond-8.png', texture: '/demo/configurator/rond-8-macro.jpg' },
+  { id: 'rond-9', name: 'Copper Earth', src: '/demo/configurator/rond-9.png', texture: '/demo/configurator/rond-9-macro.jpg' },
 ];
 
 const SQUARE_VARIANTS = [
-  { id: 'carre-1', name: 'Golden Halo', src: '/demo/configurator/carre-1.png', texture: '/demo/configurator/tex-carre-1.jpg' },
-  { id: 'carre-2', name: 'Ice Sphere', src: '/demo/configurator/carre-2.png', texture: '/demo/configurator/tex-carre-2.jpg' },
-  { id: 'carre-3', name: 'Starlit Night', src: '/demo/configurator/carre-3.png', texture: '/demo/configurator/tex-carre-3.jpg' },
+  { id: 'carre-1', name: 'Golden Halo', src: '/demo/configurator/carre-1.png', texture: '/demo/configurator/carre-1-macro.jpg' },
+  { id: 'carre-2', name: 'Ice Sphere', src: '/demo/configurator/carre-2.png', texture: '/demo/configurator/carre-2-macro.jpg' },
+  { id: 'carre-3', name: 'Starlit Night', src: '/demo/configurator/carre-3.png', texture: '/demo/configurator/carre-3-macro.jpg' },
 ];
 
 const DEFAULT_MAJOR_WORKS = [
@@ -475,20 +475,20 @@ const DEFAULT_MAJOR_WORKS = [
               />
               <div
                 id="intl-room-artwork-wrap"
-                class="group absolute -translate-x-1/2 -translate-y-1/2 overflow-hidden transition-all duration-500 ease-out"
-                style="left: 50%; top: 38%; width: 32%; aspect-ratio: 1 / 1; border-radius: 9999px; box-shadow: 0 22px 46px rgba(14,19,26,0.34);"
+                class="group absolute aspect-square cursor-pointer overflow-hidden rounded-full transition-[width,top,left] duration-300 ease-out"
+                style="left: 50%; top: 38%; width: 39.5%; transform: translate(-50%, -50%); filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.36));"
               >
                 <img
                   id="intl-room-artwork"
                   src="/demo/configurator/rond-2.png"
                   alt="Configured monumental Gaïa artwork"
-                  class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  class="h-full w-full object-contain transition-all duration-500 ease-out group-hover:scale-105 group-hover:opacity-0"
                 />
                 <img
                   id="intl-room-texture"
-                  src="/demo/configurator/tex-rond-2.jpg"
+                  src="/demo/configurator/rond-2-macro.jpg"
                   alt="Relief texture close-up"
-                  class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+                  class="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover opacity-0 transition-all duration-500 ease-out group-hover:scale-110 group-hover:opacity-100"
                 />
               </div>
               <span
@@ -1046,12 +1046,20 @@ const DEFAULT_MAJOR_WORKS = [
         if (artEl) artEl.src = variant.src;
         if (texEl) texEl.src = variant.texture;
         if (wrapEl) {
-          const widthPct = Math.min(54, Math.max(20, (spec.sizeCm / room.wallWidthCm) * 100));
+          const maxWidthPct = room.furnitureTopPct >= 80 ? 58 : 54.5;
+          const widthPct = Math.min(maxWidthPct, Math.max(22, (spec.sizeCm / room.wallWidthCm) * 100));
           const heightPct = widthPct * (4 / 3);
-          const centerY = Math.max(heightPct / 2 + 5, room.furnitureTopPct - 8 - heightPct / 2);
+          const bottomGapPct = spec.sizeCm <= 70 ? 10 : spec.sizeCm <= 90 ? 8 : spec.sizeCm <= 120 ? 5 : 2;
+          const idealCenterY = room.furnitureTopPct - bottomGapPct - heightPct / 2;
+          const centerY = Math.max(heightPct / 2 + 2.5, Math.min(room.furnitureTopPct - 2 - heightPct / 2, idealCenterY));
           wrapEl.style.width = `${widthPct.toFixed(1)}%`;
           wrapEl.style.top = `${centerY.toFixed(1)}%`;
-          wrapEl.style.borderRadius = shape === 'rond' ? '9999px' : '2px';
+          wrapEl.classList.toggle('rounded-full', shape === 'rond');
+          wrapEl.classList.toggle('rounded-none', shape === 'carre');
+          wrapEl.style.filter =
+            shape === 'rond'
+              ? 'drop-shadow(0 16px 24px rgba(0, 0, 0, 0.36))'
+              : 'drop-shadow(0 18px 28px rgba(0, 0, 0, 0.42))';
         }
         if (badgeEl) badgeEl.textContent = `${spec.label} · ${room.label}`;
         const vNameEl = document.getElementById('intl-variant-name');
