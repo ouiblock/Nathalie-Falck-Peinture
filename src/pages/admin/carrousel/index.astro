@@ -170,7 +170,7 @@ const err = Astro.url.searchParams.get('err');
             class="absolute top-2.5 left-2.5 border px-2 py-0.5 text-[10px] uppercase tracking-wider"
             style="background: var(--color-surface); border-color: var(--color-border-strong); color: var(--color-ink);"
           >
-            #{idx + 1} · {slide.published ? 'Visible' : 'Masquée'}
+            #{idx + 1} · {slide.media_type === 'video' ? 'Live Vidéo' : 'Photo'} · {slide.published ? 'Visible' : 'Masquée'}
           </span>
         </div>
 

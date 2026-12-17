@@ -200,19 +200,30 @@ const defaultFeaturedFaq = defaultFaq.filter((item) => item.featured);
 const carouselSchemaJson = JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'ImageGallery',
-  name: 'Plus belles créations — Atelier Nathalie Falck',
+  name: 'L’atelier en mouvement — Œuvres & Live Performance · Nathalie Falck',
   creator: {
     '@type': 'Person',
     name: 'Nathalie Falck',
     url: 'https://www.nathaliefalck.fr',
   },
-  associatedMedia: DEFAULT_CAROUSEL_SLIDES.map((s) => ({
-    '@type': 'ImageObject',
-    name: s.seo_title || s.title,
-    description: s.seo_alt,
-    keywords: s.seo_keywords,
-    contentUrl: `https://www.nathaliefalck.fr${s.image_src}`,
-  })),
+  associatedMedia: DEFAULT_CAROUSEL_SLIDES.map((s) =>
+    s.media_type === 'video' && s.video_src
+      ? {
+          '@type': 'VideoObject',
+          name: s.seo_title || s.title,
+          description: s.seo_alt,
+          keywords: s.seo_keywords,
+          thumbnailUrl: `https://www.nathaliefalck.fr${s.image_src}`,
+          contentUrl: `https://www.nathaliefalck.fr${s.video_src}`,
+        }
+      : {
+          '@type': 'ImageObject',
+          name: s.seo_title || s.title,
+          description: s.seo_alt,
+          keywords: s.seo_keywords,
+          contentUrl: `https://www.nathaliefalck.fr${s.image_src}`,
+        }
+  ),
 });
 ---
 
@@ -405,40 +416,64 @@ const carouselSchemaJson = JSON.stringify({
       <div class="mx-auto mb-10 flex max-w-[1200px] flex-wrap items-end justify-between gap-4 px-5 md:px-10">
         <div>
           <p class="mb-2 text-xs uppercase tracking-[0.18em]" style="color: var(--color-gold-text);">
-            Sélection de l’atelier
+            L’atelier en mouvement · Œuvres &amp; Live Performance
           </p>
           <h2 id="carousel-title" class="font-display text-[clamp(1.9rem,3.4vw,2.8rem)] leading-tight font-normal" style="color: var(--color-ink);">
-            Les plus belles créations
+            Créations phares &amp; gestes en direct
           </h2>
         </div>
         <p class="text-xs font-light" style="color: var(--color-slate-muted);">
-          Survolez une œuvre pour suspendre le défilement · Cliquez pour admirer en grand
+          Survolez pour suspendre le défilement et animer les vidéos (sans son) · Cliquez pour admirer en grand
         </p>
       </div>
 
       <div id="hero-carousel-viewport" class="gallery-carousel-viewport">
-        <div id="hero-carousel-track" class="gallery-carousel-track gap-6 pr-6 md:gap-8 md:pr-8">
+        <div id="hero-carousel-track" class="gallery-carousel-track gap-6 pr-6 md:gap-8 md:pr-8" style="animation-duration: 68s;">
           {[...DEFAULT_CAROUSEL_SLIDES, ...DEFAULT_CAROUSEL_SLIDES].map((slide, i) => (
             <figure
               class="carousel-slide-card group relative w-[250px] shrink-0 cursor-pointer overflow-hidden border sm:w-[290px] md:w-[320px]"
               style="border-color: var(--color-border); background-color: var(--color-bg-alt);"
+              data-media-type={slide.media_type}
               data-carousel-src={slide.image_src}
+              data-video-src={slide.video_src ?? ''}
               data-carousel-title={slide.title}
               data-carousel-caption={slide.caption}
               data-carousel-alt={slide.seo_alt}
               aria-hidden={i >= DEFAULT_CAROUSEL_SLIDES.length ? 'true' : undefined}
             >
-              <div class="aspect-[4/5] w-full overflow-hidden">
-                <img
-                  src={slide.image_src}
-                  alt={slide.seo_alt}
-                  title={slide.seo_title}
-                  width="640"
-                  height="800"
-                  loading="lazy"
-                  decoding="async"
-                  class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-                />
+              <div class="relative aspect-[4/5] w-full overflow-hidden">
+                {slide.media_type === 'video' && slide.video_src ? (
+                  <>
+                    <video
+                      src={slide.video_src}
+                      poster={slide.image_src}
+                      muted
+                      playsinline
+                      loop
+                      preload="metadata"
+                      aria-label={slide.seo_alt}
+                      class="carousel-hover-video h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                    />
+                    <span
+                      class="carousel-video-badge pointer-events-none absolute top-3 left-3 inline-flex items-center gap-1.5 border px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.14em] backdrop-blur-sm transition-opacity duration-300"
+                      style="background-color: var(--badge-bg); border-color: var(--color-gold-decor); color: var(--color-ink);"
+                    >
+                      <svg width="8" height="9" viewBox="0 0 8 9" fill="currentColor" aria-hidden="true"><path d="M1 1.1L7.2 4.5L1 7.9V1.1Z" /></svg>
+                      Live Performance
+                    </span>
+                  </>
+                ) : (
+                  <img
+                    src={slide.image_src}
+                    alt={slide.seo_alt}
+                    title={slide.seo_title}
+                    width="640"
+                    height="800"
+                    loading="lazy"
+                    decoding="async"
+                    class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                  />
+                )}
               </div>
               <figcaption
                 class="border-t px-4 py-3.5 transition-colors"
@@ -478,6 +513,15 @@ const carouselSchemaJson = JSON.stringify({
             &times;
           </button>
           <img id="carousel-lightbox-img" src="" alt="" class="max-h-[76vh] w-full object-contain" style="background-color: var(--color-bg-alt);" />
+          <video
+            id="carousel-lightbox-video"
+            muted
+            playsinline
+            loop
+            preload="metadata"
+            class="hidden max-h-[76vh] w-full object-contain"
+            style="background-color: var(--color-bg-alt);"
+          />
           <div class="border-t px-6 py-4" style="border-color: var(--color-border);">
             <p id="carousel-lightbox-title" class="font-display text-2xl font-normal" style="color: var(--color-ink);"></p>
             <p id="carousel-lightbox-caption" class="mt-0.5 text-xs" style="color: var(--color-slate-muted);"></p>
@@ -2741,15 +2785,23 @@ const carouselSchemaJson = JSON.stringify({
 
       renderCart();
 
-      // Neuroscience Showcase Carousel: hover/touch pause, lightbox & live D1 hydration
+      // Neuroscience Showcase Carousel: hover/touch pause, muted hover-only videos, lightbox & live D1 hydration
       const carouselViewport = document.getElementById('hero-carousel-viewport');
       const carouselTrack = document.getElementById('hero-carousel-track');
       const carouselLightbox = document.getElementById('carousel-lightbox');
       const carouselLightboxImg = document.getElementById('carousel-lightbox-img');
+      const carouselLightboxVideo = document.getElementById('carousel-lightbox-video');
       const carouselLightboxTitle = document.getElementById('carousel-lightbox-title');
       const carouselLightboxCaption = document.getElementById('carousel-lightbox-caption');
 
       function closeCarouselLightbox() {
+        if (carouselLightboxVideo) {
+          carouselLightboxVideo.pause();
+          carouselLightboxVideo.removeAttribute('src');
+          carouselLightboxVideo.load();
+          carouselLightboxVideo.classList.add('hidden');
+        }
+        carouselLightboxImg?.classList.remove('hidden');
         carouselLightbox?.classList.add('hidden');
         carouselLightbox?.classList.remove('flex');
         carouselViewport?.classList.remove('is-paused');
@@ -2770,12 +2822,59 @@ const carouselSchemaJson = JSON.stringify({
         document.querySelectorAll('.carousel-slide-card').forEach((card) => {
           if (card.dataset.bound) return;
           card.dataset.bound = '1';
+
+          const isVideo = card.getAttribute('data-media-type') === 'video';
+          const videoEl = isVideo ? card.querySelector('video.carousel-hover-video') : null;
+          const badgeEl = isVideo ? card.querySelector('.carousel-video-badge') : null;
+
+          if (videoEl) {
+            // Strictly muted & hover-only playback (no sound, never autoplays)
+            videoEl.muted = true;
+            videoEl.volume = 0;
+            const startHoverPlay = () => {
+              videoEl.muted = true;
+              videoEl.volume = 0;
+              videoEl.play().catch(() => {});
+              if (badgeEl) badgeEl.style.opacity = '0';
+            };
+            const stopHoverPlay = () => {
+              videoEl.pause();
+              if (badgeEl) badgeEl.style.opacity = '1';
+            };
+            card.addEventListener('mouseenter', startHoverPlay);
+            card.addEventListener('mouseleave', stopHoverPlay);
+            card.addEventListener('focusin', startHoverPlay);
+            card.addEventListener('focusout', stopHoverPlay);
+          }
+
           card.addEventListener('click', () => {
-            if (!carouselLightbox || !carouselLightboxImg) return;
-            carouselLightboxImg.src = card.getAttribute('data-carousel-src') || '';
-            carouselLightboxImg.alt = card.getAttribute('data-carousel-alt') || '';
-            if (carouselLightboxTitle) carouselLightboxTitle.textContent = card.getAttribute('data-carousel-title') || '';
-            if (carouselLightboxCaption) carouselLightboxCaption.textContent = card.getAttribute('data-carousel-caption') || '';
+            if (!carouselLightbox) return;
+            const title = card.getAttribute('data-carousel-title') || '';
+            const caption = card.getAttribute('data-carousel-caption') || '';
+            const videoSrc = card.getAttribute('data-video-src') || '';
+            const imgSrc = card.getAttribute('data-carousel-src') || '';
+            const altText = card.getAttribute('data-carousel-alt') || '';
+
+            if (isVideo && videoSrc && carouselLightboxVideo) {
+              carouselLightboxImg?.classList.add('hidden');
+              carouselLightboxVideo.classList.remove('hidden');
+              carouselLightboxVideo.poster = imgSrc;
+              carouselLightboxVideo.src = videoSrc;
+              carouselLightboxVideo.muted = true;
+              carouselLightboxVideo.volume = 0;
+              carouselLightboxVideo.play().catch(() => {});
+            } else if (carouselLightboxImg) {
+              if (carouselLightboxVideo) {
+                carouselLightboxVideo.pause();
+                carouselLightboxVideo.classList.add('hidden');
+              }
+              carouselLightboxImg.classList.remove('hidden');
+              carouselLightboxImg.src = imgSrc;
+              carouselLightboxImg.alt = altText;
+            }
+
+            if (carouselLightboxTitle) carouselLightboxTitle.textContent = title;
+            if (carouselLightboxCaption) carouselLightboxCaption.textContent = caption;
             carouselViewport?.classList.add('is-paused');
             carouselLightbox.classList.remove('hidden');
             carouselLightbox.classList.add('flex');
@@ -2800,17 +2899,27 @@ const carouselSchemaJson = JSON.stringify({
             const safeCaption = String(s.caption || '').replace(/</g, '&lt;');
             const safeAlt = String(s.seo_alt || s.title || '').replace(/"/g, '&quot;');
             const safeSeoTitle = String(s.seo_title || s.title || '').replace(/"/g, '&quot;');
+            const isVideo = s.media_type === 'video' && Boolean(s.video_src);
+            const mediaHtml = isVideo
+              ? `<video src="${s.video_src}" poster="${s.image_src}" muted playsinline loop preload="metadata" aria-label="${safeAlt}" class="carousel-hover-video h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"></video>
+                 <span class="carousel-video-badge pointer-events-none absolute top-3 left-3 inline-flex items-center gap-1.5 border px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.14em] backdrop-blur-sm transition-opacity duration-300" style="background-color: var(--badge-bg); border-color: var(--color-gold-decor); color: var(--color-ink);">
+                   <svg width="8" height="9" viewBox="0 0 8 9" fill="currentColor" aria-hidden="true"><path d="M1 1.1L7.2 4.5L1 7.9V1.1Z" /></svg>
+                   Live Performance
+                 </span>`
+              : `<img src="${s.image_src}" alt="${safeAlt}" title="${safeSeoTitle}" width="640" height="800" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]" />`;
             return `<figure
               class="carousel-slide-card group relative w-[250px] shrink-0 cursor-pointer overflow-hidden border sm:w-[290px] md:w-[320px]"
               style="border-color: var(--color-border); background-color: var(--color-bg-alt);"
+              data-media-type="${isVideo ? 'video' : 'image'}"
               data-carousel-src="${s.image_src}"
+              data-video-src="${isVideo ? s.video_src : ''}"
               data-carousel-title="${safeTitle.replace(/"/g, '&quot;')}"
               data-carousel-caption="${safeCaption.replace(/"/g, '&quot;')}"
               data-carousel-alt="${safeAlt}"
               ${idx >= slides.length ? 'aria-hidden="true"' : ''}
             >
-              <div class="aspect-[4/5] w-full overflow-hidden">
-                <img src="${s.image_src}" alt="${safeAlt}" title="${safeSeoTitle}" width="640" height="800" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]" />
+              <div class="relative aspect-[4/5] w-full overflow-hidden">
+                ${mediaHtml}
               </div>
               <figcaption class="border-t px-4 py-3.5" style="border-color: var(--color-border); background-color: var(--color-surface);">
                 <p class="font-display text-lg leading-snug font-normal" style="color: var(--color-ink);">${safeTitle}</p>

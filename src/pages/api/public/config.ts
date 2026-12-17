@@ -93,6 +93,8 @@ export const GET: APIRoute = async () => {
         title: s.title,
         caption: s.caption,
         image_src: s.image_src,
+        video_src: s.video_src,
+        media_type: s.media_type,
         seo_alt: s.seo_alt,
         seo_title: s.seo_title,
         seo_keywords: s.seo_keywords,
