@@ -413,22 +413,17 @@ const carouselSchemaJson = JSON.stringify({
       aria-labelledby="carousel-title"
     >
       <script type="application/ld+json" set:html={carouselSchemaJson} />
-      <div class="mx-auto mb-10 flex max-w-[1200px] flex-wrap items-end justify-between gap-4 px-5 md:px-10">
-        <div>
-          <p class="mb-2 text-xs uppercase tracking-[0.18em]" style="color: var(--color-gold-text);">
-            L’atelier en mouvement · Œuvres &amp; Live Performance
-          </p>
-          <h2 id="carousel-title" class="font-display text-[clamp(1.9rem,3.4vw,2.8rem)] leading-tight font-normal" style="color: var(--color-ink);">
-            Créations phares &amp; gestes en direct
-          </h2>
-        </div>
-        <p class="text-xs font-light" style="color: var(--color-slate-muted);">
-          Survolez pour suspendre le défilement et animer les vidéos (sans son) · Cliquez pour admirer en grand
+      <div class="mx-auto mb-10 max-w-[1200px] px-5 md:px-10">
+        <p class="mb-2 text-xs uppercase tracking-[0.18em]" style="color: var(--color-gold-text);">
+          L’atelier en mouvement · Toiles &amp; Lives Performance
         </p>
+        <h2 id="carousel-title" class="font-display text-[clamp(1.9rem,3.4vw,2.8rem)] leading-tight font-normal" style="color: var(--color-ink);">
+          Créations phares &amp; gestes en direct
+        </h2>
       </div>
 
       <div id="hero-carousel-viewport" class="gallery-carousel-viewport">
-        <div id="hero-carousel-track" class="gallery-carousel-track gap-6 pr-6 md:gap-8 md:pr-8" style="animation-duration: 68s;">
+        <div id="hero-carousel-track" class="gallery-carousel-track gap-6 pr-6 md:gap-8 md:pr-8" style="animation-duration: 136s;">
           {[...DEFAULT_CAROUSEL_SLIDES, ...DEFAULT_CAROUSEL_SLIDES].map((slide, i) => (
             <figure
               class="carousel-slide-card group relative w-[250px] shrink-0 cursor-pointer overflow-hidden border sm:w-[290px] md:w-[320px]"
@@ -491,6 +486,28 @@ const carouselSchemaJson = JSON.stringify({
             </figure>
           ))}
         </div>
+      </div>
+
+      <!-- Deux boutons discrets de filtrage sous le carrousel -->
+      <div class="mx-auto mt-7 flex max-w-[1200px] items-center justify-center gap-3 px-5 md:px-10" role="group" aria-label="Filtrer le carrousel">
+        <button
+          type="button"
+          data-carousel-filter="image"
+          aria-pressed="false"
+          class="carousel-filter-btn cursor-pointer border px-4 py-1.5 text-[11px] uppercase tracking-[0.14em] transition hover:opacity-85"
+          style="border-color: var(--color-border); color: var(--color-slate-muted); background-color: transparent;"
+        >
+          Créations
+        </button>
+        <button
+          type="button"
+          data-carousel-filter="video"
+          aria-pressed="false"
+          class="carousel-filter-btn cursor-pointer border px-4 py-1.5 text-[11px] uppercase tracking-[0.14em] transition hover:opacity-85"
+          style="border-color: var(--color-border); color: var(--color-slate-muted); background-color: transparent;"
+        >
+          Lives performance
+        </button>
       </div>
 
       <!-- Lightbox plein écran sobre pour le carrousel -->
@@ -1560,7 +1577,7 @@ const carouselSchemaJson = JSON.stringify({
     </div>
   </div>
 
-  <script is:inline define:vars={{ artworks, processStages, TRANSLATIONS, GAIA_ROUND_SIZES, GAIA_SQUARE_SIZES, faqIconMap }}>
+  <script is:inline define:vars={{ artworks, processStages, TRANSLATIONS, GAIA_ROUND_SIZES, GAIA_SQUARE_SIZES, faqIconMap, DEFAULT_CAROUSEL_SLIDES }}>
     (() => {
       const root = document.documentElement;
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2888,10 +2905,54 @@ const carouselSchemaJson = JSON.stringify({
         setTimeout(() => carouselViewport.classList.remove('is-paused'), 2400);
       }, { passive: true });
 
+      let allCarouselSlides = Array.isArray(DEFAULT_CAROUSEL_SLIDES) ? [...DEFAULT_CAROUSEL_SLIDES] : [];
+      let activeCarouselFilter = 'all';
+
+      function interleaveThreeToOne(slides) {
+        const imgs = slides.filter((s) => s.media_type !== 'video' || !s.video_src);
+        const vids = slides.filter((s) => s.media_type === 'video' && Boolean(s.video_src));
+        if (!vids.length || !imgs.length) return slides;
+        const out = [];
+        let imgIdx = 0;
+        let vidIdx = 0;
+        while (imgIdx < imgs.length || vidIdx < vids.length) {
+          for (let k = 0; k < 3 && imgIdx < imgs.length; k++) {
+            out.push(imgs[imgIdx++]);
+          }
+          if (vidIdx < vids.length) {
+            out.push(vids[vidIdx++]);
+          }
+        }
+        return out;
+      }
+
+      function syncCarouselFilterButtons() {
+        document.querySelectorAll('.carousel-filter-btn').forEach((btn) => {
+          const val = btn.getAttribute('data-carousel-filter');
+          const isActive = activeCarouselFilter === val;
+          btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+          btn.style.borderColor = isActive ? 'var(--color-gold-decor)' : 'var(--color-border)';
+          btn.style.backgroundColor = isActive ? 'var(--color-gold-tint)' : 'transparent';
+          btn.style.color = isActive ? 'var(--color-ink)' : 'var(--color-slate-muted)';
+        });
+      }
+
       function renderHeroCarousel(slides) {
-        if (!carouselTrack || !slides.length) return;
-        const doubled = [...slides, ...slides];
-        const durationSec = Math.max(36, slides.length * 8.5);
+        if (Array.isArray(slides) && slides.length) {
+          allCarouselSlides = slides;
+        }
+        if (!carouselTrack || !allCarouselSlides.length) return;
+        let visible = allCarouselSlides;
+        if (activeCarouselFilter === 'image') {
+          visible = allCarouselSlides.filter((s) => s.media_type !== 'video' || !s.video_src);
+        } else if (activeCarouselFilter === 'video') {
+          visible = allCarouselSlides.filter((s) => s.media_type === 'video' && Boolean(s.video_src));
+        } else {
+          visible = interleaveThreeToOne(allCarouselSlides);
+        }
+        if (!visible.length) visible = allCarouselSlides;
+        const doubled = [...visible, ...visible];
+        const durationSec = Math.max(32, visible.length * 8.5);
         carouselTrack.style.animationDuration = `${durationSec}s`;
         carouselTrack.innerHTML = doubled
           .map((s, idx) => {
@@ -2916,7 +2977,7 @@ const carouselSchemaJson = JSON.stringify({
               data-carousel-title="${safeTitle.replace(/"/g, '&quot;')}"
               data-carousel-caption="${safeCaption.replace(/"/g, '&quot;')}"
               data-carousel-alt="${safeAlt}"
-              ${idx >= slides.length ? 'aria-hidden="true"' : ''}
+              ${idx >= visible.length ? 'aria-hidden="true"' : ''}
             >
               <div class="relative aspect-[4/5] w-full overflow-hidden">
                 ${mediaHtml}
@@ -2930,6 +2991,16 @@ const carouselSchemaJson = JSON.stringify({
           .join('');
         bindCarouselCards();
       }
+
+      document.querySelectorAll('.carousel-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = btn.getAttribute('data-carousel-filter') || 'all';
+          activeCarouselFilter = activeCarouselFilter === val ? 'all' : val;
+          syncCarouselFilterButtons();
+          renderHeroCarousel();
+        });
+      });
+      syncCarouselFilterButtons();
       bindCarouselCards();
 
       // Discreet AI Personal Assistant widget
