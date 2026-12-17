@@ -82,9 +82,9 @@ const DEFAULT_MAJOR_WORKS = [
 <Base
   lang="en"
   title="Nathalie Falck — International Maison · Sculpted Earth & Gold Leaf"
-  description="International Private Collection of Nathalie Falck. Monumental circular (from Ø 80 cm) and square (from 70 × 70 cm) sculptural works in mineral relief and gold leaf, handcrafted in Strasbourg with worldwide museum crating."
+  description="One-of-one monumental relief paintings by French artist Nathalie Falck. Hand-sculpted in Strasbourg from Ø 80 cm to 150 × 150 cm for private residences, yachts, and architectural collections worldwide."
 >
-  <div id="top"></div>
+  <div id="top" class="intl-maison">
 
   <!-- Minimal Ultra-High-End Header (No Shop, No Cart Clutter) -->
   <header
@@ -148,66 +148,99 @@ const DEFAULT_MAJOR_WORKS = [
 
   <main>
     <!-- 1. ULTRA-SOBER MONUMENTAL HERO -->
-    <section class="relative overflow-hidden py-20 md:py-28 lg:py-36">
-      <div class="mx-auto grid max-w-[1240px] items-center gap-16 px-6 lg:grid-cols-[1.08fr_0.92fr] lg:gap-20 md:px-12">
-        <div>
-          <p
-            class="mb-6 text-[11px] uppercase tracking-[0.24em]"
-            style="color: var(--color-gold-text);"
-            data-intl="hero.eyebrow"
-          >
-            Strasbourg Atelier · International Private Collection
-          </p>
-          <h1 class="font-display text-[clamp(2.9rem,5.4vw,4.9rem)] leading-[1.04] font-normal tracking-[-0.01em]" style="color: var(--color-ink);">
-            <span class="block" data-intl="hero.h1.1">Sculpted Earth.</span>
-            <span class="mt-1 block italic font-light" style="color: var(--color-slate);" data-intl="hero.h1.2">
-              Mineral relief &amp; 24K gold leaf.
-            </span>
-          </h1>
-          <p
-            class="mt-8 max-w-[48ch] text-base font-light leading-[1.85] md:text-lg"
-            style="color: var(--color-slate);"
-            data-intl="hero.lead"
-          >
-            Each monumental Gaïa canvas is sculpted and gilded by hand in Strasbourg as a singular architectural piece, accompanied by its signed certificate of authenticity and museum-grade worldwide crating.
-          </p>
+    <section class="relative overflow-hidden pt-16 pb-14 md:pt-24 md:pb-20 lg:pt-28 lg:pb-24">
+      <div class="mx-auto max-w-[1240px] px-6 md:px-12">
+        <div class="grid items-center gap-14 lg:grid-cols-[1.12fr_0.88fr] lg:gap-20">
+          <div>
+            <p
+              class="mb-7 text-[10px] font-normal uppercase tracking-[0.28em]"
+              style="color: var(--color-gold-text);"
+              data-intl="hero.eyebrow"
+            >
+              Strasbourg Atelier · Monumental Works &amp; Private Commissions
+            </p>
+            <h1 class="font-display text-[clamp(3.1rem,5.8vw,5.4rem)] leading-[1.01] font-light tracking-[-0.02em]" style="color: var(--color-ink);">
+              <span class="block" data-intl="hero.h1.1">The Earth,</span>
+              <span class="mt-1 block italic font-light" style="color: var(--color-slate);" data-intl="hero.h1.2">
+                sculpted in light and gold.
+              </span>
+            </h1>
+            <p
+              class="mt-8 max-w-[46ch] text-[15px] font-light leading-[1.9] tracking-[0.01em] md:text-[17px]"
+              style="color: var(--color-slate);"
+              data-intl="hero.lead"
+            >
+              One-of-one monumental relief paintings by French artist Nathalie Falck. Hand-sculpted in Strasbourg from Ø 80 cm to 150 × 150 cm for private residences, yachts, and architectural collections worldwide.
+            </p>
 
-          <div class="mt-11 flex flex-wrap items-center gap-4">
-            <a href="#bespoke" class="btn-cta" data-intl="hero.cta1">Commission a Major Work</a>
-            <a href="#major-works" class="btn-soft" data-intl="hero.cta2">Explore Major Works</a>
+            <div class="mt-11 flex flex-wrap items-center gap-4">
+              <a href="#bespoke" class="btn-cta" data-intl="hero.cta1">Commission a Monumental Work</a>
+              <a href="#major-works" class="btn-soft" data-intl="hero.cta2">View Available Masterworks</a>
+            </div>
+          </div>
+
+          <div class="flex justify-center">
+            <div
+              class="hero-circle-anim group relative aspect-square w-full max-w-[460px] cursor-pointer rounded-full border p-5"
+              style="border-color: var(--color-border-strong);"
+            >
+              <div class="relative h-full w-full overflow-hidden rounded-full bg-white">
+                <img
+                  id="intl-hero-gaia-initial"
+                  src="/demo/hero-gaia-initial.jpg"
+                  alt="Monumental circular Gaïa artwork in deep mineral blue and gold leaf by Nathalie Falck"
+                  width="900"
+                  height="900"
+                  class="h-full w-full object-cover transition-all duration-[1400ms] ease-out group-hover:scale-105 group-hover:opacity-0"
+                />
+                <img
+                  id="intl-hero-artwork-current"
+                  src="/demo/hero-artwork-white.jpg"
+                  alt="Original circular sculptural artwork in glacier blue and gold leaf by Nathalie Falck"
+                  width="900"
+                  height="900"
+                  class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-0 transition-all duration-[1400ms] ease-out group-hover:scale-105 group-hover:opacity-0"
+                />
+                <img
+                  src="/demo/detail-matiere-3.jpg"
+                  alt="Macro detail of hand-sculpted mineral relief and gold leaf"
+                  width="900"
+                  height="900"
+                  class="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover opacity-0 transition-all duration-700 ease-out group-hover:scale-110 group-hover:opacity-100"
+                />
+              </div>
+            </div>
           </div>
         </div>
 
-        <div class="flex justify-center">
-          <div
-            class="hero-circle-anim group relative aspect-square w-full max-w-[460px] cursor-pointer rounded-full border p-5"
-            style="border-color: var(--color-border-strong);"
-          >
-            <div class="relative h-full w-full overflow-hidden rounded-full bg-white">
-              <img
-                id="intl-hero-gaia-initial"
-                src="/demo/hero-gaia-initial.jpg"
-                alt="Monumental circular Gaïa artwork in deep mineral blue and gold leaf by Nathalie Falck"
-                width="900"
-                height="900"
-                class="h-full w-full object-cover transition-all duration-[1400ms] ease-out group-hover:scale-105 group-hover:opacity-0"
-              />
-              <img
-                id="intl-hero-artwork-current"
-                src="/demo/hero-artwork-white.jpg"
-                alt="Original circular sculptural artwork in glacier blue and gold leaf by Nathalie Falck"
-                width="900"
-                height="900"
-                class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-0 transition-all duration-[1400ms] ease-out group-hover:scale-105 group-hover:opacity-0"
-              />
-              <img
-                src="/demo/detail-matiere-3.jpg"
-                alt="Macro detail of hand-sculpted mineral relief and gold leaf"
-                width="900"
-                height="900"
-                class="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover opacity-0 transition-all duration-700 ease-out group-hover:scale-110 group-hover:opacity-100"
-              />
-            </div>
+        <!-- Quiet 3-Pillar Architectural Value Proposition -->
+        <div
+          class="mt-16 grid gap-6 border-t pt-8 sm:grid-cols-3 md:mt-20"
+          style="border-color: var(--color-border);"
+        >
+          <div>
+            <p class="text-[10px] font-normal uppercase tracking-[0.22em]" style="color: var(--color-ink);" data-intl="hero.pillar1.title">
+              01 · Singular Provenance
+            </p>
+            <p class="mt-1.5 text-xs font-light leading-relaxed" style="color: var(--color-slate-muted);" data-intl="hero.pillar1.text">
+              One-of-one signed canvas · Certificate of authenticity
+            </p>
+          </div>
+          <div>
+            <p class="text-[10px] font-normal uppercase tracking-[0.22em]" style="color: var(--color-ink);" data-intl="hero.pillar2.title">
+              02 · Monumental Scale
+            </p>
+            <p class="mt-1.5 text-xs font-light leading-relaxed" style="color: var(--color-slate-muted);" data-intl="hero.pillar2.text">
+              Exclusively from Ø 80 cm &amp; 70 × 70 cm upward
+            </p>
+          </div>
+          <div>
+            <p class="text-[10px] font-normal uppercase tracking-[0.22em]" style="color: var(--color-ink);" data-intl="hero.pillar3.title">
+              03 · Global White-Glove
+            </p>
+            <p class="mt-1.5 text-xs font-light leading-relaxed" style="color: var(--color-slate-muted);" data-intl="hero.pillar3.text">
+              Museum wood crating · UAE, US, Asia &amp; Europe
+            </p>
           </div>
         </div>
       </div>
@@ -706,6 +739,7 @@ const DEFAULT_MAJOR_WORKS = [
     >
       Private Advisor
     </button>
+  </div>
   </div>
 
   <script

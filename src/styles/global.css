@@ -1,10 +1,13 @@
 @import "tailwindcss";
+@import "@fontsource/cormorant-garamond/300.css";
+@import "@fontsource/cormorant-garamond/300-italic.css";
 @import "@fontsource/cormorant-garamond/400.css";
 @import "@fontsource/cormorant-garamond/500.css";
 @import "@fontsource/cormorant-garamond/400-italic.css";
 @import "@fontsource/inter/300.css";
 @import "@fontsource/inter/400.css";
 @import "@fontsource/inter/500.css";
+@import "@fontsource/jost/300.css";
 @import "@fontsource/jost/400.css";
 @import "@fontsource/jost/500.css";
 @import "./tokens.css";
@@ -40,6 +43,53 @@ body {
 
 .font-futura {
   font-family: "Futura", "Jost", "Century Gothic", "Avenir", sans-serif;
+}
+
+/* Haute-Galerie typographic system dedicated to the International Maison (.com / Non-EU) */
+.intl-maison {
+  --font-display: "Cormorant Garamond", "Hiragino Mincho ProN", "Songti SC", Georgia, serif;
+  --font-sans: "Jost", "Futura", "Avenir Next", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-feature-settings: "kern" 1, "liga" 1;
+}
+
+.intl-maison .font-display {
+  font-family: var(--font-display);
+  font-weight: 300;
+  letter-spacing: -0.015em;
+}
+
+.intl-maison .btn-cta,
+.intl-maison .btn-soft {
+  font-family: var(--font-sans);
+  letter-spacing: 0.16em;
+  font-weight: 400;
+}
+
+/* Preserve connected Arabic script & natural spacing in RTL mode */
+html[dir="rtl"] .intl-maison,
+html[dir="rtl"] .intl-maison * {
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+
+html[dir="rtl"] .intl-maison .nf-signature-firstname {
+  letter-spacing: 0.3em !important;
+  text-transform: uppercase !important;
+}
+
+html[lang="ar"] .intl-maison {
+  --font-display: "Geeza Pro", "Damascus", "Noto Naskh Arabic", "Cormorant Garamond", serif;
+  --font-sans: "SF Arabic", "Geeza Pro", "Noto Sans Arabic", "Jost", sans-serif;
+}
+
+html[lang="ja"] .intl-maison {
+  --font-display: "Hiragino Mincho ProN", "Yu Mincho", "Cormorant Garamond", serif;
+}
+
+html[lang="zh"] .intl-maison {
+  --font-display: "Songti SC", "STSong", "Noto Serif SC", "Cormorant Garamond", serif;
 }
 
 /* Stacked artist signature: "Falck" in Raustila above "NATHALIE" in Futura */
