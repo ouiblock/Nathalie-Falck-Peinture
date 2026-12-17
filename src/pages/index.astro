@@ -1,12 +1,26 @@
 ---
 import ArtistSignature from '@/components/ArtistSignature.astro';
+import InternationalMaison from '@/components/InternationalMaison.astro';
 import Base from '@/layouts/Base.astro';
 import { DEFAULT_CAROUSEL_SLIDES } from '@/lib/carousel';
+import { resolveSiteEdition } from '@/lib/edition';
 import { getFaqIconClientMap, renderFaqIconSvg } from '@/lib/faq-icons';
 import { GAIA_ROUND_SIZES, GAIA_SQUARE_SIZES } from '@/lib/gaia-catalog';
 import { TRANSLATIONS } from '@/lib/i18n/translations';
 
 export const prerender = false;
+
+const resolvedEdition = resolveSiteEdition(Astro.request, Astro.url);
+if (resolvedEdition.setCookie) {
+  Astro.cookies.set('nf_edition', resolvedEdition.setCookie, {
+    path: '/',
+    maxAge: 2592000,
+    sameSite: 'lax',
+    secure: Astro.url.protocol === 'https:',
+  });
+}
+Astro.response.headers.set('Vary', 'CF-IPCountry, Host');
+const isInternational = resolvedEdition.edition === 'intl';
 
 const FACEBOOK_URL = 'https://www.facebook.com/nathaliefalckpeintre/?locale=fr_FR';
 const FACEBOOK_GROUP_URL = 'https://www.facebook.com/groups/1543226833121507/?locale=fr_FR';
@@ -227,6 +241,9 @@ const carouselSchemaJson = JSON.stringify({
 });
 ---
 
+{isInternational ? (
+  <InternationalMaison />
+) : (
 <Base>
   <!-- Navigation : 5 items max (Hick's law) -->
   <header
@@ -3139,3 +3156,4 @@ const carouselSchemaJson = JSON.stringify({
     })();
   </script>
 </Base>
+)}

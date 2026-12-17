@@ -1,0 +1,1259 @@
+---
+import ArtistSignature from '@/components/ArtistSignature.astro';
+import Base from '@/layouts/Base.astro';
+import { DEFAULT_CAROUSEL_SLIDES } from '@/lib/carousel';
+import { GAIA_ROUND_SIZES, GAIA_SQUARE_SIZES } from '@/lib/gaia-catalog';
+import { INTL_LANGS, INTL_TRANSLATIONS } from '@/lib/i18n/international';
+
+// Strictly major collector formats: Round >= 80 cm, Square >= 70x70 cm
+const MAJOR_ROUND_SIZES = GAIA_ROUND_SIZES.filter((s) => s.sizeCm >= 80);
+const MAJOR_SQUARE_SIZES = GAIA_SQUARE_SIZES.filter((s) => s.sizeCm >= 70);
+
+const ROUND_VARIANTS = [
+  { id: 'rond-1', name: 'Polar Lagoon', src: '/demo/configurator/rond-1.png', texture: '/demo/configurator/tex-rond-1.jpg' },
+  { id: 'rond-2', name: 'Seafoam & Gold', src: '/demo/configurator/rond-2.png', texture: '/demo/configurator/tex-rond-2.jpg' },
+  { id: 'rond-3', name: 'Deep Azure', src: '/demo/configurator/rond-3.png', texture: '/demo/configurator/tex-rond-3.jpg' },
+  { id: 'rond-4', name: 'Emerald Earth', src: '/demo/configurator/rond-4.png', texture: '/demo/configurator/tex-rond-4.jpg' },
+  { id: 'rond-5', name: 'Solar Relief', src: '/demo/configurator/rond-5.png', texture: '/demo/configurator/tex-rond-5.jpg' },
+  { id: 'rond-6', name: 'Continent of Gold', src: '/demo/configurator/rond-6.png', texture: '/demo/configurator/tex-rond-6.jpg' },
+  { id: 'rond-7', name: 'Ochre & Ocean', src: '/demo/configurator/rond-7.png', texture: '/demo/configurator/tex-rond-7.jpg' },
+  { id: 'rond-8', name: 'Boreal Breath', src: '/demo/configurator/rond-8.png', texture: '/demo/configurator/tex-rond-8.jpg' },
+  { id: 'rond-9', name: 'Copper Earth', src: '/demo/configurator/rond-9.png', texture: '/demo/configurator/tex-rond-9.jpg' },
+];
+
+const SQUARE_VARIANTS = [
+  { id: 'carre-1', name: 'Golden Halo', src: '/demo/configurator/carre-1.png', texture: '/demo/configurator/tex-carre-1.jpg' },
+  { id: 'carre-2', name: 'Ice Sphere', src: '/demo/configurator/carre-2.png', texture: '/demo/configurator/tex-carre-2.jpg' },
+  { id: 'carre-3', name: 'Starlit Night', src: '/demo/configurator/carre-3.png', texture: '/demo/configurator/tex-carre-3.jpg' },
+];
+
+const DEFAULT_MAJOR_WORKS = [
+  {
+    id: 'intl-harmonie-100',
+    title: 'Harmonie Dorée',
+    format: 'rond',
+    sizeCm: 100,
+    formatLabel: 'Circular · Ø 100 cm',
+    technique: 'Sculpted mineral relief, deep pigments & 24K gold leaf',
+    priceCents: 245000,
+    priceLabel: '2 450 € · Upon Request',
+    status: 'available',
+    images: [{ src: '/demo/portfolio/rond-piano.jpg', alt: 'Circular sculptural artwork in blue and gold leaf' }],
+  },
+  {
+    id: 'intl-origine-120',
+    title: 'Origine Monumentale',
+    format: 'carre',
+    sizeCm: 120,
+    formatLabel: 'Square · 120 × 120 cm',
+    technique: 'Sculpted mineral relief, turquoise glacis & gold leaf',
+    priceCents: 385000,
+    priceLabel: '3 850 € · Upon Request',
+    status: 'available',
+    images: [{ src: '/demo/portfolio/carre-galerie.jpg', alt: 'Monumental square Gaïa painting in gallery setting' }],
+  },
+  {
+    id: 'intl-glacier-80',
+    title: 'Gaïa Glacier & Or',
+    format: 'rond',
+    sizeCm: 80,
+    formatLabel: 'Circular · Ø 80 cm',
+    technique: 'Mineral relief, glacier turquoise & gold leaf',
+    priceCents: 131100,
+    priceLabel: '1 311 € · Upon Request',
+    status: 'available',
+    images: [{ src: '/demo/portfolio/rond-glacier.jpg', alt: 'Circular Gaïa Glacier painting in relief and gold leaf' }],
+  },
+  {
+    id: 'intl-horizon-90',
+    title: 'Horizon Vertical',
+    format: 'carre',
+    sizeCm: 90,
+    formatLabel: 'Square · 90 × 90 cm',
+    technique: 'Sculpted relief, deep mineral blues & luminous halo',
+    priceCents: 185900,
+    priceLabel: '1 859 € · Upon Request',
+    status: 'available',
+    images: [{ src: '/demo/portfolio/carre-escalier.jpg', alt: 'Large square sculptural Gaïa artwork in modern interior' }],
+  },
+];
+---
+
+<Base
+  lang="en"
+  title="Nathalie Falck — International Maison · Sculpted Earth & Gold Leaf"
+  description="International Private Collection of Nathalie Falck. Monumental circular (from Ø 80 cm) and square (from 70 × 70 cm) sculptural works in mineral relief and gold leaf, handcrafted in Strasbourg with worldwide museum crating."
+>
+  <div id="top"></div>
+
+  <!-- Minimal Ultra-High-End Header (No Shop, No Cart Clutter) -->
+  <header
+    id="intl-header"
+    class="sticky top-0 z-40 h-[82px] border-b backdrop-blur-md transition-all duration-300"
+    style="background-color: var(--header-bg); border-color: var(--color-border);"
+  >
+    <div class="mx-auto flex h-full max-w-[1240px] items-center justify-between gap-6 px-6 md:px-12">
+      <a href="#top" class="inline-flex items-center gap-3.5">
+        <img
+          src="/favicon.png"
+          alt="Nathalie Falck"
+          width="36"
+          height="36"
+          class="h-9 w-9 shrink-0 rounded-full border object-cover"
+          style="border-color: var(--color-border-strong);"
+        />
+        <ArtistSignature size="sm" />
+      </a>
+
+      <nav class="hidden items-center gap-8 lg:flex" aria-label="Primary Navigation">
+        <a href="#maison" data-intl="nav.maison" class="text-[11px] uppercase tracking-[0.16em] transition hover:opacity-70" style="color: var(--color-slate);">
+          The Maison
+        </a>
+        <a href="#major-works" data-intl="nav.works" class="text-[11px] uppercase tracking-[0.16em] transition hover:opacity-70" style="color: var(--color-slate);">
+          Major Works
+        </a>
+        <a href="#bespoke" data-intl="nav.bespoke" class="text-[11px] uppercase tracking-[0.16em] transition hover:opacity-70" style="color: var(--color-slate);">
+          Bespoke Atelier
+        </a>
+        <a href="#inquiry" data-intl="nav.inquire" class="text-[11px] uppercase tracking-[0.16em] transition hover:opacity-70" style="color: var(--color-slate);">
+          Private Inquiry
+        </a>
+      </nav>
+
+      <div class="flex items-center gap-2.5">
+        <label for="intl-lang-select" class="sr-only">Language</label>
+        <select
+          id="intl-lang-select"
+          aria-label="Language"
+          class="cursor-pointer rounded-full border bg-transparent px-3 py-1 text-[11px] uppercase tracking-[0.1em]"
+          style="border-color: var(--color-border-strong); color: var(--color-slate);"
+        >
+          {INTL_LANGS.map((l) => (
+            <option value={l.code}>{l.label} · {l.native}</option>
+          ))}
+        </select>
+
+        <button
+          type="button"
+          id="intl-theme-toggle"
+          class="cursor-pointer rounded-full border px-3 py-1 text-[11px] uppercase tracking-[0.1em] transition hover:opacity-80"
+          style="border-color: var(--color-border-strong); color: var(--color-slate);"
+          aria-label="Toggle Day / Night"
+        >
+          Night
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. ULTRA-SOBER MONUMENTAL HERO -->
+    <section class="relative overflow-hidden py-20 md:py-28 lg:py-36">
+      <div class="mx-auto grid max-w-[1240px] items-center gap-16 px-6 lg:grid-cols-[1.08fr_0.92fr] lg:gap-20 md:px-12">
+        <div>
+          <p
+            class="mb-6 text-[11px] uppercase tracking-[0.24em]"
+            style="color: var(--color-gold-text);"
+            data-intl="hero.eyebrow"
+          >
+            Strasbourg Atelier · International Private Collection
+          </p>
+          <h1 class="font-display text-[clamp(2.9rem,5.4vw,4.9rem)] leading-[1.04] font-normal tracking-[-0.01em]" style="color: var(--color-ink);">
+            <span class="block" data-intl="hero.h1.1">Sculpted Earth.</span>
+            <span class="mt-1 block italic font-light" style="color: var(--color-slate);" data-intl="hero.h1.2">
+              Mineral relief &amp; 24K gold leaf.
+            </span>
+          </h1>
+          <p
+            class="mt-8 max-w-[48ch] text-base font-light leading-[1.85] md:text-lg"
+            style="color: var(--color-slate);"
+            data-intl="hero.lead"
+          >
+            Each monumental Gaïa canvas is sculpted and gilded by hand in Strasbourg as a singular architectural piece, accompanied by its signed certificate of authenticity and museum-grade worldwide crating.
+          </p>
+
+          <div class="mt-11 flex flex-wrap items-center gap-4">
+            <a href="#bespoke" class="btn-cta" data-intl="hero.cta1">Commission a Major Work</a>
+            <a href="#major-works" class="btn-soft" data-intl="hero.cta2">Explore Major Works</a>
+          </div>
+        </div>
+
+        <div class="flex justify-center">
+          <div
+            class="hero-circle-anim group relative aspect-square w-full max-w-[460px] cursor-pointer rounded-full border p-5"
+            style="border-color: var(--color-border-strong);"
+          >
+            <div class="relative h-full w-full overflow-hidden rounded-full bg-white">
+              <img
+                id="intl-hero-gaia-initial"
+                src="/demo/hero-gaia-initial.jpg"
+                alt="Monumental circular Gaïa artwork in deep mineral blue and gold leaf by Nathalie Falck"
+                width="900"
+                height="900"
+                class="h-full w-full object-cover transition-all duration-[1400ms] ease-out group-hover:scale-105 group-hover:opacity-0"
+              />
+              <img
+                id="intl-hero-artwork-current"
+                src="/demo/hero-artwork-white.jpg"
+                alt="Original circular sculptural artwork in glacier blue and gold leaf by Nathalie Falck"
+                width="900"
+                height="900"
+                class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-0 transition-all duration-[1400ms] ease-out group-hover:scale-105 group-hover:opacity-0"
+              />
+              <img
+                src="/demo/detail-matiere-3.jpg"
+                alt="Macro detail of hand-sculpted mineral relief and gold leaf"
+                width="900"
+                height="900"
+                class="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover opacity-0 transition-all duration-700 ease-out group-hover:scale-110 group-hover:opacity-100"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. QUIET CURATED MOTION STRIP (MAJOR WORKS + SILENT HOVER-ONLY LIVE PERFORMANCES) -->
+    <section
+      id="showcase"
+      class="border-y py-16 md:py-20"
+      style="border-color: var(--color-border); background-color: var(--color-surface);"
+      aria-labelledby="intl-showcase-title"
+    >
+      <div class="mx-auto mb-10 max-w-[1240px] px-6 md:px-12">
+        <p class="mb-2 text-[11px] uppercase tracking-[0.22em]" style="color: var(--color-gold-text);" data-intl="showcase.eyebrow">
+          The Atelier in Motion · Major Canvases &amp; Live Performances
+        </p>
+        <h2 id="intl-showcase-title" class="font-display text-[clamp(1.9rem,3.3vw,2.75rem)] leading-tight font-normal" style="color: var(--color-ink);" data-intl="showcase.title">
+          Sculptural presence &amp; live creation
+        </h2>
+      </div>
+
+      <div id="intl-carousel-viewport" class="gallery-carousel-viewport">
+        <div id="intl-carousel-track" class="gallery-carousel-track gap-7 pr-7" style="animation-duration: 136s;">
+          {[...DEFAULT_CAROUSEL_SLIDES, ...DEFAULT_CAROUSEL_SLIDES].map((slide, i) => (
+            <figure
+              class="intl-carousel-card group relative w-[250px] shrink-0 cursor-pointer overflow-hidden border sm:w-[290px] md:w-[320px]"
+              style="border-color: var(--color-border); background-color: var(--color-bg-alt);"
+              data-media-type={slide.media_type}
+              data-carousel-src={slide.image_src}
+              data-video-src={slide.video_src ?? ''}
+              data-carousel-title={slide.title}
+              aria-hidden={i >= DEFAULT_CAROUSEL_SLIDES.length ? 'true' : undefined}
+            >
+              <div class="relative aspect-[4/5] w-full overflow-hidden">
+                {slide.media_type === 'video' && slide.video_src ? (
+                  <>
+                    <video
+                      src={slide.video_src}
+                      poster={slide.image_src}
+                      muted
+                      playsinline
+                      loop
+                      preload="metadata"
+                      class="intl-hover-video h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                    />
+                    <span
+                      class="intl-video-badge pointer-events-none absolute top-3 left-3 inline-flex items-center gap-1.5 border px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.14em] backdrop-blur-sm transition-opacity duration-300"
+                      style="background-color: var(--badge-bg); border-color: var(--color-gold-decor); color: var(--color-ink);"
+                    >
+                      <svg width="8" height="9" viewBox="0 0 8 9" fill="currentColor" aria-hidden="true"><path d="M1 1.1L7.2 4.5L1 7.9V1.1Z" /></svg>
+                      Live Performance
+                    </span>
+                  </>
+                ) : (
+                  <img
+                    src={slide.image_src}
+                    alt={slide.seo_alt}
+                    width="640"
+                    height="800"
+                    loading="lazy"
+                    decoding="async"
+                    class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                  />
+                )}
+              </div>
+              <figcaption class="border-t px-4 py-3.5" style="border-color: var(--color-border); background-color: var(--color-surface);">
+                <p class="font-display text-lg leading-snug font-normal" style="color: var(--color-ink);">{slide.title}</p>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+
+      <!-- Two discreet filter buttons -->
+      <div class="mx-auto mt-7 flex max-w-[1240px] items-center justify-center gap-3 px-6 md:px-12">
+        <button
+          type="button"
+          data-intl-filter="image"
+          aria-pressed="false"
+          class="intl-filter-btn cursor-pointer border px-4 py-1.5 text-[11px] uppercase tracking-[0.14em] transition"
+          style="border-color: var(--color-border); color: var(--color-slate-muted);"
+          data-intl="showcase.filter.works"
+        >
+          Major Works
+        </button>
+        <button
+          type="button"
+          data-intl-filter="video"
+          aria-pressed="false"
+          class="intl-filter-btn cursor-pointer border px-4 py-1.5 text-[11px] uppercase tracking-[0.14em] transition"
+          style="border-color: var(--color-border); color: var(--color-slate-muted);"
+          data-intl="showcase.filter.live"
+        >
+          Live Performances
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. THE MAISON & ARTIST PHILOSOPHY -->
+    <section id="maison" class="py-24 md:py-32" style="background-color: var(--color-bg-alt);">
+      <div class="mx-auto grid max-w-[1160px] items-center gap-16 px-6 md:grid-cols-[0.88fr_1.12fr] md:px-12">
+        <div class="overflow-hidden border" style="border-color: var(--color-border);">
+          <img
+            src="/demo/atelier-nathalie.jpg"
+            alt="Nathalie Falck in her Strasbourg studio surrounded by circular and square reliefs"
+            loading="lazy"
+            class="aspect-[4/5] w-full object-cover"
+          />
+        </div>
+
+        <div>
+          <p class="mb-4 text-[11px] uppercase tracking-[0.22em]" style="color: var(--color-gold-text);" data-intl="maison.eyebrow">
+            The Artist · Strasbourg, France
+          </p>
+          <ArtistSignature as="h2" size="xl" />
+          <blockquote
+            class="mt-8 border-l-2 pl-6 font-display text-2xl leading-relaxed font-normal italic"
+            style="border-color: var(--color-gold-decor); color: var(--color-ink);"
+            data-intl="maison.quote"
+          >
+            “Each work is entirely unique, conceived as an energetic portal that harmonizes spaces and people. Every canvas is infused with prayers of peace and crafted with blessed sacred water.”
+          </blockquote>
+          <p class="mt-7 max-w-[52ch] text-base font-light leading-[1.85]" style="color: var(--color-slate);" data-intl="maison.bio1">
+            For over twenty-five years in her Strasbourg studio, Nathalie Falck has sculpted the Earth seen from above — uniting deep mineral pigments, organic relief, and hand-applied gold leaf.
+          </p>
+          <p class="mt-4 max-w-[52ch] text-base font-light leading-[1.85]" style="color: var(--color-slate);" data-intl="maison.bio2">
+            Her monumental circular and square formats grace private residences, galleries, and architectural spaces across Europe, the Middle East, North America, and Asia.
+          </p>
+          <div class="mt-9">
+            <a href="/portfolio" class="btn-soft" data-intl="maison.portfolio">View Curatorial Portfolio →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. MAJOR WORKS COLLECTION (STRICTLY >= Ø 80 CM ROUND & >= 70×70 CM SQUARE) -->
+    <section id="major-works" class="py-24 md:py-32">
+      <div class="mx-auto max-w-[1240px] px-6 md:px-12">
+        <div class="max-w-2xl">
+          <p class="mb-3 text-[11px] uppercase tracking-[0.22em]" style="color: var(--color-gold-text);" data-intl="works.eyebrow">
+            Curated Availability · Major Collector Formats
+          </p>
+          <h2 class="font-display text-[clamp(2.2rem,4vw,3.4rem)] leading-tight font-normal" style="color: var(--color-ink);" data-intl="works.title">
+            Monumental &amp; Collector Pieces
+          </h2>
+          <p class="mt-4 text-base font-light leading-relaxed" style="color: var(--color-slate);" data-intl="works.subtitle">
+            Exclusively curated for international collectors from Ø 80 cm circular canvases and 70 × 70 cm square formats upward.
+          </p>
+        </div>
+
+        <div id="intl-works-grid" class="mt-14 grid gap-10 md:grid-cols-2">
+          {DEFAULT_MAJOR_WORKS.map((work) => (
+            <article class="group flex flex-col border" style="border-color: var(--color-border); background-color: var(--color-surface);">
+              <div class="relative aspect-[4/3] overflow-hidden" style="background-color: var(--color-bg-alt);">
+                <img
+                  src={work.images[0].src}
+                  alt={work.images[0].alt}
+                  loading="lazy"
+                  class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                />
+                <span
+                  class="absolute top-4 left-4 border px-3 py-1 text-[10px] uppercase tracking-[0.16em] backdrop-blur-sm"
+                  style="background-color: var(--badge-bg); border-color: var(--color-border-strong); color: var(--color-ink);"
+                  data-intl="works.available"
+                >
+                  Available
+                </span>
+              </div>
+              <div class="flex flex-1 flex-col p-7">
+                <p class="text-[11px] uppercase tracking-[0.16em]" style="color: var(--color-slate-muted);">
+                  {work.formatLabel}
+                </p>
+                <h3 class="mt-2 font-display text-3xl font-normal" style="color: var(--color-ink);">
+                  {work.title}
+                </h3>
+                <p class="mt-2 text-sm font-light leading-relaxed" style="color: var(--color-slate);">
+                  {work.technique}
+                </p>
+                <div class="mt-auto flex flex-wrap items-center gap-3 pt-6">
+                  <button
+                    type="button"
+                    class="btn-cta text-[11px]"
+                    data-intl-inquire-work={`${work.title} (${work.formatLabel})`}
+                    data-intl="works.inquire"
+                  >
+                    Private Acquisition Inquiry
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-soft text-[11px]"
+                    data-intl-preview-shape={work.format}
+                    data-intl-preview-size={work.format === 'rond' ? String(work.sizeCm) : `${work.sizeCm}x${work.sizeCm}`}
+                    data-intl="works.visualize"
+                  >
+                    Preview at Architectural Scale
+                  </button>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. BESPOKE COLLECTOR CONFIGURATOR (STRICTLY >= Ø 80 CM ROUND & >= 70×70 CM SQUARE) -->
+    <section id="bespoke" class="border-y py-24 md:py-32" style="border-color: var(--color-border); background-color: var(--color-bg-alt);">
+      <div class="mx-auto max-w-[1240px] px-6 md:px-12">
+        <div class="max-w-2xl">
+          <p class="mb-3 text-[11px] uppercase tracking-[0.22em]" style="color: var(--color-gold-text);" data-intl="bespoke.eyebrow">
+            Private Commission · Collector Formats Only
+          </p>
+          <h2 class="font-display text-[clamp(2.2rem,4vw,3.4rem)] leading-tight font-normal" style="color: var(--color-ink);" data-intl="bespoke.title">
+            Configure your bespoke monumental work
+          </h2>
+          <p class="mt-4 text-base font-light leading-relaxed" style="color: var(--color-slate);" data-intl="bespoke.subtitle">
+            Available exclusively in major formats (from Ø 80 cm round and 70 × 70 cm square) with custom palette harmonization, Dragon Gaïa or Gold Gaïa editions, and insured white-glove worldwide delivery.
+          </p>
+        </div>
+
+        <div class="mt-12 grid items-start gap-12 lg:grid-cols-[1.12fr_0.88fr]">
+          <!-- Architectural Room Preview -->
+          <div class="lg:sticky lg:top-28">
+            <div class="relative aspect-[4/3] w-full overflow-hidden border" style="border-color: var(--color-border); background-color: var(--color-surface);">
+              <img
+                id="intl-room-backdrop"
+                src="/demo/configurator/room-galerie.jpg"
+                alt="Architectural interior wall scale preview"
+                class="h-full w-full object-cover"
+              />
+              <div
+                id="intl-room-artwork-wrap"
+                class="group absolute -translate-x-1/2 -translate-y-1/2 overflow-hidden transition-all duration-500 ease-out"
+                style="left: 50%; top: 38%; width: 32%; aspect-ratio: 1 / 1; border-radius: 9999px; box-shadow: 0 22px 46px rgba(14,19,26,0.34);"
+              >
+                <img
+                  id="intl-room-artwork"
+                  src="/demo/configurator/rond-2.png"
+                  alt="Configured monumental Gaïa artwork"
+                  class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+                <img
+                  id="intl-room-texture"
+                  src="/demo/configurator/tex-rond-2.jpg"
+                  alt="Relief texture close-up"
+                  class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+                />
+              </div>
+              <span
+                id="intl-scale-badge"
+                class="absolute bottom-3 left-3 border px-3 py-1 text-[10px] uppercase tracking-[0.14em] backdrop-blur-sm"
+                style="background-color: var(--badge-bg); border-color: var(--color-border-strong); color: var(--color-ink);"
+              >
+                Ø 100 cm · Galerie lumineuse
+              </span>
+            </div>
+
+            <!-- Architectural Room Selector -->
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+              <span class="text-[11px] uppercase tracking-[0.14em]" style="color: var(--color-slate-muted);" data-intl="bespoke.room">
+                5. Architectural Setting
+              </span>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" data-intl-room="galerie" class="intl-room-btn cursor-pointer border px-3 py-1.5 text-[11px] uppercase tracking-wider">Galerie</button>
+                <button type="button" data-intl-room="haussmann" class="intl-room-btn cursor-pointer border px-3 py-1.5 text-[11px] uppercase tracking-wider">Haussmann</button>
+                <button type="button" data-intl-room="monumental" class="intl-room-btn cursor-pointer border px-3 py-1.5 text-[11px] uppercase tracking-wider">Grand Salon</button>
+                <button type="button" data-intl-room="nuit" class="intl-room-btn cursor-pointer border px-3 py-1.5 text-[11px] uppercase tracking-wider">Nuit</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Collector Controls -->
+          <div class="space-y-8 border p-7 md:p-9" style="border-color: var(--color-border); background-color: var(--color-surface);">
+            <!-- 1. Shape -->
+            <div>
+              <p class="mb-3 text-[11px] uppercase tracking-[0.16em]" style="color: var(--color-slate-muted);" data-intl="bespoke.shape">
+                1. Architectural Format
+              </p>
+              <div class="grid grid-cols-2 gap-3">
+                <button type="button" id="intl-shape-rond" class="cursor-pointer border px-4 py-3 text-xs uppercase tracking-[0.12em] transition" data-intl="bespoke.shape.round">
+                  Circular (Ø 80 – 120 cm)
+                </button>
+                <button type="button" id="intl-shape-carre" class="cursor-pointer border px-4 py-3 text-xs uppercase tracking-[0.12em] transition" data-intl="bespoke.shape.square">
+                  Square (70 × 70 – 150 × 150 cm)
+                </button>
+              </div>
+            </div>
+
+            <!-- 2. Mineral Palette -->
+            <div>
+              <div class="mb-3 flex items-center justify-between">
+                <p class="text-[11px] uppercase tracking-[0.16em]" style="color: var(--color-slate-muted);" data-intl="bespoke.palette">
+                  2. Mineral Atmosphere
+                </p>
+                <span id="intl-variant-name" class="font-display text-lg" style="color: var(--color-ink);">Seafoam &amp; Gold</span>
+              </div>
+              <div id="intl-variant-grid" class="grid grid-cols-3 gap-2.5 sm:grid-cols-5"></div>
+            </div>
+
+            <!-- 3. Major Dimensions ONLY -->
+            <div>
+              <p class="mb-3 text-[11px] uppercase tracking-[0.16em]" style="color: var(--color-slate-muted);" data-intl="bespoke.size">
+                3. Dimensions
+              </p>
+              <div id="intl-size-options" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <!-- 4. Collector Edition -->
+            <div>
+              <p class="mb-3 text-[11px] uppercase tracking-[0.16em]" style="color: var(--color-slate-muted);" data-intl="bespoke.edition">
+                4. Collector Edition
+              </p>
+              <div class="grid gap-2">
+                <label class="flex cursor-pointer items-center gap-2.5 border px-3.5 py-2.5 text-xs" style="border-color: var(--color-border);">
+                  <input type="radio" name="intl-edition" value="classic" checked />
+                  <span data-intl="bespoke.edition.classic">Gaïa Classic</span>
+                </label>
+                <label class="flex cursor-pointer items-center gap-2.5 border px-3.5 py-2.5 text-xs" style="border-color: var(--color-border);">
+                  <input type="radio" name="intl-edition" value="dragon" />
+                  <span data-intl="bespoke.edition.dragon">Dragon Gaïa (+20% · Sculpted Relief)</span>
+                </label>
+                <label id="intl-gold-edition-label" class="flex cursor-pointer items-center gap-2.5 border px-3.5 py-2.5 text-xs" style="border-color: var(--color-border);">
+                  <input type="radio" name="intl-edition" value="gold" id="intl-gold-edition-input" />
+                  <span data-intl="bespoke.edition.gold">Gold Gaïa (+30% · From 100 cm)</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Summary + CTA -->
+            <div class="border-t pt-6" style="border-color: var(--color-border);">
+              <p id="intl-summary" class="font-display text-2xl font-normal" style="color: var(--color-ink);">
+                Circular · Ø 100 cm · Seafoam &amp; Gold
+              </p>
+              <p id="intl-price-line" class="mt-1 text-sm font-medium" style="color: var(--color-cta);">
+                Indicative Atelier Estimate: 2 750 € (incl. +300 € bespoke supplement)
+              </p>
+              <p class="mt-3 text-xs font-light leading-relaxed" style="color: var(--color-slate-muted);" data-intl="bespoke.leadtime">
+                Bespoke studio realization: 3 to 7 months · Full payment upon commission · Insured wooden crate air freight worldwide.
+              </p>
+
+              <div class="mt-6 grid gap-3">
+                <button type="button" id="intl-commission-cta" class="btn-cta w-full" data-intl="bespoke.cta">
+                  Request a Private Commission Dossier
+                </button>
+                <button type="button" id="intl-open-advisor" class="btn-soft w-full" data-intl="bespoke.chat">
+                  Consult the Atelier Advisor
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. PRIVATE ART ADVISORY & CONCIERGE CONTACT -->
+    <section id="inquiry" class="py-24 md:py-32">
+      <div class="mx-auto grid max-w-[1160px] gap-16 px-6 md:grid-cols-[0.92fr_1.08fr] md:px-12">
+        <div>
+          <p class="mb-3 text-[11px] uppercase tracking-[0.22em]" style="color: var(--color-gold-text);" data-intl="contact.eyebrow">
+            Private Art Advisory &amp; Concierge
+          </p>
+          <h2 class="font-display text-[clamp(2.2rem,4vw,3.4rem)] leading-tight font-normal" style="color: var(--color-ink);" data-intl="contact.title">
+            Begin a private conversation with the Atelier.
+          </h2>
+          <p class="mt-6 max-w-[44ch] text-base font-light leading-[1.85]" style="color: var(--color-slate);" data-intl="contact.lead">
+            Acquisition inquiries, monumental commissions, architectural integrations, or private international shipping quotes — Nathalie Falck responds personally within 48 hours.
+          </p>
+          <p class="mt-5 max-w-[44ch] text-xs font-light leading-relaxed" style="color: var(--color-slate-muted);" data-intl="contact.shipping">
+            White-glove insured international delivery (UAE &amp; Middle East, USA, Asia, Europe) in custom museum wooden crates.
+          </p>
+
+          <div class="mt-9">
+            <button
+              type="button"
+              id="intl-whatsapp-btn"
+              class="btn-soft inline-flex items-center gap-2.5"
+              data-intl="contact.whatsapp"
+            >
+              Direct WhatsApp Concierge
+            </button>
+          </div>
+        </div>
+
+        <div class="border p-8 md:p-10" style="border-color: var(--color-border); background-color: var(--color-surface);">
+          <form id="intl-contact-form" class="grid gap-5" novalidate>
+            <div class="hidden" aria-hidden="true">
+              <input name="company_url" type="text" tabindex="-1" autocomplete="off" />
+            </div>
+            <div class="grid gap-1.5">
+              <label for="ic-name" class="text-[11px] uppercase tracking-[0.14em]" style="color: var(--color-slate);" data-intl="contact.name">Full Name</label>
+              <input id="ic-name" name="name" type="text" required class="border px-4 py-3 text-sm" style="border-color: var(--color-border-strong); background-color: var(--color-bg);" />
+            </div>
+            <div class="grid gap-1.5">
+              <label for="ic-email" class="text-[11px] uppercase tracking-[0.14em]" style="color: var(--color-slate);" data-intl="contact.email">Private Email</label>
+              <input id="ic-email" name="email" type="email" required class="border px-4 py-3 text-sm" style="border-color: var(--color-border-strong); background-color: var(--color-bg);" />
+            </div>
+            <div class="grid gap-1.5">
+              <label for="ic-country" class="text-[11px] uppercase tracking-[0.14em]" style="color: var(--color-slate);" data-intl="contact.country">Country / City (e.g. Dubai, Tokyo, New York)</label>
+              <input id="ic-country" name="country" type="text" class="border px-4 py-3 text-sm" style="border-color: var(--color-border-strong); background-color: var(--color-bg);" />
+            </div>
+            <div class="grid gap-1.5">
+              <label for="ic-message" class="text-[11px] uppercase tracking-[0.14em]" style="color: var(--color-slate);" data-intl="contact.message">Your space, preferred dimensions, and vision</label>
+              <textarea id="ic-message" name="message" rows="4" required class="border px-4 py-3 text-sm leading-relaxed" style="border-color: var(--color-border-strong); background-color: var(--color-bg);"></textarea>
+            </div>
+            <p id="intl-contact-feedback" class="hidden text-xs"></p>
+            <div>
+              <button type="submit" class="btn-cta w-full sm:w-auto" data-intl="contact.submit">
+                Send Private Inquiry
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimal Sober Footer (No Shop link, discreet switch to European .fr edition) -->
+  <footer class="border-t py-14 text-xs" style="border-color: var(--color-border); background-color: var(--color-bg-alt); color: var(--color-slate-muted);">
+    <div class="mx-auto flex max-w-[1240px] flex-col items-start justify-between gap-8 px-6 md:flex-row md:items-center md:px-12">
+      <div>
+        <a href="#top" class="inline-flex items-center gap-3">
+          <img src="/favicon.png" alt="Nathalie Falck" width="32" height="32" class="h-8 w-8 rounded-full border object-cover" style="border-color: var(--color-border-strong);" />
+          <ArtistSignature size="sm" />
+        </a>
+        <p class="mt-3 max-w-[38ch] text-xs font-light leading-relaxed" style="color: var(--color-slate);" data-intl="footer.tagline">
+          Singular sculptural works in mineral relief and gold leaf. Handcrafted in Strasbourg, France.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-6 text-[11px] uppercase tracking-[0.14em]">
+        <a href="/portfolio" class="transition hover:opacity-70" data-intl="footer.portfolio">Gallery Portfolio</a>
+        <a href="/suivi" class="transition hover:opacity-70" data-intl="footer.tracking">Order Tracking</a>
+        <a href="/donnees-personnelles" class="transition hover:opacity-70" data-intl="footer.privacy">Privacy &amp; Security</a>
+        <a href="/?edition=eu" class="border-l pl-6 transition hover:opacity-70" style="border-color: var(--color-border-strong);" data-intl="footer.eu_link">
+          European Gallery (.fr)
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightbox for Showcase Carousel -->
+  <div
+    id="intl-lightbox"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 backdrop-blur-sm"
+    style="background-color: var(--modal-backdrop);"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="relative max-h-[92vh] w-full max-w-3xl overflow-hidden border" style="background-color: var(--color-surface); border-color: var(--color-border);">
+      <button
+        type="button"
+        id="intl-lightbox-close"
+        aria-label="Close"
+        class="absolute top-3 right-3 z-10 grid h-9 w-9 cursor-pointer place-items-center rounded-full border text-lg"
+        style="background-color: var(--badge-bg); border-color: var(--color-border-strong); color: var(--color-ink);"
+      >
+        &times;
+      </button>
+      <img id="intl-lightbox-img" src="" alt="" class="max-h-[78vh] w-full object-contain" style="background-color: var(--color-bg-alt);" />
+      <video id="intl-lightbox-video" muted playsinline loop preload="metadata" class="hidden max-h-[78vh] w-full object-contain" style="background-color: var(--color-bg-alt);"></video>
+      <div class="border-t px-6 py-4" style="border-color: var(--color-border);">
+        <p id="intl-lightbox-title" class="font-display text-2xl font-normal" style="color: var(--color-ink);"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Discreet Private Atelier Advisor Chat Widget -->
+  <div class="fixed right-5 bottom-5 z-40">
+    <div
+      id="intl-chat-panel"
+      class="mb-3 hidden w-[min(370px,calc(100vw-2.5rem))] flex-col overflow-hidden border shadow-2xl"
+      style="background-color: var(--color-surface); border-color: var(--color-border-strong);"
+    >
+      <div class="flex items-center justify-between border-b px-4 py-3" style="border-color: var(--color-border); background-color: var(--color-bg-alt);">
+        <span class="font-display text-lg" style="color: var(--color-ink);" data-intl="chat.title">Atelier Private Advisor</span>
+        <button type="button" id="intl-chat-close" class="cursor-pointer px-1 text-lg" style="color: var(--color-slate);">&times;</button>
+      </div>
+      <div id="intl-chat-messages" class="max-h-[320px] space-y-2.5 overflow-y-auto p-4 text-xs"></div>
+      <form id="intl-chat-form" class="flex gap-2 border-t p-3" style="border-color: var(--color-border);">
+        <input
+          id="intl-chat-input"
+          type="text"
+          required
+          class="min-w-0 flex-1 border px-3 py-2 text-xs"
+          style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);"
+          placeholder="Describe your room, natural light, or desired dimensions…"
+        />
+        <button type="submit" class="btn-cta px-3.5 py-2 text-[11px]" data-intl="chat.send">Send</button>
+      </form>
+    </div>
+
+    <button
+      type="button"
+      id="intl-chat-toggle"
+      class="btn-cta rounded-full px-5 py-3 text-[11px] shadow-lg"
+      data-intl="chat.button"
+    >
+      Private Advisor
+    </button>
+  </div>
+
+  <script
+    is:inline
+    define:vars={{
+      INTL_TRANSLATIONS,
+      INTL_LANGS,
+      MAJOR_ROUND_SIZES,
+      MAJOR_SQUARE_SIZES,
+      ROUND_VARIANTS,
+      SQUARE_VARIANTS,
+      DEFAULT_CAROUSEL_SLIDES,
+    }}
+  >
+    (function () {
+      const root = document.documentElement;
+
+      // 1. Hero 5s cross-fade
+      setTimeout(() => {
+        const initEl = document.getElementById('intl-hero-gaia-initial');
+        const curEl = document.getElementById('intl-hero-artwork-current');
+        if (initEl && curEl) {
+          initEl.classList.add('opacity-0', 'pointer-events-none');
+          curEl.classList.remove('opacity-0', 'pointer-events-none');
+        }
+      }, 5000);
+
+      // 2. Day / Night toggle
+      const themeBtn = document.getElementById('intl-theme-toggle');
+      const syncTheme = (mode) => {
+        if (mode === 'night') {
+          root.setAttribute('data-theme', 'night');
+          if (themeBtn) themeBtn.textContent = 'Day';
+        } else {
+          root.removeAttribute('data-theme');
+          if (themeBtn) themeBtn.textContent = 'Night';
+        }
+      };
+      syncTheme(root.getAttribute('data-theme') === 'night' ? 'night' : 'day');
+      themeBtn?.addEventListener('click', () => {
+        const next = root.getAttribute('data-theme') === 'night' ? 'day' : 'night';
+        try { localStorage.setItem('nf-theme', next); } catch { /* ignore */ }
+        syncTheme(next);
+      });
+
+      // 3. Native English + RU / ZH / JA / AR (RTL) i18n with browser auto-detection
+      const langSelect = document.getElementById('intl-lang-select');
+      const validCodes = new Set(INTL_LANGS.map((l) => l.code));
+      let currentLang = 'en';
+
+      try {
+        const saved = localStorage.getItem('nf-intl-lang');
+        if (saved && validCodes.has(saved)) {
+          currentLang = saved;
+        } else {
+          const browserLangs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en']);
+          for (const raw of browserLangs) {
+            const code = String(raw || '').slice(0, 2).toLowerCase();
+            if (validCodes.has(code)) {
+              currentLang = code;
+              break;
+            }
+          }
+        }
+      } catch { /* default en */ }
+
+      function applyIntlLang(lang) {
+        currentLang = validCodes.has(lang) ? lang : 'en';
+        const dict = INTL_TRANSLATIONS[currentLang] || INTL_TRANSLATIONS.en;
+        const meta = INTL_LANGS.find((l) => l.code === currentLang) || INTL_LANGS[0];
+        root.setAttribute('lang', currentLang);
+        root.setAttribute('dir', meta.dir);
+        if (langSelect) langSelect.value = currentLang;
+        document.querySelectorAll('[data-intl]').forEach((el) => {
+          const key = el.getAttribute('data-intl');
+          if (key && dict[key]) el.textContent = dict[key];
+        });
+        const chatIn = document.getElementById('intl-chat-input');
+        if (chatIn && dict['chat.placeholder']) chatIn.setAttribute('placeholder', dict['chat.placeholder']);
+      }
+      applyIntlLang(currentLang);
+      langSelect?.addEventListener('change', () => {
+        const next = langSelect.value;
+        try { localStorage.setItem('nf-intl-lang', next); } catch { /* ignore */ }
+        applyIntlLang(next);
+      });
+
+      // 4. Showcase Carousel (hover-only muted video + 2 discreet filters)
+      const viewport = document.getElementById('intl-carousel-viewport');
+      const track = document.getElementById('intl-carousel-track');
+      const lb = document.getElementById('intl-lightbox');
+      const lbImg = document.getElementById('intl-lightbox-img');
+      const lbVid = document.getElementById('intl-lightbox-video');
+      const lbTitle = document.getElementById('intl-lightbox-title');
+      let allSlides = [...DEFAULT_CAROUSEL_SLIDES];
+      let activeFilter = 'all';
+
+      function closeLb() {
+        if (lbVid) { lbVid.pause(); lbVid.removeAttribute('src'); lbVid.load(); lbVid.classList.add('hidden'); }
+        lbImg?.classList.remove('hidden');
+        lb?.classList.add('hidden');
+        lb?.classList.remove('flex');
+        viewport?.classList.remove('is-paused');
+      }
+      document.getElementById('intl-lightbox-close')?.addEventListener('click', closeLb);
+      lb?.addEventListener('click', (e) => { if (e.target === lb) closeLb(); });
+
+      function bindCards() {
+        document.querySelectorAll('.intl-carousel-card').forEach((card) => {
+          if (card.dataset.bound) return;
+          card.dataset.bound = '1';
+          const isVideo = card.getAttribute('data-media-type') === 'video';
+          const vid = isVideo ? card.querySelector('video.intl-hover-video') : null;
+          const badge = isVideo ? card.querySelector('.intl-video-badge') : null;
+          if (vid) {
+            vid.muted = true;
+            vid.volume = 0;
+            const onIn = () => { vid.muted = true; vid.volume = 0; vid.play().catch(() => {}); if (badge) badge.style.opacity = '0'; };
+            const onOut = () => { vid.pause(); if (badge) badge.style.opacity = '1'; };
+            card.addEventListener('mouseenter', onIn);
+            card.addEventListener('mouseleave', onOut);
+            card.addEventListener('focusin', onIn);
+            card.addEventListener('focusout', onOut);
+          }
+          card.addEventListener('click', () => {
+            if (!lb) return;
+            const src = card.getAttribute('data-carousel-src') || '';
+            const vsrc = card.getAttribute('data-video-src') || '';
+            if (lbTitle) lbTitle.textContent = card.getAttribute('data-carousel-title') || '';
+            if (isVideo && vsrc && lbVid) {
+              lbImg?.classList.add('hidden');
+              lbVid.classList.remove('hidden');
+              lbVid.poster = src;
+              lbVid.src = vsrc;
+              lbVid.muted = true;
+              lbVid.volume = 0;
+              lbVid.play().catch(() => {});
+            } else if (lbImg) {
+              lbVid?.classList.add('hidden');
+              lbImg.classList.remove('hidden');
+              lbImg.src = src;
+            }
+            viewport?.classList.add('is-paused');
+            lb.classList.remove('hidden');
+            lb.classList.add('flex');
+          });
+        });
+      }
+
+      function renderCarousel(slides) {
+        if (Array.isArray(slides) && slides.length) allSlides = slides;
+        if (!track) return;
+        let list = allSlides;
+        if (activeFilter === 'image') list = allSlides.filter((s) => s.media_type !== 'video' || !s.video_src);
+        else if (activeFilter === 'video') list = allSlides.filter((s) => s.media_type === 'video' && s.video_src);
+        if (!list.length) list = allSlides;
+        const doubled = [...list, ...list];
+        track.style.animationDuration = `${Math.max(32, list.length * 8.5)}s`;
+        track.innerHTML = doubled
+          .map((s, idx) => {
+            const isVid = s.media_type === 'video' && Boolean(s.video_src);
+            const esc = (t) => String(t || '').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+            const media = isVid
+              ? `<video src="${s.video_src}" poster="${s.image_src}" muted playsinline loop preload="metadata" class="intl-hover-video h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"></video>
+                 <span class="intl-video-badge pointer-events-none absolute top-3 left-3 inline-flex items-center gap-1.5 border px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.14em] backdrop-blur-sm transition-opacity duration-300" style="background-color: var(--badge-bg); border-color: var(--color-gold-decor); color: var(--color-ink);">Live Performance</span>`
+              : `<img src="${s.image_src}" alt="${esc(s.seo_alt || s.title)}" width="640" height="800" loading="lazy" class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]" />`;
+            return `<figure class="intl-carousel-card group relative w-[250px] shrink-0 cursor-pointer overflow-hidden border sm:w-[290px] md:w-[320px]" style="border-color: var(--color-border); background-color: var(--color-bg-alt);" data-media-type="${isVid ? 'video' : 'image'}" data-carousel-src="${s.image_src}" data-video-src="${isVid ? s.video_src : ''}" data-carousel-title="${esc(s.title)}" ${idx >= list.length ? 'aria-hidden="true"' : ''}><div class="relative aspect-[4/5] w-full overflow-hidden">${media}</div><figcaption class="border-t px-4 py-3.5" style="border-color: var(--color-border); background-color: var(--color-surface);"><p class="font-display text-lg leading-snug font-normal" style="color: var(--color-ink);">${esc(s.title)}</p></figcaption></figure>`;
+          })
+          .join('');
+        bindCards();
+      }
+      bindCards();
+
+      document.querySelectorAll('.intl-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = btn.getAttribute('data-intl-filter') || 'all';
+          activeFilter = activeFilter === val ? 'all' : val;
+          document.querySelectorAll('.intl-filter-btn').forEach((b) => {
+            const on = b.getAttribute('data-intl-filter') === activeFilter;
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            b.style.borderColor = on ? 'var(--color-cta)' : 'var(--color-border)';
+            b.style.backgroundColor = on ? 'var(--color-cta-soft-hover-bg)' : 'transparent';
+            b.style.color = on ? 'var(--color-cta)' : 'var(--color-slate-muted)';
+          });
+          renderCarousel();
+        });
+      });
+
+      // 5. Monumental Bespoke Configurator (Strictly Round >= 80 cm & Square >= 70x70 cm)
+      const ROOMS = {
+        galerie: { label: 'Galerie lumineuse', src: '/demo/configurator/room-galerie.jpg', wallWidthCm: 253, furnitureTopPct: 71 },
+        haussmann: { label: 'Haussmann', src: '/demo/configurator/room-haussmann.jpg', wallWidthCm: 242, furnitureTopPct: 71 },
+        monumental: { label: 'Grand Salon', src: '/demo/configurator/room-monumental.jpg', wallWidthCm: 365, furnitureTopPct: 71 },
+        nuit: { label: 'Nuit & Ardoise', src: '/demo/configurator/room-nuit.jpg', wallWidthCm: 250, furnitureTopPct: 82 },
+      };
+
+      let shape = 'rond';
+      let variantId = 'rond-2';
+      let sizeKey = '100';
+      let roomKey = 'galerie';
+      let editionType = 'classic';
+
+      const formatEur = (n) => `${Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} €`;
+
+      function renderBespoke() {
+        const sizes = shape === 'rond' ? MAJOR_ROUND_SIZES : MAJOR_SQUARE_SIZES;
+        const variants = shape === 'rond' ? ROUND_VARIANTS : SQUARE_VARIANTS;
+        let spec = sizes.find((s) => s.key === sizeKey);
+        if (!spec) {
+          spec = sizes[Math.min(2, sizes.length - 1)] || sizes[0];
+          sizeKey = spec.key;
+        }
+        let variant = variants.find((v) => v.id === variantId);
+        if (!variant) {
+          variant = variants[0];
+          variantId = variant.id;
+        }
+
+        // Auto-select Grand Salon for >= 120 cm square canvases
+        const effectiveRoomKey = shape === 'carre' && spec.sizeCm >= 120 && roomKey === 'haussmann' ? 'monumental' : roomKey;
+        const room = ROOMS[effectiveRoomKey] || ROOMS.galerie;
+
+        // Gold edition only from 100 cm upward
+        const goldInput = document.getElementById('intl-gold-edition-input');
+        const goldLabel = document.getElementById('intl-gold-edition-label');
+        const canGold = spec.sizeCm >= 100;
+        if (goldInput && goldLabel) {
+          goldInput.disabled = !canGold;
+          goldLabel.style.opacity = canGold ? '1' : '0.45';
+          if (!canGold && editionType === 'gold') {
+            editionType = 'classic';
+            const classicRadio = document.querySelector('input[name="intl-edition"][value="classic"]');
+            if (classicRadio) classicRadio.checked = true;
+          }
+        }
+
+        // Update shape buttons
+        const rBtn = document.getElementById('intl-shape-rond');
+        const cBtn = document.getElementById('intl-shape-carre');
+        [
+          [rBtn, shape === 'rond'],
+          [cBtn, shape === 'carre'],
+        ].forEach(([el, active]) => {
+          if (!el) return;
+          el.style.borderColor = active ? 'var(--color-cta)' : 'var(--color-border-strong)';
+          el.style.backgroundColor = active ? 'var(--color-cta)' : 'transparent';
+          el.style.color = active ? 'var(--color-cta-ink)' : 'var(--color-ink)';
+        });
+
+        // Update room buttons
+        document.querySelectorAll('.intl-room-btn').forEach((btn) => {
+          const active = btn.getAttribute('data-intl-room') === effectiveRoomKey;
+          btn.style.borderColor = active ? 'var(--color-cta)' : 'var(--color-border-strong)';
+          btn.style.backgroundColor = active ? 'var(--color-cta-soft-hover-bg)' : 'transparent';
+          btn.style.color = active ? 'var(--color-cta)' : 'var(--color-slate)';
+        });
+
+        // Render variants
+        const vGrid = document.getElementById('intl-variant-grid');
+        if (vGrid) {
+          vGrid.innerHTML = variants
+            .map(
+              (v) => `<button type="button" data-iv="${v.id}" class="cursor-pointer overflow-hidden border p-1 transition" style="border-color: ${v.id === variant.id ? 'var(--color-cta)' : 'var(--color-border)'};">
+                <img src="${v.src}" alt="${v.name}" class="aspect-square w-full ${shape === 'rond' ? 'rounded-full' : ''} object-cover" />
+              </button>`
+            )
+            .join('');
+          vGrid.querySelectorAll('[data-iv]').forEach((b) => {
+            b.addEventListener('click', () => {
+              variantId = b.getAttribute('data-iv');
+              renderBespoke();
+            });
+          });
+        }
+
+        // Render major size pills
+        const sWrap = document.getElementById('intl-size-options');
+        if (sWrap) {
+          sWrap.innerHTML = sizes
+            .map(
+              (s) => `<button type="button" data-is="${s.key}" class="cursor-pointer border px-3.5 py-2 text-xs transition" style="border-color: ${s.key === spec.key ? 'var(--color-cta)' : 'var(--color-border-strong)'}; background-color: ${s.key === spec.key ? 'var(--color-cta)' : 'transparent'}; color: ${s.key === spec.key ? 'var(--color-cta-ink)' : 'var(--color-ink)'};">
+                ${s.label}
+              </button>`
+            )
+            .join('');
+          sWrap.querySelectorAll('[data-is]').forEach((b) => {
+            b.addEventListener('click', () => {
+              sizeKey = b.getAttribute('data-is');
+              renderBespoke();
+            });
+          });
+        }
+
+        // Update room preview & real-world scale
+        const backdropEl = document.getElementById('intl-room-backdrop');
+        const wrapEl = document.getElementById('intl-room-artwork-wrap');
+        const artEl = document.getElementById('intl-room-artwork');
+        const texEl = document.getElementById('intl-room-texture');
+        const badgeEl = document.getElementById('intl-scale-badge');
+        if (backdropEl) backdropEl.src = room.src;
+        if (artEl) artEl.src = variant.src;
+        if (texEl) texEl.src = variant.texture;
+        if (wrapEl) {
+          const widthPct = Math.min(54, Math.max(20, (spec.sizeCm / room.wallWidthCm) * 100));
+          const heightPct = widthPct * (4 / 3);
+          const centerY = Math.max(heightPct / 2 + 5, room.furnitureTopPct - 8 - heightPct / 2);
+          wrapEl.style.width = `${widthPct.toFixed(1)}%`;
+          wrapEl.style.top = `${centerY.toFixed(1)}%`;
+          wrapEl.style.borderRadius = shape === 'rond' ? '9999px' : '2px';
+        }
+        if (badgeEl) badgeEl.textContent = `${spec.label} · ${room.label}`;
+        const vNameEl = document.getElementById('intl-variant-name');
+        if (vNameEl) vNameEl.textContent = variant.name;
+
+        // Pricing with Dragon / Gold collector multiplier + bespoke supplement
+        const mult = editionType === 'gold' ? 1.3 : editionType === 'dragon' ? 1.2 : 1;
+        const baseMin = Math.round(spec.baseEur * mult) + spec.customSupplementEur;
+        const baseMax = spec.maxEur ? Math.round(spec.maxEur * mult) + spec.customSupplementEur : null;
+        const editionTag = editionType === 'gold' ? ' · Gold Gaïa' : editionType === 'dragon' ? ' · Dragon Gaïa' : '';
+        const sumEl = document.getElementById('intl-summary');
+        const priceEl = document.getElementById('intl-price-line');
+        if (sumEl) sumEl.textContent = `${shape === 'rond' ? 'Circular' : 'Square'} · ${spec.label} · ${variant.name}${editionTag}`;
+        if (priceEl) {
+          const priceTxt = baseMax ? `${formatEur(baseMin)} – ${formatEur(baseMax)}` : formatEur(baseMin);
+          priceEl.textContent = `${priceTxt} (bespoke commission · insured international crating quoted upon destination)`;
+        }
+      }
+
+      document.getElementById('intl-shape-rond')?.addEventListener('click', () => { shape = 'rond'; renderBespoke(); });
+      document.getElementById('intl-shape-carre')?.addEventListener('click', () => { shape = 'carre'; renderBespoke(); });
+      document.querySelectorAll('.intl-room-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          roomKey = btn.getAttribute('data-intl-room') || 'galerie';
+          renderBespoke();
+        });
+      });
+      document.querySelectorAll('input[name="intl-edition"]').forEach((r) => {
+        r.addEventListener('change', () => {
+          editionType = r.value;
+          renderBespoke();
+        });
+      });
+      renderBespoke();
+
+      function prefillInquiry(summaryText) {
+        const msgEl = document.getElementById('ic-message');
+        if (msgEl) msgEl.value = summaryText;
+        document.getElementById('inquiry')?.scrollIntoView({ behavior: 'smooth' });
+        document.getElementById('ic-name')?.focus();
+      }
+
+      document.getElementById('intl-commission-cta')?.addEventListener('click', () => {
+        const sum = document.getElementById('intl-summary')?.textContent || '';
+        prefillInquiry(`Private Commission Request — ${sum}\nDestination / Room lighting: `);
+      });
+
+      // Hydrate live carousel & major works (>= 80cm round, >= 70cm square) from D1
+      fetch('/api/public/config')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (!data) return;
+          if (Array.isArray(data.carouselSlides) && data.carouselSlides.length) {
+            renderCarousel(data.carouselSlides);
+          }
+          if (Array.isArray(data.artworks)) {
+            const major = data.artworks.filter((a) => {
+              if (!a.images || !a.images.length) return false;
+              if (a.format === 'rond') return Number(a.diameter_cm || 0) >= 80;
+              return Number(a.width_cm || 0) >= 70;
+            });
+            const grid = document.getElementById('intl-works-grid');
+            if (grid && major.length > 0) {
+              const esc = (t) => String(t || '').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+              const dict = INTL_TRANSLATIONS[currentLang] || INTL_TRANSLATIONS.en;
+              grid.innerHTML = major
+                .slice(0, 8)
+                .map((a) => {
+                  const isRound = a.format === 'rond';
+                  const cm = isRound ? Number(a.diameter_cm) : Number(a.width_cm);
+                  const dimLabel = isRound ? `Circular · Ø ${cm} cm` : `Square · ${cm} × ${a.height_cm || cm} cm`;
+                  const statusTxt = a.status === 'available' ? dict['works.available'] : a.status === 'reserved' ? dict['works.reserved'] : dict['works.sold'];
+                  return `<article class="group flex flex-col border" style="border-color: var(--color-border); background-color: var(--color-surface);">
+                    <div class="relative aspect-[4/3] overflow-hidden" style="background-color: var(--color-bg-alt);">
+                      <img src="${a.images[0].src}" alt="${esc(a.images[0].alt || a.title)}" loading="lazy" class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
+                      <span class="absolute top-4 left-4 border px-3 py-1 text-[10px] uppercase tracking-[0.16em] backdrop-blur-sm" style="background-color: var(--badge-bg); border-color: var(--color-border-strong); color: var(--color-ink);">${esc(statusTxt)}</span>
+                    </div>
+                    <div class="flex flex-1 flex-col p-7">
+                      <p class="text-[11px] uppercase tracking-[0.16em]" style="color: var(--color-slate-muted);">${dimLabel}</p>
+                      <h3 class="mt-2 font-display text-3xl font-normal" style="color: var(--color-ink);">${esc(a.title)}</h3>
+                      <p class="mt-2 text-sm font-light leading-relaxed" style="color: var(--color-slate);">${esc(a.technique || 'Sculpted mineral relief & 24K gold leaf')}</p>
+                      <div class="mt-auto flex flex-wrap items-center gap-3 pt-6">
+                        <button type="button" class="btn-cta text-[11px]" data-intl-inquire-work="${esc(a.title)} (${dimLabel})">${esc(dict['works.inquire'])}</button>
+                        <button type="button" class="btn-soft text-[11px]" data-intl-preview-shape="${isRound ? 'rond' : 'carre'}" data-intl-preview-size="${isRound ? String(cm) : `${cm}x${cm}`}">${esc(dict['works.visualize'])}</button>
+                      </div>
+                    </div>
+                  </article>`;
+                })
+                .join('');
+            }
+          }
+        })
+        .catch(() => {});
+
+      // Event delegation for Major Works cards
+      document.getElementById('intl-works-grid')?.addEventListener('click', (e) => {
+        const inq = e.target.closest('[data-intl-inquire-work]');
+        if (inq) {
+          prefillInquiry(`Private Acquisition Inquiry — ${inq.getAttribute('data-intl-inquire-work')}`);
+          return;
+        }
+        const prev = e.target.closest('[data-intl-preview-shape]');
+        if (prev) {
+          shape = prev.getAttribute('data-intl-preview-shape') === 'carre' ? 'carre' : 'rond';
+          sizeKey = prev.getAttribute('data-intl-preview-size') || (shape === 'rond' ? '100' : '100x100');
+          renderBespoke();
+          document.getElementById('bespoke')?.scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+
+      // 6. Anti-bot WhatsApp concierge (+33 6 62 11 41 47)
+      document.getElementById('intl-whatsapp-btn')?.addEventListener('click', () => {
+        const digits = ['33', '6', '62', '11', '41', '47'].join('');
+        window.open(`https://wa.me/${digits}?text=${encodeURIComponent('Hello Nathalie Falck Atelier — Private Collector Inquiry')}`, '_blank', 'noopener,noreferrer');
+      });
+
+      // 7. Private Inquiry Form
+      const contactForm = document.getElementById('intl-contact-form');
+      const feedback = document.getElementById('intl-contact-feedback');
+      contactForm?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fd = new FormData(contactForm);
+        const country = String(fd.get('country') || '').trim();
+        const body = {
+          name: String(fd.get('name') || '').trim(),
+          email: String(fd.get('email') || '').trim(),
+          subject: `[International Maison · ${currentLang.toUpperCase()}]${country ? ` ${country}` : ''}`,
+          message: `${country ? `Destination: ${country}\n` : ''}${String(fd.get('message') || '').trim()}`,
+          company_url: String(fd.get('company_url') || ''),
+        };
+        if (feedback) {
+          feedback.classList.remove('hidden');
+          feedback.style.color = 'var(--color-slate)';
+          feedback.textContent = 'Sending to the Atelier…';
+        }
+        try {
+          const res = await fetch('/api/contact', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+          });
+          if (!res.ok) throw new Error('err');
+          contactForm.reset();
+          if (feedback) {
+            feedback.style.color = 'var(--color-cta)';
+            feedback.textContent = 'Thank you. Nathalie Falck will respond personally within 48 hours.';
+          }
+        } catch {
+          if (feedback) {
+            feedback.style.color = '#b91c1c';
+            feedback.textContent = 'Unable to send right now. Please try WhatsApp Concierge or retry shortly.';
+          }
+        }
+      });
+
+      // 8. Private Atelier Advisor (Gemini AI, edition='intl', EN/RU/ZH/JA/AR)
+      const chatToggle = document.getElementById('intl-chat-toggle');
+      const chatPanel = document.getElementById('intl-chat-panel');
+      const chatClose = document.getElementById('intl-chat-close');
+      const chatMsgs = document.getElementById('intl-chat-messages');
+      const chatForm = document.getElementById('intl-chat-form');
+      const chatInput = document.getElementById('intl-chat-input');
+      const chatHistory = [];
+
+      function addBubble(role, text) {
+        if (!chatMsgs) return null;
+        const d = document.createElement('div');
+        d.className = role === 'user' ? 'ml-auto max-w-[85%] px-3.5 py-2.5 leading-relaxed' : 'mr-auto max-w-[88%] border px-3.5 py-2.5 leading-relaxed';
+        if (role === 'user') {
+          d.style.backgroundColor = 'var(--color-cta)';
+          d.style.color = 'var(--color-cta-ink)';
+        } else {
+          d.style.backgroundColor = 'var(--color-bg-alt)';
+          d.style.borderColor = 'var(--color-border)';
+          d.style.color = 'var(--color-ink)';
+        }
+        d.textContent = text;
+        chatMsgs.appendChild(d);
+        chatMsgs.scrollTop = chatMsgs.scrollHeight;
+        return d;
+      }
+
+      function openAdvisor() {
+        chatPanel?.classList.remove('hidden');
+        chatPanel?.classList.add('flex');
+        if (chatMsgs && !chatMsgs.childElementCount) {
+          const dict = INTL_TRANSLATIONS[currentLang] || INTL_TRANSLATIONS.en;
+          addBubble('assistant', dict['chat.welcome']);
+        }
+        chatInput?.focus();
+      }
+      chatToggle?.addEventListener('click', () => {
+        if (chatPanel?.classList.contains('hidden')) openAdvisor();
+        else { chatPanel?.classList.add('hidden'); chatPanel?.classList.remove('flex'); }
+      });
+      document.getElementById('intl-open-advisor')?.addEventListener('click', openAdvisor);
+      chatClose?.addEventListener('click', () => { chatPanel?.classList.add('hidden'); chatPanel?.classList.remove('flex'); });
+
+      chatForm?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const msg = chatInput?.value.trim();
+        if (!msg) return;
+        chatInput.value = '';
+        addBubble('user', msg);
+        const typing = addBubble('assistant', '…');
+        try {
+          const res = await fetch('/api/agent', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              message: msg,
+              lang: currentLang,
+              edition: 'intl',
+              history: chatHistory.slice(-8),
+            }),
+          });
+          const data = await res.json();
+          if (typing) typing.remove();
+          const reply = data.reply || data.error || 'Please use the Private Inquiry form below.';
+          addBubble('assistant', reply);
+          chatHistory.push({ role: 'user', text: msg }, { role: 'assistant', text: reply });
+
+          if (data.action?.type === 'preconfigure') {
+            if (data.action.shape === 'rond' || data.action.shape === 'carre') shape = data.action.shape;
+            if (data.action.variantId) variantId = data.action.variantId;
+            if (data.action.size) {
+              const num = parseInt(String(data.action.size), 10);
+              if (shape === 'rond' && num >= 80) sizeKey = String(num);
+              else if (shape === 'carre' && num >= 70) sizeKey = `${num}x${num}`;
+            }
+            if (data.action.room_backdrop && ROOMS[data.action.room_backdrop]) roomKey = data.action.room_backdrop;
+            renderBespoke();
+            document.getElementById('bespoke')?.scrollIntoView({ behavior: 'smooth' });
+          }
+        } catch {
+          if (typing) typing.remove();
+          addBubble('assistant', 'Please use the Private Inquiry form below.');
+        }
+      });
+    })();
+  </script>
+</Base>

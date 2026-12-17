@@ -20,12 +20,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const pathname = url.pathname;
   const method = request.method.toUpperCase();
 
-  // Domain (.com vs .fr) & Cloudflare Edge Geolocation (EU vs Non-EU) routing
-  if ((method === 'GET' || method === 'HEAD') && (pathname === '/' || pathname === '/boutique' || pathname === '/boutique/')) {
+  // Block European-only Shop (/boutique) for .com & non-EU connections
+  if ((method === 'GET' || method === 'HEAD') && (pathname === '/boutique' || pathname === '/boutique/')) {
     const resolved = resolveSiteEdition(request, url);
-
-    // Block European-only Shop (/boutique) for .com & non-EU connections
-    if ((pathname === '/boutique' || pathname === '/boutique/') && resolved.edition === 'intl') {
+    if (resolved.edition === 'intl') {
       const target = new URL('/', url);
       const res = new Response(null, {
         status: 302,
@@ -34,29 +32,6 @@ export const onRequest = defineMiddleware(async (context, next) => {
           Vary: 'CF-IPCountry, Host',
         },
       });
-      return applySecurityHeaders(res);
-    }
-
-    // Persist explicit visitor preference cookie when ?edition=eu|intl is passed
-    if (resolved.setCookie) {
-      context.cookies.set('nf_edition', resolved.setCookie, {
-        path: '/',
-        maxAge: 2592000,
-        sameSite: 'lax',
-        secure: url.protocol === 'https:',
-      });
-    }
-
-    // Serve ultra-high-end International Maison seamlessly on / for .com or non-EU visitors
-    if (pathname === '/' && resolved.edition === 'intl') {
-      const rewritten = await next('/international');
-      rewritten.headers.set('Vary', 'CF-IPCountry, Host');
-      return applySecurityHeaders(rewritten);
-    }
-
-    if (pathname === '/') {
-      const res = await next();
-      res.headers.set('Vary', 'CF-IPCountry, Host');
       return applySecurityHeaders(res);
     }
   }
