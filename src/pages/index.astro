@@ -386,11 +386,20 @@ const carouselSchemaJson = JSON.stringify({
           >
             <div class="relative h-full w-full overflow-hidden rounded-full bg-white">
               <img
+                id="hero-gaia-initial"
+                src="/demo/hero-gaia-initial.jpg"
+                alt="Œuvre circulaire originale Gaïa de Nathalie Falck en bleu profond, turquoise et feuille d’or"
+                width="900"
+                height="900"
+                class="h-full w-full object-cover transition-all duration-[1400ms] ease-out group-hover:scale-105 group-hover:opacity-0"
+              />
+              <img
+                id="hero-artwork-current"
                 src="/demo/hero-artwork-white.jpg"
                 alt="Œuvre circulaire originale de Nathalie Falck en bleu glacier, reliefs sculptés et feuille d’or sur fond blanc"
                 width="900"
                 height="900"
-                class="h-full w-full object-cover transition-all duration-700 ease-out group-hover:scale-105 group-hover:opacity-0"
+                class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-0 transition-all duration-[1400ms] ease-out group-hover:scale-105 group-hover:opacity-0"
               />
               <img
                 src="/demo/detail-matiere-3.jpg"
@@ -1684,6 +1693,16 @@ const carouselSchemaJson = JSON.stringify({
           syncTheme(next);
         });
       });
+
+      // Hero cross-fade: show new Gaïa first, then fade in current artwork after 5 seconds
+      setTimeout(() => {
+        const initialEl = document.getElementById('hero-gaia-initial');
+        const currentEl = document.getElementById('hero-artwork-current');
+        if (initialEl && currentEl) {
+          initialEl.classList.add('opacity-0', 'pointer-events-none');
+          currentEl.classList.remove('opacity-0', 'pointer-events-none');
+        }
+      }, 5000);
 
       // Scroll reveals + sticky 3-stage progression
       if (!reduced && 'IntersectionObserver' in window) {

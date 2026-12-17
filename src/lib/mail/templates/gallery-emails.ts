@@ -496,7 +496,7 @@ export function wrapGalleryShell(params: {
 }): string {
   const t = STRINGS[params.lang];
   const base = params.assetBaseUrl.replace(/\/$/, '');
-  const badgeUrl = `${base}/mail/atelier-badge.jpg`;
+  const badgeUrl = `${base}/mail/atelier-badge.jpg?v=2`;
   const sigUrl = `${base}/mail/signature-nathalie-falck.png?v=2`;
 
   return `<!doctype html>
