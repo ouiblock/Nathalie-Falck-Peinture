@@ -2931,9 +2931,9 @@ const carouselSchemaJson = JSON.stringify({
           const val = btn.getAttribute('data-carousel-filter');
           const isActive = activeCarouselFilter === val;
           btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-          btn.style.borderColor = isActive ? 'var(--color-gold-decor)' : 'var(--color-border)';
-          btn.style.backgroundColor = isActive ? 'var(--color-gold-tint)' : 'transparent';
-          btn.style.color = isActive ? 'var(--color-ink)' : 'var(--color-slate-muted)';
+          btn.style.borderColor = isActive ? 'var(--color-cta)' : 'var(--color-border)';
+          btn.style.backgroundColor = isActive ? 'var(--color-cta-soft-hover-bg)' : 'transparent';
+          btn.style.color = isActive ? 'var(--color-cta)' : 'var(--color-slate-muted)';
         });
       }
 

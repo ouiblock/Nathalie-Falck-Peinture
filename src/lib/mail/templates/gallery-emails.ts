@@ -633,7 +633,7 @@ export function renderOrderCreatedEmail(params: {
       <p style="margin: 10px 0 14px; font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 1.6; color: #57534E;">
         ${esc(t.codeHint)}
       </p>
-      <a href="${esc(trackingUrl)}" style="display: inline-block; padding: 10px 18px; background-color: #B8923A; color: #FFFFFF; font-family: Arial, Helvetica, sans-serif; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; font-weight: 600;">
+      <a href="${esc(trackingUrl)}" style="display: inline-block; padding: 10px 18px; background-color: #4A5D70; color: #FFFFFF; font-family: Arial, Helvetica, sans-serif; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; font-weight: 600;">
         ${esc(t.trackLink)} &rarr;
       </a>
     </div>
@@ -706,7 +706,7 @@ export function renderPaymentConfirmedEmail(params: {
     <p style="margin: 0 0 16px; font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #44403C;">${esc(copy.detail)}</p>
     ${renderRowsHtml(rows)}
     <div style="margin: 20px 0 22px;">
-      <a href="${esc(trackingUrl)}" style="display: inline-block; padding: 10px 18px; background-color: #B8923A; color: #FFFFFF; font-family: Arial, Helvetica, sans-serif; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; font-weight: 600;">
+      <a href="${esc(trackingUrl)}" style="display: inline-block; padding: 10px 18px; background-color: #4A5D70; color: #FFFFFF; font-family: Arial, Helvetica, sans-serif; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; font-weight: 600;">
         ${esc(t.trackLink)} &rarr;
       </a>
     </div>

@@ -17,10 +17,12 @@
   --color-slate-light: #8A97A6;
   --color-slate-muted: #5C6978;
 
-  /* Reserved exclusively for primary CTAs (Isolation Effect) */
-  --color-cta: #8F6F22;
-  --color-cta-hover: #7A5E1B;
+  /* Primary CTAs & buttons — Bleu gris ardoise (WCAG AAA 6.86:1 with white) */
+  --color-cta: #4A5D70;
+  --color-cta-hover: #3A4B5C;
   --color-cta-ink: #FFFFFF;
+  --color-cta-soft-border: rgba(74, 93, 112, 0.42);
+  --color-cta-soft-hover-bg: rgba(74, 93, 112, 0.08);
 
   /* Compatibility aliases used by admin dashboard */
   --color-gold-decor: #B8923A;
@@ -55,10 +57,12 @@
   --color-slate-light: #9AA6B6;
   --color-slate-muted: #98A4B4;
 
-  /* Reserved exclusively for primary CTAs in Night mode */
-  --color-cta: #D4AF5A;
-  --color-cta-hover: #E3C272;
+  /* Primary CTAs & buttons in Night mode — Luminous Bleu gris ardoise */
+  --color-cta: #7C93AA;
+  --color-cta-hover: #94ABC1;
   --color-cta-ink: #0E131A;
+  --color-cta-soft-border: rgba(124, 147, 170, 0.45);
+  --color-cta-soft-hover-bg: rgba(124, 147, 170, 0.14);
 
   --color-gold-decor: #D4AF5A;
   --color-gold-text: #DFBE6F;

@@ -234,7 +234,7 @@ const STATUS_LABELS: Record<string, string> = {
     >
       <div class="flex flex-wrap items-center gap-3 text-xs">
         <label class="inline-flex cursor-pointer items-center gap-2">
-          <input type="checkbox" id="emails-select-all" class="h-4 w-4 cursor-pointer accent-amber-700" />
+          <input type="checkbox" id="emails-select-all" class="h-4 w-4 cursor-pointer accent-[#4A5D70]" />
           <span>Tout sélectionner</span>
         </label>
         <span id="emails-selected-count" style="color: var(--color-slate-muted);">0 sélectionné</span>
@@ -283,7 +283,7 @@ const STATUS_LABELS: Record<string, string> = {
           {emails.map((em) => (
             <tr class="border-b" style="border-color: var(--color-border);">
               <td class="p-3.5">
-                <input type="checkbox" class="email-row-cb h-4 w-4 cursor-pointer accent-amber-700" value={em.id} aria-label={`Sélectionner ${em.subject}`} />
+                <input type="checkbox" class="email-row-cb h-4 w-4 cursor-pointer accent-[#4A5D70]" value={em.id} aria-label={`Sélectionner ${em.subject}`} />
               </td>
               <td class="p-3.5 text-xs whitespace-nowrap" style="color: var(--color-slate-muted);">
                 {em.created_at.slice(0, 16).replace('T', ' ')}

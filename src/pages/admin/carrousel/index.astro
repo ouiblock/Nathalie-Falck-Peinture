@@ -146,7 +146,7 @@ const err = Astro.url.searchParams.get('err');
 
         <div class="flex flex-wrap items-center justify-between gap-3">
           <label class="inline-flex cursor-pointer items-center gap-2 text-xs" style="color: var(--color-slate);">
-            <input type="checkbox" name="use_ai_seo" value="1" checked class="h-4 w-4 accent-amber-700" />
+            <input type="checkbox" name="use_ai_seo" value="1" checked class="h-4 w-4 accent-[#4A5D70]" />
             <span>Enrichir automatiquement les métadonnées SEO avec Gemini</span>
           </label>
           <button type="submit" class="btn-cta">
@@ -192,7 +192,7 @@ const err = Astro.url.searchParams.get('err');
               <input type="text" name="caption" value={slide.caption} placeholder="Légende" class="w-full border px-2 py-1 text-xs" style="border-color: var(--color-border-strong); background: var(--color-bg);" />
               <textarea name="seo_alt" rows="2" class="w-full border px-2 py-1 text-[11px]" style="border-color: var(--color-border-strong); background: var(--color-bg);">{slide.seo_alt}</textarea>
               <input type="text" name="seo_keywords" value={slide.seo_keywords} placeholder="Mots-clés SEO" class="w-full border px-2 py-1 text-[11px]" style="border-color: var(--color-border-strong); background: var(--color-bg);" />
-              <button type="submit" class="cursor-pointer border px-3 py-1 text-[11px] uppercase tracking-wider" style="border-color: var(--color-gold-decor); color: var(--color-gold-text);">
+              <button type="submit" class="cursor-pointer border px-3 py-1 text-[11px] uppercase tracking-wider" style="border-color: var(--color-cta); color: var(--color-cta);">
                 Enregistrer
               </button>
             </form>
