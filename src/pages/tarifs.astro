@@ -1,6 +1,7 @@
 ---
 import { env } from 'cloudflare:workers';
 import ArtistSignature from '@/components/ArtistSignature.astro';
+import EuLangSync from '@/components/EuLangSync.astro';
 import Base from '@/layouts/Base.astro';
 import { getPricingPageData, type PricingLine } from '@/lib/pricing';
 
@@ -77,10 +78,11 @@ const spatialGuides = [
         <ArtistSignature size="sm" />
       </a>
 
-      <div class="flex items-center gap-5">
-        <a href="/" class="text-xs uppercase tracking-[0.12em] transition hover:opacity-70" style="color: var(--color-slate);">
+      <div class="flex items-center gap-4">
+        <a href="/" data-i18n="nav.back_gallery" class="text-xs uppercase tracking-[0.12em] transition hover:opacity-70" style="color: var(--color-slate);">
           ← Galerie
         </a>
+        <EuLangSync />
         <button
           type="button"
           id="tarifs-theme-toggle"

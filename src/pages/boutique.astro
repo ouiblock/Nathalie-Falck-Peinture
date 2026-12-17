@@ -1,6 +1,7 @@
 ---
 import { env } from 'cloudflare:workers';
 import ArtistSignature from '@/components/ArtistSignature.astro';
+import EuLangSync from '@/components/EuLangSync.astro';
 import Base from '@/layouts/Base.astro';
 import { formatEurCents } from '@/lib/invoice';
 import { listShopProducts } from '@/lib/shop';
@@ -39,10 +40,11 @@ const STATUS_LABELS: Record<string, string> = {
         <ArtistSignature size="sm" />
       </a>
 
-      <div class="flex items-center gap-5">
-        <a href="/" class="text-xs uppercase tracking-[0.12em] transition hover:opacity-70" style="color: var(--color-slate);">
+      <div class="flex items-center gap-4">
+        <a href="/" data-i18n="nav.back_gallery" class="text-xs uppercase tracking-[0.12em] transition hover:opacity-70" style="color: var(--color-slate);">
           ← Galerie
         </a>
+        <EuLangSync />
         <button
           type="button"
           id="shop-theme-toggle"
@@ -60,13 +62,13 @@ const STATUS_LABELS: Record<string, string> = {
     <!-- En-tête Boutique -->
     <section class="py-16 md:py-24">
       <div class="mx-auto max-w-[1200px] px-5 md:px-10">
-        <p class="mb-3 text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);">
+        <p class="mb-3 text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);" data-i18n="page.shop.eyebrow">
           Boutique de l’atelier · Strasbourg
         </p>
-        <h1 class="font-display text-[clamp(2.5rem,4.6vw,4rem)] leading-tight font-normal" style="color: var(--color-ink);">
+        <h1 class="font-display text-[clamp(2.5rem,4.6vw,4rem)] leading-tight font-normal" style="color: var(--color-ink);" data-i18n="page.shop.title">
           Éditions &amp; Objets
         </h1>
-        <p class="mt-4 max-w-[58ch] text-base font-light leading-relaxed" style="color: var(--color-slate);">
+        <p class="mt-4 max-w-[58ch] text-base font-light leading-relaxed" style="color: var(--color-slate);" data-i18n="page.shop.lead">
           Prolongez l’univers minéral et lumineux de Nathalie Falck au quotidien : éditions d’art réalisées à la demande (calendriers, tirages) et objets façonnés autour de l’atelier (bracelets, petites séries).
         </p>
 

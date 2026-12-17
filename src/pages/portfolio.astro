@@ -1,6 +1,7 @@
 ---
 import { env } from 'cloudflare:workers';
 import ArtistSignature from '@/components/ArtistSignature.astro';
+import EuLangSync from '@/components/EuLangSync.astro';
 import Base from '@/layouts/Base.astro';
 import { getSettingsMap } from '@/lib/db';
 import { listPortfolio } from '@/lib/portfolio';
@@ -46,10 +47,11 @@ const AVAILABILITY_LABELS: Record<string, string> = {
         <ArtistSignature size="sm" />
       </a>
 
-      <div class="flex items-center gap-5">
-        <a href="/" class="text-xs uppercase tracking-[0.12em] transition hover:opacity-70" style="color: var(--color-slate);">
+      <div class="flex items-center gap-4">
+        <a href="/" data-i18n="nav.back_gallery" class="text-xs uppercase tracking-[0.12em] transition hover:opacity-70" style="color: var(--color-slate);">
           ← Galerie
         </a>
+        <EuLangSync />
         <button
           type="button"
           id="pf-theme-toggle"
@@ -78,7 +80,7 @@ const AVAILABILITY_LABELS: Record<string, string> = {
         </div>
 
         <div>
-          <p class="mb-3 text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);">
+          <p class="mb-3 text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);" data-i18n="page.portfolio.eyebrow">
             Portfolio · Galeries &amp; professionnels
           </p>
           <ArtistSignature as="h1" id="portfolio-title" size="hero" />

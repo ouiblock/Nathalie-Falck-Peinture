@@ -6,7 +6,7 @@ import { DEFAULT_CAROUSEL_SLIDES } from '@/lib/carousel';
 import { resolveSiteEdition } from '@/lib/edition';
 import { getFaqIconClientMap, renderFaqIconSvg } from '@/lib/faq-icons';
 import { GAIA_ROUND_SIZES, GAIA_SQUARE_SIZES } from '@/lib/gaia-catalog';
-import { TRANSLATIONS } from '@/lib/i18n/translations';
+import { EU_FAQ_TRANSLATIONS, TRANSLATIONS } from '@/lib/i18n/translations';
 
 export const prerender = false;
 
@@ -274,7 +274,7 @@ const carouselSchemaJson = JSON.stringify({
         <a href="#sur-mesure" data-i18n="nav.custom" class="text-xs uppercase tracking-[0.12em] transition hover:opacity-70" style="color: var(--color-slate);">
           Sur mesure
         </a>
-        <a href="/boutique" class="text-xs uppercase tracking-[0.12em] transition hover:opacity-70" style="color: var(--color-slate);">
+        <a href="/boutique" data-i18n="nav.shop" class="text-xs uppercase tracking-[0.12em] transition hover:opacity-70" style="color: var(--color-slate);">
           Shop
         </a>
         <a href="/blog" data-i18n="nav.blog" class="text-xs uppercase tracking-[0.12em] transition hover:opacity-70" style="color: var(--color-slate);">
@@ -313,8 +313,6 @@ const carouselSchemaJson = JSON.stringify({
           <option value="de">DE</option>
           <option value="es">ES</option>
           <option value="it">IT</option>
-          <option value="ru">RU</option>
-          <option value="zh">中文</option>
         </select>
         <button
           type="button"
@@ -338,8 +336,6 @@ const carouselSchemaJson = JSON.stringify({
           <option value="de">DE</option>
           <option value="es">ES</option>
           <option value="it">IT</option>
-          <option value="ru">RU</option>
-          <option value="zh">中文</option>
         </select>
         <button
           type="button"
@@ -443,10 +439,10 @@ const carouselSchemaJson = JSON.stringify({
     >
       <script type="application/ld+json" set:html={carouselSchemaJson} />
       <div class="mx-auto mb-10 max-w-[1200px] px-5 md:px-10">
-        <p class="mb-2 text-xs uppercase tracking-[0.18em]" style="color: var(--color-gold-text);">
+        <p class="mb-2 text-xs uppercase tracking-[0.18em]" style="color: var(--color-gold-text);" data-i18n="carousel.eyebrow">
           L’atelier en mouvement · Toiles &amp; Lives Performance
         </p>
-        <h2 id="carousel-title" class="font-display text-[clamp(1.9rem,3.4vw,2.8rem)] leading-tight font-normal" style="color: var(--color-ink);">
+        <h2 id="carousel-title" class="font-display text-[clamp(1.9rem,3.4vw,2.8rem)] leading-tight font-normal" style="color: var(--color-ink);" data-i18n="carousel.title">
           Créations phares &amp; gestes en direct
         </h2>
       </div>
@@ -523,6 +519,7 @@ const carouselSchemaJson = JSON.stringify({
           type="button"
           data-carousel-filter="image"
           aria-pressed="false"
+          data-i18n="carousel.filter_works"
           class="carousel-filter-btn cursor-pointer border px-4 py-1.5 text-[11px] uppercase tracking-[0.14em] transition hover:opacity-85"
           style="border-color: var(--color-border); color: var(--color-slate-muted); background-color: transparent;"
         >
@@ -532,6 +529,7 @@ const carouselSchemaJson = JSON.stringify({
           type="button"
           data-carousel-filter="video"
           aria-pressed="false"
+          data-i18n="carousel.filter_live"
           class="carousel-filter-btn cursor-pointer border px-4 py-1.5 text-[11px] uppercase tracking-[0.14em] transition hover:opacity-85"
           style="border-color: var(--color-border); color: var(--color-slate-muted); background-color: transparent;"
         >
@@ -593,22 +591,20 @@ const carouselSchemaJson = JSON.stringify({
             L’artiste · Strasbourg
           </p>
           <ArtistSignature as="h2" id="artiste-title" size="xl" />
-          <p class="mt-6 max-w-[48ch] text-base font-light leading-relaxed" style="color: var(--color-slate);">
+          <p class="mt-6 max-w-[48ch] text-base font-light leading-relaxed" style="color: var(--color-slate);" data-i18n="artist.bio1">
             Installée à Strasbourg, Nathalie Falck peint et sculpte la matière depuis plus de vingt-cinq ans. Son travail explore la Terre vue de loin, les reliefs organiques et la rencontre entre bleus profonds et éclats d’or.
           </p>
-          <p class="mt-4 max-w-[48ch] text-base font-light leading-relaxed" style="color: var(--color-slate);">
+          <p class="mt-4 max-w-[48ch] text-base font-light leading-relaxed" style="color: var(--color-slate);" data-i18n="artist.bio2">
             En parallèle de ses créations originales et de ses expositions, elle anime L’Atelier de Noé, un lieu dédié à la transmission du geste artistique.
-          </p>
-          <p class="mt-4 text-xs italic" style="color: var(--color-slate-muted);">
-            [Mini-biographie de base — à affiner avec les mots de Nathalie Falck]
           </p>
 
           <div class="mt-8 flex flex-wrap items-center gap-5">
-            <a href="#contact" class="btn-soft">Écrire à Nathalie</a>
+            <a href="#contact" class="btn-soft" data-i18n="artist.write">Écrire à Nathalie</a>
             <a
               href={FACEBOOK_URL}
               target="_blank"
               rel="noopener noreferrer"
+              data-i18n="artist.facebook"
               class="border-b pb-0.5 text-xs uppercase tracking-[0.12em] transition hover:opacity-70"
               style="color: var(--color-slate); border-color: var(--color-border-strong);"
             >
@@ -642,10 +638,10 @@ const carouselSchemaJson = JSON.stringify({
                 <p class="text-xs uppercase tracking-[0.2em]" style="color: var(--color-slate-muted);">
                   {stage.step} / 03
                 </p>
-                <h3 class="mt-2 font-display text-3xl font-normal" style="color: var(--color-ink);">
+                <h3 class="mt-2 font-display text-3xl font-normal" style="color: var(--color-ink);" data-i18n={`stage.${idx}.title`}>
                   {stage.title}
                 </h3>
-                <p class="mt-3 max-w-[42ch] text-base font-light leading-relaxed" style="color: var(--color-slate);">
+                <p class="mt-3 max-w-[42ch] text-base font-light leading-relaxed" style="color: var(--color-slate);" data-i18n={`stage.${idx}.text`}>
                   {stage.text}
                 </p>
                 <img
@@ -694,7 +690,7 @@ const carouselSchemaJson = JSON.stringify({
             <h2 id="oeuvres-title" class="font-display text-[clamp(2.4rem,4.4vw,3.8rem)] leading-tight font-normal" style="color: var(--color-ink);" data-i18n="works.title">
               Pièces uniques
             </h2>
-            <p class="mt-3 max-w-[48ch] text-sm leading-relaxed" style="color: var(--color-slate-muted);">
+            <p class="mt-3 max-w-[48ch] text-sm leading-relaxed" style="color: var(--color-slate-muted);" data-i18n="works.lead">
               Chaque œuvre existe en un seul exemplaire. Cliquez sur une toile pour observer ses reliefs à la loupe et contacter Nathalie.
             </p>
           </div>
@@ -704,6 +700,7 @@ const carouselSchemaJson = JSON.stringify({
                 type="button"
                 data-catalog-filter="all"
                 aria-pressed="true"
+                data-i18n="works.filter_all"
                 class="catalog-filter-btn cursor-pointer border px-3.5 py-1.5 text-xs uppercase tracking-[0.12em] transition"
                 style="background-color: var(--color-ink); color: var(--color-bg); border-color: var(--color-ink);"
               >
@@ -713,6 +710,7 @@ const carouselSchemaJson = JSON.stringify({
                 type="button"
                 data-catalog-filter="rond"
                 aria-pressed="false"
+                data-i18n="works.filter_round"
                 class="catalog-filter-btn cursor-pointer border px-3.5 py-1.5 text-xs uppercase tracking-[0.12em] transition"
                 style="background-color: transparent; color: var(--color-ink); border-color: var(--color-border-strong);"
               >
@@ -722,6 +720,7 @@ const carouselSchemaJson = JSON.stringify({
                 type="button"
                 data-catalog-filter="carre"
                 aria-pressed="false"
+                data-i18n="works.filter_square"
                 class="catalog-filter-btn cursor-pointer border px-3.5 py-1.5 text-xs uppercase tracking-[0.12em] transition"
                 style="background-color: transparent; color: var(--color-ink); border-color: var(--color-border-strong);"
               >
@@ -733,14 +732,14 @@ const carouselSchemaJson = JSON.stringify({
                 class="cursor-pointer border px-3 py-1.5 text-xs uppercase tracking-[0.1em]"
                 style="background-color: var(--color-surface); color: var(--color-ink); border-color: var(--color-border-strong);"
               >
-                <option value="featured">Trier : Disponibles</option>
-                <option value="price-asc">Prix croissant</option>
-                <option value="price-desc">Prix décroissant</option>
-                <option value="size-asc">Taille croissante</option>
-                <option value="size-desc">Taille décroissante</option>
+                <option value="featured" data-i18n="works.sort_featured">Trier : Disponibles</option>
+                <option value="price-asc" data-i18n="works.sort_price_asc">Prix croissant</option>
+                <option value="price-desc" data-i18n="works.sort_price_desc">Prix décroissant</option>
+                <option value="size-asc" data-i18n="works.sort_size_asc">Taille croissante</option>
+                <option value="size-desc" data-i18n="works.sort_size_desc">Taille décroissante</option>
               </select>
             </div>
-            <p class="text-xs" style="color: var(--color-slate-muted);">
+            <p class="text-xs" style="color: var(--color-slate-muted);" data-i18n="works.payment_note">
               Règlement par virement bancaire ou PayPal · Confirmation directe par l’artiste
             </p>
           </div>
@@ -1050,26 +1049,27 @@ const carouselSchemaJson = JSON.stringify({
             <span
               class="absolute top-3 left-3 border px-2.5 py-1 text-[10px] uppercase tracking-[0.12em]"
               style="background-color: var(--badge-bg); border-color: var(--color-border-strong); color: var(--color-ink);"
+              data-i18n="shop.banner_badge"
             >
               Bientôt disponible
             </span>
           </div>
 
           <div>
-            <p class="text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);">
+            <p class="text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);" data-i18n="shop.banner_eyebrow">
               Boutique · Éditions &amp; Objets
             </p>
-            <h3 class="mt-2 font-display text-3xl font-normal md:text-4xl" style="color: var(--color-ink);">
+            <h3 class="mt-2 font-display text-3xl font-normal md:text-4xl" style="color: var(--color-ink);" data-i18n="shop.banner_title">
               Calendrier d’art 2027 « GAÏA » &amp; objets d’atelier
             </h3>
-            <p class="mt-3 max-w-[52ch] text-sm font-light leading-relaxed" style="color: var(--color-slate);">
+            <p class="mt-3 max-w-[52ch] text-sm font-light leading-relaxed" style="color: var(--color-slate);" data-i18n="shop.banner_desc">
               Édition 2027 réalisée en production à la demande, ainsi qu’une future collection d’objets et bracelets inspirés de l’univers de Nathalie Falck.
             </p>
-            <p class="mt-2 text-[11px] italic" style="color: var(--color-slate-muted);">
+            <p class="mt-2 text-[11px] italic" style="color: var(--color-slate-muted);" data-i18n="shop.banner_note">
               Photo non contractuelle · Production à la demande (sans droit de rétractation après mise en fabrication)
             </p>
             <div class="mt-6">
-              <a href="/boutique" class="btn-soft inline-flex items-center gap-2">
+              <a href="/boutique" class="btn-soft inline-flex items-center gap-2" data-i18n="shop.banner_cta">
                 Découvrir la boutique →
               </a>
             </div>
@@ -1095,10 +1095,10 @@ const carouselSchemaJson = JSON.stringify({
             <a href={FACEBOOK_GROUP_URL} target="_blank" rel="noopener noreferrer" class="btn-cta" data-i18n="community.group_cta">
               Rejoindre le groupe ventes privées
             </a>
-            <a href="/boutique" class="btn-soft">
+            <a href="/boutique" class="btn-soft" data-i18n="shop.banner_cta">
               Découvrir la boutique →
             </a>
-            <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer" class="border-b pb-0.5 text-xs uppercase tracking-[0.12em] transition hover:opacity-70" style="color: var(--color-slate); border-color: var(--color-border-strong);">
+            <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer" data-i18n="community.fb_page" class="border-b pb-0.5 text-xs uppercase tracking-[0.12em] transition hover:opacity-70" style="color: var(--color-slate); border-color: var(--color-border-strong);">
               Page Facebook
             </a>
             <a
@@ -1115,16 +1115,16 @@ const carouselSchemaJson = JSON.stringify({
 
         <div class="mb-14 grid gap-6 border-y py-8 sm:grid-cols-3" style="border-color: var(--color-border);" data-reveal>
           <div>
-            <p class="font-display text-3xl font-normal" style="color: var(--color-ink);">Près de 20 000</p>
-            <p class="mt-1 text-xs" style="color: var(--color-slate-muted);">Abonnés cumulés sur Facebook &amp; Instagram</p>
+            <p class="font-display text-3xl font-normal" style="color: var(--color-ink);" data-i18n="community.stat1_val">Près de 20 000</p>
+            <p class="mt-1 text-xs" style="color: var(--color-slate-muted);" data-i18n="community.stat1_label">Abonnés cumulés sur Facebook &amp; Instagram</p>
           </div>
           <div>
-            <p class="font-display text-3xl font-normal" style="color: var(--color-ink);">Depuis 1999</p>
-            <p class="mt-1 text-xs" style="color: var(--color-slate-muted);">Expositions et créations originales à Strasbourg</p>
+            <p class="font-display text-3xl font-normal" style="color: var(--color-ink);" data-i18n="community.stat2_val">Depuis 1999</p>
+            <p class="mt-1 text-xs" style="color: var(--color-slate-muted);" data-i18n="community.stat2_label">Expositions et créations originales à Strasbourg</p>
           </div>
           <div>
-            <p class="font-display text-3xl font-normal" style="color: var(--color-ink);">Presse &amp; salons</p>
-            <p class="mt-1 text-xs" style="color: var(--color-slate-muted);">[Articles et expositions récentes à valider par l’artiste]</p>
+            <p class="font-display text-3xl font-normal" style="color: var(--color-ink);" data-i18n="community.stat3_val">Presse &amp; salons</p>
+            <p class="mt-1 text-xs" style="color: var(--color-slate-muted);" data-i18n="community.stat3_label">Expositions en galeries et salons d’art contemporain</p>
           </div>
         </div>
 
@@ -1132,8 +1132,8 @@ const carouselSchemaJson = JSON.stringify({
           <figure class="border" style="border-color: var(--color-border); background-color: var(--color-surface);" data-reveal>
             <img src="/demo/expo-diptyque.jpg" alt="Nathalie Falck lors d’une exposition devant deux grands formats carrés" loading="lazy" class="aspect-[16/10] w-full object-cover" />
             <figcaption class="p-6">
-              <p class="font-display text-2xl" style="color: var(--color-ink);">Rencontres &amp; expositions</p>
-              <p class="mt-2 text-sm font-light" style="color: var(--color-slate);">
+              <p class="font-display text-2xl" style="color: var(--color-ink);" data-i18n="community.card1_title">Rencontres &amp; expositions</p>
+              <p class="mt-2 text-sm font-light" style="color: var(--color-slate);" data-i18n="community.card1_text">
                 Découvrir les grands formats en vrai, sous la lumière naturelle, ou convenir d’un rendez-vous privé à l’atelier.
               </p>
             </figcaption>
@@ -1142,8 +1142,8 @@ const carouselSchemaJson = JSON.stringify({
           <figure class="border" style="border-color: var(--color-border); background-color: var(--color-surface);" data-reveal style="--reveal-delay: 80ms;">
             <img src="/demo/collectionneurs.jpg" alt="Collectionneurs à l’atelier présentant deux œuvres circulaires de Nathalie Falck" loading="lazy" class="aspect-[16/10] w-full object-cover" />
             <figcaption class="p-6">
-              <p class="font-display text-2xl" style="color: var(--color-ink);">Chez les collectionneurs</p>
-              <p class="mt-2 text-sm font-light" style="color: var(--color-slate);">
+              <p class="font-display text-2xl" style="color: var(--color-ink);" data-i18n="community.card2_title">Chez les collectionneurs</p>
+              <p class="mt-2 text-sm font-light" style="color: var(--color-slate);" data-i18n="community.card2_text">
                 Conseil d’accrochage, emballage sur mesure et certificat d’authenticité signé par l’artiste.
               </p>
             </figcaption>
@@ -1223,14 +1223,14 @@ const carouselSchemaJson = JSON.stringify({
           <h2 id="contact-title" class="font-display text-[clamp(2.3rem,4vw,3.5rem)] leading-tight font-normal" style="color: var(--color-ink);" data-i18n="contact.title">
             Une toile vous parle ? Parlons-en simplement.
           </h2>
-          <p class="mt-5 max-w-[42ch] text-base font-light leading-relaxed" style="color: var(--color-slate);">
+          <p class="mt-5 max-w-[42ch] text-base font-light leading-relaxed" style="color: var(--color-slate);" data-i18n="contact.lead">
             Demande de tarif, commande sur mesure ou visite d’atelier à Strasbourg : Nathalie vous répond personnellement sous 48 h.
           </p>
-          <p class="mt-6 text-xs leading-relaxed" style="color: var(--color-slate-muted);">
+          <p class="mt-6 text-xs leading-relaxed" style="color: var(--color-slate-muted);" data-i18n="contact.payment">
             Règlement par virement bancaire ou PayPal (références communiquées lors de la confirmation). Validation directe par l’artiste.
           </p>
           <div class="mt-8 border-t pt-6 text-sm" style="border-color: var(--color-border);">
-            <p class="text-xs uppercase tracking-[0.16em]" style="color: var(--color-slate-muted);">
+            <p class="text-xs uppercase tracking-[0.16em]" style="color: var(--color-slate-muted);" data-i18n="contact.studio_label">
               Atelier sur rendez-vous
             </p>
             <p class="mt-2 font-normal" style="color: var(--color-ink);">
@@ -1240,6 +1240,7 @@ const carouselSchemaJson = JSON.stringify({
               href={ATELIER_MAPS_URL}
               target="_blank"
               rel="noopener noreferrer"
+              data-i18n="contact.map_link"
               class="mt-2 inline-block border-b pb-0.5 text-xs uppercase tracking-[0.12em] transition hover:opacity-70"
               style="color: var(--color-slate); border-color: var(--color-border-strong);"
             >
@@ -1256,44 +1257,44 @@ const carouselSchemaJson = JSON.stringify({
               <input id="c-company" name="company_url" type="text" tabindex="-1" autocomplete="off" />
             </div>
             <div class="grid gap-1.5">
-              <label for="c-name" class="text-xs uppercase tracking-[0.1em]" style="color: var(--color-slate);">Votre nom</label>
+              <label for="c-name" class="text-xs uppercase tracking-[0.1em]" style="color: var(--color-slate);" data-i18n="contact.name_label">Votre nom</label>
               <input id="c-name" name="name" type="text" required autocomplete="name" placeholder="Camille Laurent" class="border px-4 py-3 text-sm" style="border-color: var(--color-border-strong); background-color: var(--color-bg);" />
             </div>
 
             <div class="grid gap-1.5">
-              <label for="c-email" class="text-xs uppercase tracking-[0.1em]" style="color: var(--color-slate);">Votre email</label>
+              <label for="c-email" class="text-xs uppercase tracking-[0.1em]" style="color: var(--color-slate);" data-i18n="contact.email_label">Votre email</label>
               <input id="c-email" name="email" type="email" required autocomplete="email" placeholder="camille@exemple.fr" class="border px-4 py-3 text-sm" style="border-color: var(--color-border-strong); background-color: var(--color-bg);" />
             </div>
 
             <div class="grid gap-1.5">
-              <label for="c-artwork" class="text-xs uppercase tracking-[0.1em]" style="color: var(--color-slate);">Œuvre, format sur mesure ou sujet</label>
-              <input id="c-artwork" name="subject" type="text" placeholder="Ex. Souffle Boréal · Œuvre ronde Ø 80 cm" class="border px-4 py-3 text-sm" style="border-color: var(--color-border-strong); background-color: var(--color-bg);" />
+              <label for="c-artwork" class="text-xs uppercase tracking-[0.1em]" style="color: var(--color-slate);" data-i18n="contact.subject_label">Œuvre, format sur mesure ou sujet</label>
+              <input id="c-artwork" name="subject" type="text" data-i18n-placeholder="contact.subject_ph" placeholder="Ex. Souffle Boréal · Œuvre ronde Ø 80 cm" class="border px-4 py-3 text-sm" style="border-color: var(--color-border-strong); background-color: var(--color-bg);" />
             </div>
 
             <div class="grid gap-1.5">
-              <label for="c-message" class="text-xs uppercase tracking-[0.1em]" style="color: var(--color-slate);">Votre message</label>
-              <textarea id="c-message" name="message" rows="4" required placeholder="Parlez-moi de l’œuvre ou de l’espace dans lequel vous l’imaginez..." class="border px-4 py-3 text-sm" style="border-color: var(--color-border-strong); background-color: var(--color-bg);"></textarea>
+              <label for="c-message" class="text-xs uppercase tracking-[0.1em]" style="color: var(--color-slate);" data-i18n="contact.message_label">Votre message</label>
+              <textarea id="c-message" name="message" rows="4" required data-i18n-placeholder="contact.message_ph" placeholder="Parlez-moi de l’œuvre ou de l’espace dans lequel vous l’imaginez..." class="border px-4 py-3 text-sm" style="border-color: var(--color-border-strong); background-color: var(--color-bg);"></textarea>
             </div>
 
             <div class="pt-1">
-              <button type="submit" class="btn-cta w-full sm:w-auto">Me renseigner sur cette œuvre</button>
-              <p class="mt-3 text-xs" style="color: var(--color-slate-muted);">
+              <button type="submit" class="btn-cta w-full sm:w-auto" data-i18n="contact.submit">Me renseigner sur cette œuvre</button>
+              <p class="mt-3 text-xs" style="color: var(--color-slate-muted);" data-i18n="contact.note">
                 Gratuit, sans engagement · Réponse personnelle sous 48 h
               </p>
             </div>
           </form>
 
           <div id="contact-confirmation" class="hidden py-6" role="status" aria-live="polite">
-            <p class="text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);">Message bien reçu</p>
-            <h3 class="mt-2 font-display text-3xl font-normal" style="color: var(--color-ink);">Merci pour votre message.</h3>
-            <p class="mt-3 text-sm font-light leading-relaxed" style="color: var(--color-slate);">
+            <p class="text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);" data-i18n="contact.sent_eyebrow">Message bien reçu</p>
+            <h3 class="mt-2 font-display text-3xl font-normal" style="color: var(--color-ink);" data-i18n="contact.sent_title">Merci pour votre message.</h3>
+            <p class="mt-3 text-sm font-light leading-relaxed" style="color: var(--color-slate);" data-i18n="contact.sent_text">
               Nathalie prend connaissance de chaque demande personnellement et vous répondra sous 48 h. En attendant, vous pouvez suivre les dernières créations à l’atelier.
             </p>
             <div class="mt-6 flex flex-wrap gap-4">
-              <a href={FACEBOOK_GROUP_URL} target="_blank" rel="noopener noreferrer" class="btn-soft">
+              <a href={FACEBOOK_GROUP_URL} target="_blank" rel="noopener noreferrer" class="btn-soft" data-i18n="community.group_cta">
                 Rejoindre le groupe ventes privées
               </a>
-              <button type="button" id="contact-reset" class="cursor-pointer border-b pb-0.5 text-xs uppercase tracking-[0.1em]" style="color: var(--color-slate); border-color: var(--color-border-strong);">
+              <button type="button" id="contact-reset" class="cursor-pointer border-b pb-0.5 text-xs uppercase tracking-[0.1em]" style="color: var(--color-slate); border-color: var(--color-border-strong);" data-i18n="contact.sent_reset">
                 Envoyer un autre message
               </button>
             </div>
@@ -1319,7 +1320,7 @@ const carouselSchemaJson = JSON.stringify({
             />
             <ArtistSignature size="md" />
           </a>
-          <p class="mt-4 max-w-[30ch] text-xs font-light leading-relaxed" style="color: var(--color-slate);">
+          <p class="mt-4 max-w-[30ch] text-xs font-light leading-relaxed" style="color: var(--color-slate);" data-i18n="footer.tagline">
             Œuvres originales en relief, pigments minéraux et feuille d’or. Pièces uniques façonnées à la main.
           </p>
           <a
@@ -1334,12 +1335,12 @@ const carouselSchemaJson = JSON.stringify({
         </div>
 
         <div>
-          <p class="mb-4 text-[11px] uppercase tracking-[0.16em]" style="color: var(--color-ink);">Explorer</p>
+          <p class="mb-4 text-[11px] uppercase tracking-[0.16em]" style="color: var(--color-ink);" data-i18n="footer.col_explore">Explorer</p>
           <ul class="space-y-2.5">
             <li><a href="#oeuvres" class="transition hover:opacity-70" data-i18n="nav.artworks">Œuvres</a></li>
             <li><a href="/portfolio" class="transition hover:opacity-70">Portfolio</a></li>
-            <li><a href="/boutique" class="transition hover:opacity-70">Boutique · Éditions &amp; Objets</a></li>
-            <li><a href="/tarifs" class="transition hover:opacity-70">Grille tarifaire</a></li>
+            <li><a href="/boutique" class="transition hover:opacity-70" data-i18n="footer.shop">Boutique · Éditions &amp; Objets</a></li>
+            <li><a href="/tarifs" class="transition hover:opacity-70" data-i18n="footer.tarifs">Grille tarifaire</a></li>
             <li><a href="#sur-mesure" class="transition hover:opacity-70" data-i18n="nav.custom">Sur mesure</a></li>
             <li><a href="/blog" class="transition hover:opacity-70" data-i18n="nav.blog">Journal</a></li>
             <li><a href="#faq" class="transition hover:opacity-70">FAQ</a></li>
@@ -1347,21 +1348,21 @@ const carouselSchemaJson = JSON.stringify({
         </div>
 
         <div>
-          <p class="mb-4 text-[11px] uppercase tracking-[0.16em]" style="color: var(--color-ink);">Atelier &amp; Infos</p>
+          <p class="mb-4 text-[11px] uppercase tracking-[0.16em]" style="color: var(--color-ink);" data-i18n="footer.col_info">Atelier &amp; Infos</p>
           <ul class="space-y-2.5">
             <li><a href="/suivi" class="transition hover:opacity-70" data-i18n="footer.tracking">Suivre ma commande</a></li>
             <li><a href="/donnees-personnelles" class="transition hover:opacity-70" data-i18n="footer.rgpd">Données personnelles &amp; RGPD</a></li>
             <li><button type="button" id="open-legal-btn" class="cursor-pointer transition hover:opacity-70" data-i18n="footer.legal">Mentions légales &amp; CGV</button></li>
-            <li><a href="/admin" class="transition hover:opacity-70">Espace atelier</a></li>
+            <li><a href="/admin" class="transition hover:opacity-70" data-i18n="footer.admin">Espace atelier</a></li>
             <li><a href="/international" class="transition hover:opacity-70">International Maison (.com)</a></li>
           </ul>
         </div>
 
         <div>
-          <p class="mb-4 text-[11px] uppercase tracking-[0.16em]" style="color: var(--color-ink);">Communauté</p>
+          <p class="mb-4 text-[11px] uppercase tracking-[0.16em]" style="color: var(--color-ink);" data-i18n="footer.col_community">Communauté</p>
           <ul class="space-y-2.5">
-            <li><a href={FACEBOOK_GROUP_URL} target="_blank" rel="noopener noreferrer" class="transition hover:opacity-70">Ventes privées Facebook</a></li>
-            <li><a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer" class="transition hover:opacity-70">Page Facebook</a></li>
+            <li><a href={FACEBOOK_GROUP_URL} target="_blank" rel="noopener noreferrer" class="transition hover:opacity-70" data-i18n="footer.fb_private">Ventes privées Facebook</a></li>
+            <li><a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer" class="transition hover:opacity-70" data-i18n="community.fb_page">Page Facebook</a></li>
             <li><a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" class="transition hover:opacity-70">Instagram</a></li>
             <li><button type="button" data-wa-trigger class="cursor-pointer transition hover:opacity-70">WhatsApp</button></li>
           </ul>
@@ -1372,7 +1373,7 @@ const carouselSchemaJson = JSON.stringify({
         class="flex flex-col justify-between gap-3 border-t pt-6 text-[11px] sm:flex-row sm:items-center"
         style="border-color: var(--color-border); color: var(--color-slate-muted);"
       >
-        <span>© 2026 Nathalie Falck — Tous droits réservés</span>
+        <span data-i18n="footer.rights">© 2026 Nathalie Falck — Tous droits réservés</span>
         <span>
           Conception :
           <a href="https://www.arteandigital.fr" target="_blank" rel="noopener noreferrer" class="transition hover:opacity-70 underline">
@@ -1472,10 +1473,10 @@ const carouselSchemaJson = JSON.stringify({
     >
       <div class="flex items-center justify-between border-b px-6 py-4" style="border-color: var(--color-border);">
         <div>
-          <h2 id="cart-drawer-title" class="font-display text-2xl font-normal" style="color: var(--color-ink);">
+          <h2 id="cart-drawer-title" class="font-display text-2xl font-normal" style="color: var(--color-ink);" data-i18n="cart.title">
             Votre sélection
           </h2>
-          <p class="text-xs" style="color: var(--color-slate-muted);">Pièces uniques &amp; commandes sur mesure</p>
+          <p class="text-xs" style="color: var(--color-slate-muted);" data-i18n="cart.subtitle">Pièces uniques &amp; commandes sur mesure</p>
         </div>
         <button
           type="button"
@@ -1492,33 +1493,33 @@ const carouselSchemaJson = JSON.stringify({
         <div id="cart-items-list" class="space-y-3"></div>
 
         <div id="cart-empty" class="py-10 text-center">
-          <p class="text-sm font-light" style="color: var(--color-slate);">Votre panier est actuellement vide.</p>
-          <p class="mt-2 text-xs" style="color: var(--color-slate-muted);">
+          <p class="text-sm font-light" style="color: var(--color-slate);" data-i18n="cart.empty">Votre panier est actuellement vide.</p>
+          <p class="mt-2 text-xs" style="color: var(--color-slate-muted);" data-i18n="cart.empty_hint">
             Ajoutez une œuvre disponible depuis la galerie ou configurez une toile sur mesure.
           </p>
         </div>
 
         <form id="cart-checkout-form" class="mt-6 hidden space-y-4 border-t pt-5" style="border-color: var(--color-border);">
-          <p class="text-xs uppercase tracking-[0.14em]" style="color: var(--color-slate-muted);">
+          <p class="text-xs uppercase tracking-[0.14em]" style="color: var(--color-slate-muted);" data-i18n="cart.checkout_heading">
             Vos coordonnées (sans création de compte)
           </p>
           <div class="grid gap-3">
-            <input name="full_name" type="text" required placeholder="Nom complet *" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);" />
-            <input name="email" type="email" required placeholder="Email (pour recevoir votre code de suivi) *" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);" />
-            <input name="phone" type="tel" placeholder="Téléphone (optionnel)" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);" />
-            <input name="address" type="text" required placeholder="Adresse de livraison *" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);" />
+            <input name="full_name" type="text" required data-i18n-placeholder="cart.ph_name" placeholder="Nom complet *" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);" />
+            <input name="email" type="email" required data-i18n-placeholder="cart.ph_email" placeholder="Email (pour recevoir votre code de suivi) *" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);" />
+            <input name="phone" type="tel" data-i18n-placeholder="cart.ph_phone" placeholder="Téléphone (optionnel)" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);" />
+            <input name="address" type="text" required data-i18n-placeholder="cart.ph_address" placeholder="Adresse de livraison *" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);" />
             <div class="grid grid-cols-2 gap-3">
-              <input name="postal_code" type="text" required placeholder="Code postal *" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);" />
-              <input name="city" type="text" required placeholder="Ville *" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);" />
+              <input name="postal_code" type="text" required data-i18n-placeholder="cart.ph_postal" placeholder="Code postal *" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);" />
+              <input name="city" type="text" required data-i18n-placeholder="cart.ph_city" placeholder="Ville *" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);" />
             </div>
             <select name="payment_method" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);">
-              <option value="transfer">Virement bancaire (100 % à la commande)</option>
-              <option value="paypal">PayPal (100 % à la commande)</option>
+              <option value="transfer" data-i18n="cart.pay_transfer">Virement bancaire (100 % à la commande)</option>
+              <option value="paypal" data-i18n="cart.pay_paypal">PayPal (100 % à la commande)</option>
             </select>
-            <textarea name="notes" rows="2" placeholder="Précisions (retrait atelier, lumière de la pièce...)" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);"></textarea>
+            <textarea name="notes" rows="2" data-i18n-placeholder="cart.ph_notes" placeholder="Précisions (retrait atelier, lumière de la pièce...)" class="border px-3.5 py-2.5 text-sm" style="border-color: var(--color-border-strong); background-color: var(--color-bg); color: var(--color-ink);"></textarea>
           </div>
           <p id="cart-checkout-error" class="hidden text-xs text-red-700"></p>
-          <button type="submit" id="cart-submit-btn" class="btn-cta w-full">
+          <button type="submit" id="cart-submit-btn" class="btn-cta w-full" data-i18n="cart.submit">
             Valider ma commande
           </button>
           <p class="text-[11px] leading-relaxed" style="color: var(--color-slate-muted);">
@@ -1607,7 +1608,7 @@ const carouselSchemaJson = JSON.stringify({
     </div>
   </div>
 
-  <script is:inline define:vars={{ artworks, processStages, TRANSLATIONS, GAIA_ROUND_SIZES, GAIA_SQUARE_SIZES, faqIconMap, DEFAULT_CAROUSEL_SLIDES }}>
+  <script is:inline define:vars={{ artworks, processStages, TRANSLATIONS, EU_FAQ_TRANSLATIONS, defaultFaq, GAIA_ROUND_SIZES, GAIA_SQUARE_SIZES, faqIconMap, DEFAULT_CAROUSEL_SLIDES }}>
     (() => {
       const root = document.documentElement;
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1692,6 +1693,11 @@ const carouselSchemaJson = JSON.stringify({
         );
       }
 
+      function t(key) {
+        const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.fr;
+        return dict[key] || TRANSLATIONS.fr[key] || '';
+      }
+
       // Theme toggle (no emojis) — desktop + mobile synced
       const themeBtns = [
         document.getElementById('theme-toggle'),
@@ -1700,10 +1706,10 @@ const carouselSchemaJson = JSON.stringify({
       function syncTheme(theme) {
         if (theme === 'night') {
           root.setAttribute('data-theme', 'night');
-          themeBtns.forEach((b) => { b.textContent = 'Jour'; });
+          themeBtns.forEach((b) => { b.textContent = t('theme.day') || 'Jour'; });
         } else {
           root.removeAttribute('data-theme');
-          themeBtns.forEach((b) => { b.textContent = 'Nuit'; });
+          themeBtns.forEach((b) => { b.textContent = t('theme.night') || 'Nuit'; });
         }
       }
       syncTheme(root.getAttribute('data-theme') === 'night' ? 'night' : 'day');
@@ -2040,7 +2046,14 @@ const carouselSchemaJson = JSON.stringify({
           customPriceLineEl.textContent = `Tarif atelier : ${formatSpecPrice(activeSpec, true)}${noteSuffix} · Délai : 2 à 7 mois`;
         }
       }
-      onLanguageApplied = renderConfigurator;
+      onLanguageApplied = () => {
+        if (typeof syncTheme === 'function') {
+          syncTheme(root.getAttribute('data-theme') === 'night' ? 'night' : 'day');
+        }
+        renderConfigurator();
+        if (typeof renderCatalogGrid === 'function') renderCatalogGrid();
+        if (typeof window.__nfRenderFaq === 'function') window.__nfRenderFaq();
+      };
 
       shapeRondBtn?.addEventListener('click', () => {
         previewCatalogArtwork = null;
@@ -2190,8 +2203,8 @@ const carouselSchemaJson = JSON.stringify({
             moreWrap.classList.remove('hidden');
             const remaining = filtered.length - INITIAL_CATALOG_COUNT;
             moreBtn.textContent = catalogExpanded
-              ? 'Afficher moins'
-              : `Voir plus d’œuvres (+${remaining})`;
+              ? t('works.see_less')
+              : `${t('works.see_more')} (+${remaining})`;
           } else {
             moreWrap.classList.add('hidden');
           }
@@ -2205,11 +2218,21 @@ const carouselSchemaJson = JSON.stringify({
             const safeTitle = String(art.title).replace(/</g, '&lt;');
             const safeAlt = String(img.alt || art.title).replace(/"/g, '&quot;');
             const safeFormat = String(art.formatLabel || '').replace(/</g, '&lt;');
-            const safeStatus = String(art.statusLabel || 'Disponible').replace(/</g, '&lt;');
+            const statusKey =
+              art.status === 'sold'
+                ? 'works.status_sold'
+                : art.status === 'reserved'
+                ? 'works.status_reserved'
+                : 'works.status_available';
+            const safeStatus = String(t(statusKey) || art.statusLabel || 'Disponible').replace(/</g, '&lt;');
+            const rawPriceLabel =
+              art.priceCents && art.priceCents > 0
+                ? String(art.priceLabel || '')
+                : t('works.on_request');
             const priceHtml =
               art.status === 'sold'
-                ? '<span class="text-sm italic" style="color: var(--color-slate-muted);">Collection privée</span>'
-                : `<span class="font-display text-xl font-medium" style="color: var(--color-ink);">${String(art.priceLabel || 'Nous consulter').replace(/</g, '&lt;')}</span>`;
+                ? `<span class="text-sm italic" style="color: var(--color-slate-muted);">${t('works.private_collection')}</span>`
+                : `<span class="font-display text-xl font-medium" style="color: var(--color-ink);">${rawPriceLabel.replace(/</g, '&lt;')}</span>`;
             return `
               <article class="group flex flex-col" data-artwork-card="${art.id}">
                 <div
@@ -2363,17 +2386,30 @@ const carouselSchemaJson = JSON.stringify({
           }
           renderConfigurator();
 
+          let liveFaqItems = Array.isArray(defaultFaq) ? [...defaultFaq] : [];
+
           function renderFaqSvg(key, size) {
             const inner = (faqIconMap && faqIconMap[key]) || (faqIconMap && faqIconMap.spark) || '';
             return `<svg width="${size}" height="${size}" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${inner}</svg>`;
           }
 
-          const faqList = document.getElementById('faq-list');
-          const faqFeaturedGrid = document.getElementById('faq-featured-grid');
-          if (faqList && Array.isArray(data.faq) && data.faq.length) {
+          function localizeFaqItem(item) {
+            if (currentLang === 'fr') return item;
+            const langMap = EU_FAQ_TRANSLATIONS && EU_FAQ_TRANSLATIONS[currentLang];
+            const tr = langMap && langMap[item.id];
+            if (!tr) return item;
+            return { ...item, question: tr.question, answer: tr.answer };
+          }
+
+          function renderFaqSection() {
+            const faqList = document.getElementById('faq-list');
+            const faqFeaturedGrid = document.getElementById('faq-featured-grid');
+            if (!faqList || !liveFaqItems.length) return;
+            const items = liveFaqItems.map(localizeFaqItem);
             const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const readMoreLabel = esc(t('faq.read_more') || 'Lire le détail →');
             if (faqFeaturedGrid) {
-              const featuredItems = data.faq.filter((item) => Boolean(item.featured));
+              const featuredItems = items.filter((item) => Boolean(item.featured));
               if (featuredItems.length > 0) {
                 faqFeaturedGrid.classList.remove('hidden');
                 faqFeaturedGrid.innerHTML = featuredItems
@@ -2396,7 +2432,7 @@ const carouselSchemaJson = JSON.stringify({
                         ${esc(item.answer)}
                       </span>
                       <span class="mt-auto pt-3 text-[11px] uppercase tracking-[0.12em] transition group-hover:opacity-100" style="color: var(--color-gold-decor);">
-                        Lire le détail →
+                        ${readMoreLabel}
                       </span>
                     </button>`
                   )
@@ -2406,7 +2442,7 @@ const carouselSchemaJson = JSON.stringify({
               }
             }
 
-            faqList.innerHTML = data.faq
+            faqList.innerHTML = items
               .map(
                 (item) => `
                 <details id="faq-item-${esc(item.id)}" class="group py-4">
@@ -2426,6 +2462,12 @@ const carouselSchemaJson = JSON.stringify({
                 </details>`
               )
               .join('');
+          }
+          window.__nfRenderFaq = renderFaqSection;
+
+          if (Array.isArray(data.faq) && data.faq.length) {
+            liveFaqItems = data.faq;
+            renderFaqSection();
           }
         })
         .catch(() => { /* fallback to prerendered defaults */ });
@@ -2519,18 +2561,18 @@ const carouselSchemaJson = JSON.stringify({
             ${
               art.status === 'available'
                 ? `<div class="grid gap-2.5">
-                     <button type="button" id="modal-add-cart-btn" class="btn-cta w-full">Ajouter au panier</button>
-                     <button type="button" id="modal-wall-btn" class="btn-soft w-full">Visualiser au mur à l’échelle →</button>
-                     <button type="button" id="modal-inquire-btn" class="btn-soft w-full">Me renseigner sur cette œuvre</button>
+                     <button type="button" id="modal-add-cart-btn" class="btn-cta w-full">${t('works.modal_add_cart')}</button>
+                     <button type="button" id="modal-wall-btn" class="btn-soft w-full">${t('works.modal_wall')}</button>
+                     <button type="button" id="modal-inquire-btn" class="btn-soft w-full">${t('works.modal_inquire')}</button>
                    </div>
-                   <p class="mt-3 text-xs" style="color: var(--color-slate-muted);">Pièce unique · Sans création de compte · Réponse personnelle sous 48 h</p>`
+                   <p class="mt-3 text-xs" style="color: var(--color-slate-muted);">${t('custom.note_checkout')}</p>`
                 : canInquire
                 ? `<div class="grid gap-2.5">
-                     <button type="button" id="modal-wall-btn" class="btn-soft w-full">Visualiser au mur à l’échelle →</button>
-                     <button type="button" id="modal-inquire-btn" class="btn-cta w-full">Me renseigner sur cette œuvre</button>
+                     <button type="button" id="modal-wall-btn" class="btn-soft w-full">${t('works.modal_wall')}</button>
+                     <button type="button" id="modal-inquire-btn" class="btn-cta w-full">${t('works.modal_inquire')}</button>
                    </div>
-                   <p class="mt-3 text-xs" style="color: var(--color-slate-muted);">Gratuit, sans engagement · Réponse personnelle sous 48 h · Confirmation directe par l’artiste</p>`
-                : `<button type="button" id="modal-inquire-btn" class="btn-soft w-full">Découvrir les œuvres disponibles similaires</button>`
+                   <p class="mt-3 text-xs" style="color: var(--color-slate-muted);">${t('contact.note')}</p>`
+                : `<button type="button" id="modal-inquire-btn" class="btn-soft w-full">${t('works.modal_similar')}</button>`
             }
           </div>
         `;

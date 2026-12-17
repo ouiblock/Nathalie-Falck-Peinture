@@ -1,6 +1,7 @@
 ---
 import { env } from 'cloudflare:workers';
 import ArtistSignature from '@/components/ArtistSignature.astro';
+import EuLangSync from '@/components/EuLangSync.astro';
 import Base from '@/layouts/Base.astro';
 import { listBlogPosts } from '@/lib/db';
 
@@ -17,13 +18,16 @@ const posts = await listBlogPosts(env.DB, true);
         <img src="/demo/hero-artwork-white.jpg" alt="Nathalie Falck" width="32" height="32" class="h-8 w-8 rounded-full border object-cover" style="border-color: var(--color-border-strong);" />
         <ArtistSignature size="sm" />
       </a>
-      <a href="/" class="text-xs uppercase tracking-[0.12em] underline" style="color: var(--color-slate);">← Retour à la galerie</a>
+      <div class="flex items-center gap-4">
+        <EuLangSync />
+        <a href="/" data-i18n="nav.back_gallery_full" class="text-xs uppercase tracking-[0.12em] underline" style="color: var(--color-slate);">← Retour à la galerie</a>
+      </div>
     </div>
   </header>
 
   <main class="mx-auto max-w-[1100px] px-5 py-16 md:px-10 md:py-24">
-    <p class="text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);">Journal de l’atelier</p>
-    <h1 class="mt-3 font-display text-5xl font-normal" style="color: var(--color-ink);">Récits, matière &amp; expositions</h1>
+    <p class="text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);" data-i18n="page.blog.eyebrow">Journal de l’atelier</p>
+    <h1 class="mt-3 font-display text-5xl font-normal" style="color: var(--color-ink);" data-i18n="page.blog.title">Récits, matière &amp; expositions</h1>
 
     {posts.length === 0 ? (
       <p class="mt-10 text-sm" style="color: var(--color-slate-muted);">
