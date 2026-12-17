@@ -1,0 +1,397 @@
+---
+import { env } from 'cloudflare:workers';
+import ArtistSignature from '@/components/ArtistSignature.astro';
+import Base from '@/layouts/Base.astro';
+import { getSettingsMap } from '@/lib/db';
+import { INTL_LANGS, INTL_TRANSLATIONS } from '@/lib/i18n/international';
+import { listPortfolio } from '@/lib/portfolio';
+
+export const prerender = false;
+
+// Connected to the exact same D1 Portfolio managed from /admin/portfolio
+const [works, settings] = await Promise.all([
+  listPortfolio(env.DB, { includeHidden: false }),
+  getSettingsMap(env.DB),
+]);
+
+const introText =
+  settings.portfolio_intro ||
+  'For over twenty-five years, Nathalie Falck has sculpted the Earth seen from above: mineral reliefs, deep blues, fire, and 24K gold leaf compose singular works where matter converses with light.';
+const cvText = settings.portfolio_cv || '';
+const seriesList = Array.from(new Set(works.map((w) => w.series).filter(Boolean)));
+
+const AVAILABILITY_EN: Record<string, string> = {
+  available: 'Available',
+  private: 'Private Collection',
+  exhibited: 'Exhibited',
+};
+---
+
+<Base
+  lang="en"
+  title="Curatorial Portfolio — Nathalie Falck · International Maison"
+  description="International curatorial portfolio of Nathalie Falck for galleries, curators, and private collectors. Sculpted mineral reliefs and gold leaf — bespoke alchemical Gaïa commissions."
+>
+  <div class="intl-maison">
+    <header
+      class="sticky top-0 z-40 h-[82px] border-b backdrop-blur-md"
+      style="background-color: var(--header-bg); border-color: var(--color-border);"
+    >
+      <div class="mx-auto flex h-full max-w-[1240px] items-center justify-between gap-4 px-6 md:px-12">
+        <a href="/international" class="inline-flex items-center gap-3.5">
+          <img
+            src="/favicon.png"
+            alt="Nathalie Falck"
+            width="36"
+            height="36"
+            class="h-9 w-9 shrink-0 rounded-full border object-cover"
+            style="border-color: var(--color-border-strong);"
+          />
+          <ArtistSignature size="sm" />
+        </a>
+
+        <div class="flex items-center gap-4">
+          <a
+            href="/international"
+            data-intl="pf.back"
+            class="text-[11px] uppercase tracking-[0.14em] transition hover:opacity-70"
+            style="color: var(--color-slate);"
+          >
+            ← International Maison
+          </a>
+          <select
+            id="intl-pf-lang"
+            aria-label="Language"
+            class="cursor-pointer rounded-full border bg-transparent px-3 py-1 text-[11px] uppercase tracking-[0.1em]"
+            style="border-color: var(--color-border-strong); color: var(--color-slate);"
+          >
+            {INTL_LANGS.map((l) => (
+              <option value={l.code}>{l.label} · {l.native}</option>
+            ))}
+          </select>
+          <button
+            type="button"
+            id="intl-pf-theme"
+            class="cursor-pointer rounded-full border px-3 py-1 text-[11px] uppercase tracking-[0.1em] transition hover:opacity-80"
+            style="border-color: var(--color-border-strong); color: var(--color-slate);"
+          >
+            Night
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- Curatorial Header -->
+      <section class="py-16 md:py-24">
+        <div class="mx-auto grid max-w-[1200px] items-center gap-12 px-6 md:grid-cols-[0.86fr_1.14fr] md:gap-16 md:px-12">
+          <div class="overflow-hidden border" style="border-color: var(--color-border); background-color: var(--color-bg-alt);">
+            <img
+              src="/demo/portfolio/artiste-exposition.jpg"
+              alt="Nathalie Falck in front of monumental square works in exhibition"
+              width="900"
+              height="1000"
+              class="aspect-[4/4.4] w-full object-cover"
+            />
+          </div>
+
+          <div>
+            <p class="mb-4 text-[10px] font-normal uppercase tracking-[0.26em]" style="color: var(--color-gold-text);" data-intl="pf.eyebrow">
+              Curatorial Portfolio · Galleries &amp; Private Collectors
+            </p>
+            <ArtistSignature as="h1" size="hero" />
+            <p class="mt-7 max-w-[54ch] text-base font-light leading-[1.9]" style="color: var(--color-slate);">
+              {introText}
+            </p>
+            <p class="mt-4 text-xs font-light italic" style="color: var(--color-slate-muted);" data-intl="pf.no_price_note">
+              Curatorial archive · Private acquisition dossiers available upon request.
+            </p>
+
+            {cvText && (
+              <details class="mt-6 border-y py-3.5" style="border-color: var(--color-border);">
+                <summary class="flex cursor-pointer list-none items-center justify-between text-xs uppercase tracking-[0.14em]" style="color: var(--color-ink);">
+                  <span data-intl="pf.bio_cv">Exhibitions &amp; Artistic Biography</span>
+                  <span aria-hidden="true">+</span>
+                </summary>
+                <p class="mt-3 whitespace-pre-line text-sm font-light leading-relaxed" style="color: var(--color-slate);">
+                  {cvText}
+                </p>
+              </details>
+            )}
+
+            <div class="mt-8 flex flex-wrap items-center gap-4">
+              <a href="/international#bespoke" class="btn-cta" data-intl="hero.cta1">
+                Commission a Bespoke Alchemical Gaïa
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Series Filter -->
+      {seriesList.length > 1 && (
+        <div class="mx-auto mb-10 flex max-w-[1200px] flex-wrap items-center gap-2.5 px-6 md:px-12">
+          <button
+            type="button"
+            data-pf-series="all"
+            class="pf-series-btn cursor-pointer border px-4 py-1.5 text-[11px] uppercase tracking-[0.14em] transition"
+            style="border-color: var(--color-cta); background-color: var(--color-cta); color: var(--color-cta-ink);"
+            data-intl="pf.all_series"
+          >
+            All series
+          </button>
+          {seriesList.map((series) => (
+            <button
+              type="button"
+              data-pf-series={series}
+              class="pf-series-btn cursor-pointer border px-4 py-1.5 text-[11px] uppercase tracking-[0.14em] transition"
+              style="border-color: var(--color-border-strong); color: var(--color-slate);"
+            >
+              {series}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <!-- Portfolio Grid (Zero Prices — Pure Curatorial Presentation) -->
+      <section class="pb-24">
+        <div class="mx-auto grid max-w-[1200px] gap-10 px-6 sm:grid-cols-2 lg:grid-cols-3 md:px-12">
+          {works.map((work) => {
+            const cover = work.images[0]?.src || '/demo/portfolio/rond-glacier.jpg';
+            const coverAlt = work.images[0]?.alt || work.title;
+            const avail = AVAILABILITY_EN[work.availability] || 'Available';
+            return (
+              <article
+                class="pf-card group flex cursor-pointer flex-col border transition hover:-translate-y-0.5"
+                style="border-color: var(--color-border); background-color: var(--color-surface);"
+                data-series={work.series}
+                data-work-json={JSON.stringify({
+                  title: work.title,
+                  series: work.series,
+                  year: work.year,
+                  dimensions: work.dimensions,
+                  technique: work.technique,
+                  story: work.description,
+                  availability: avail,
+                  images: work.images,
+                })}
+              >
+                <div class="relative aspect-[4/5] overflow-hidden" style="background-color: var(--color-bg-alt);">
+                  <img
+                    src={cover}
+                    alt={coverAlt}
+                    loading="lazy"
+                    class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                  />
+                  <span
+                    class="absolute top-3 left-3 border px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] backdrop-blur-sm"
+                    style="background-color: var(--badge-bg); border-color: var(--color-border); color: var(--color-ink);"
+                  >
+                    {avail}
+                  </span>
+                </div>
+                <div class="flex flex-1 flex-col p-6">
+                  <p class="text-[10px] uppercase tracking-[0.18em]" style="color: var(--color-gold-text);">
+                    {work.series} · {work.year}
+                  </p>
+                  <h2 class="mt-2 font-display text-2xl font-light" style="color: var(--color-ink);">
+                    {work.title}
+                  </h2>
+                  <p class="mt-1 text-xs font-light" style="color: var(--color-slate-muted);">
+                    {work.dimensions}
+                  </p>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      <!-- Dedicated Alchemical Gaïa Commission CTA Banner -->
+      <section class="border-t py-20" style="border-color: var(--color-border); background-color: var(--color-bg-alt);">
+        <div class="mx-auto max-w-2xl px-6 text-center">
+          <p class="text-[10px] uppercase tracking-[0.26em]" style="color: var(--color-gold-text);" data-intl="pf.cta_eyebrow">
+            Private Commission
+          </p>
+          <h2 class="mt-3 font-display text-[clamp(2rem,3.6vw,3rem)] leading-tight font-light" style="color: var(--color-ink);" data-intl="pf.cta_title">
+            Commission a Bespoke Alchemical Gaïa
+          </h2>
+          <p class="mx-auto mt-4 max-w-[50ch] text-sm font-light leading-relaxed" style="color: var(--color-slate);" data-intl="pf.cta_text">
+            Sculpted in mineral relief, sacred water, fire and 24K gold leaf — tailored to the light and scale of your space from Ø 80 cm and 70 × 70 cm upward.
+          </p>
+          <div class="mt-8">
+            <a href="/international#bespoke" class="btn-cta" data-intl="pf.cta_btn">
+              Configure Your Alchemical Gaïa →
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Minimal Footer -->
+    <footer class="border-t py-10 text-xs" style="border-color: var(--color-border); color: var(--color-slate-muted);">
+      <div class="mx-auto flex max-w-[1200px] flex-col items-center justify-between gap-4 px-6 sm:flex-row md:px-12">
+        <a href="/international" class="inline-flex items-center">
+          <ArtistSignature size="sm" />
+        </a>
+        <div class="flex flex-wrap items-center gap-6 text-[11px] uppercase tracking-[0.14em]">
+          <a href="/international" class="transition hover:opacity-70" data-intl="pf.back">← International Maison</a>
+          <a href="/international#bespoke" class="transition hover:opacity-70" data-intl="nav.bespoke">Bespoke Atelier</a>
+          <a href="/international#inquiry" class="transition hover:opacity-70" data-intl="nav.inquire">Private Inquiry</a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Curatorial Work Modal (Multi-photo, Zero Price) -->
+    <div
+      id="pf-modal"
+      class="fixed inset-0 z-50 hidden items-center justify-center p-4 backdrop-blur-sm"
+      style="background-color: var(--modal-backdrop);"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div class="relative grid max-h-[92vh] w-full max-w-4xl overflow-y-auto border md:grid-cols-[1.15fr_0.85fr]" style="background-color: var(--color-surface); border-color: var(--color-border);">
+        <button
+          type="button"
+          id="pf-modal-close"
+          aria-label="Close"
+          class="absolute top-3 right-3 z-10 grid h-9 w-9 cursor-pointer place-items-center rounded-full border text-lg"
+          style="background-color: var(--badge-bg); border-color: var(--color-border-strong); color: var(--color-ink);"
+        >
+          &times;
+        </button>
+
+        <div class="flex flex-col p-6" style="background-color: var(--color-bg-alt);">
+          <img id="pf-modal-img" src="" alt="" class="max-h-[62vh] w-full object-contain" />
+          <div id="pf-modal-thumbs" class="mt-4 flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="flex flex-col p-7">
+          <p id="pf-modal-meta" class="text-[10px] uppercase tracking-[0.2em]" style="color: var(--color-gold-text);"></p>
+          <h2 id="pf-modal-title" class="mt-2 font-display text-3xl font-light" style="color: var(--color-ink);"></h2>
+          <p id="pf-modal-dims" class="mt-2 text-xs" style="color: var(--color-slate-muted);"></p>
+          <p id="pf-modal-tech" class="mt-1 text-xs font-light" style="color: var(--color-slate-muted);"></p>
+          <p id="pf-modal-story" class="mt-5 text-sm font-light leading-relaxed" style="color: var(--color-slate);"></p>
+          <div class="mt-auto grid gap-3 pt-8">
+            <a id="pf-modal-inquire" href="/international#inquiry" class="btn-cta text-center" data-intl="pf.inquire_work">
+              Request Curatorial Dossier
+            </a>
+            <a href="/international#bespoke" class="btn-soft text-center" data-intl="hero.cta1">
+              Commission a Bespoke Alchemical Gaïa
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script is:inline define:vars={{ INTL_TRANSLATIONS, INTL_LANGS }}>
+    (() => {
+      const root = document.documentElement;
+      const langSel = document.getElementById('intl-pf-lang');
+      const themeBtn = document.getElementById('intl-pf-theme');
+      const valid = new Set(INTL_LANGS.map((l) => l.code));
+
+      const syncTheme = (mode) => {
+        if (mode === 'night') {
+          root.setAttribute('data-theme', 'night');
+          if (themeBtn) themeBtn.textContent = 'Day';
+        } else {
+          root.removeAttribute('data-theme');
+          if (themeBtn) themeBtn.textContent = 'Night';
+        }
+      };
+      syncTheme(root.getAttribute('data-theme') === 'night' ? 'night' : 'day');
+      themeBtn?.addEventListener('click', () => {
+        const next = root.getAttribute('data-theme') === 'night' ? 'day' : 'night';
+        try { localStorage.setItem('nf-theme', next); } catch { /* ignore */ }
+        syncTheme(next);
+      });
+
+      let curLang = 'en';
+      try {
+        const saved = localStorage.getItem('nf-intl-lang');
+        if (saved && valid.has(saved)) curLang = saved;
+      } catch { /* ignore */ }
+
+      const applyLang = (code) => {
+        curLang = valid.has(code) ? code : 'en';
+        const dict = INTL_TRANSLATIONS[curLang] || INTL_TRANSLATIONS.en;
+        const meta = INTL_LANGS.find((l) => l.code === curLang) || INTL_LANGS[0];
+        root.setAttribute('lang', curLang);
+        root.setAttribute('dir', meta.dir);
+        if (langSel) langSel.value = curLang;
+        document.querySelectorAll('[data-intl]').forEach((el) => {
+          const k = el.getAttribute('data-intl');
+          if (k && dict[k]) el.textContent = dict[k];
+        });
+      };
+      applyLang(curLang);
+      langSel?.addEventListener('change', () => {
+        try { localStorage.setItem('nf-intl-lang', langSel.value); } catch { /* ignore */ }
+        applyLang(langSel.value);
+      });
+
+      // Series filter
+      document.querySelectorAll('.pf-series-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const s = btn.getAttribute('data-pf-series') || 'all';
+          document.querySelectorAll('.pf-series-btn').forEach((b) => {
+            const on = b.getAttribute('data-pf-series') === s;
+            b.style.borderColor = on ? 'var(--color-cta)' : 'var(--color-border-strong)';
+            b.style.backgroundColor = on ? 'var(--color-cta)' : 'transparent';
+            b.style.color = on ? 'var(--color-cta-ink)' : 'var(--color-slate)';
+          });
+          document.querySelectorAll('.pf-card').forEach((card) => {
+            const match = s === 'all' || card.getAttribute('data-series') === s;
+            card.classList.toggle('hidden', !match);
+          });
+        });
+      });
+
+      // Work modal
+      const modal = document.getElementById('pf-modal');
+      const mImg = document.getElementById('pf-modal-img');
+      const mThumbs = document.getElementById('pf-modal-thumbs');
+      const mMeta = document.getElementById('pf-modal-meta');
+      const mTitle = document.getElementById('pf-modal-title');
+      const mDims = document.getElementById('pf-modal-dims');
+      const mTech = document.getElementById('pf-modal-tech');
+      const mStory = document.getElementById('pf-modal-story');
+      const closeModal = () => {
+        modal?.classList.add('hidden');
+        modal?.classList.remove('flex');
+        document.body.style.overflow = '';
+      };
+      document.getElementById('pf-modal-close')?.addEventListener('click', closeModal);
+      modal?.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+      document.querySelectorAll('.pf-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          try {
+            const w = JSON.parse(card.getAttribute('data-work-json') || '{}');
+            if (mMeta) mMeta.textContent = `${w.series || ''} · ${w.year || ''} · ${w.availability || ''}`;
+            if (mTitle) mTitle.textContent = w.title || '';
+            if (mDims) mDims.textContent = w.dimensions || '';
+            if (mTech) mTech.textContent = w.technique || '';
+            if (mStory) mStory.textContent = w.story || '';
+            const imgs = Array.isArray(w.images) ? w.images : [];
+            if (mImg && imgs[0]) { mImg.src = imgs[0].src; mImg.alt = imgs[0].alt || w.title || ''; }
+            if (mThumbs) {
+              mThumbs.innerHTML = imgs
+                .map((im) => `<button type="button" data-tsrc="${im.src}" class="h-14 w-14 cursor-pointer overflow-hidden border p-0" style="border-color: var(--color-border-strong);"><img src="${im.src}" alt="" class="h-full w-full object-cover" /></button>`)
+                .join('');
+              mThumbs.querySelectorAll('[data-tsrc]').forEach((b) => {
+                b.addEventListener('click', () => { if (mImg) mImg.src = b.getAttribute('data-tsrc'); });
+              });
+            }
+            modal?.classList.remove('hidden');
+            modal?.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+          } catch { /* ignore */ }
+        });
+      });
+    })();
+  </script>
+</Base>
