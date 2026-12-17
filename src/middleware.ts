@@ -37,38 +37,27 @@ export const onRequest = defineMiddleware(async (context, next) => {
       return applySecurityHeaders(res);
     }
 
-    // Serve ultra-high-end International Maison seamlessly on / for .com or non-EU visitors
-    if (pathname === '/' && resolved.edition === 'intl') {
-      const rewritten = await context.rewrite('/international');
-      const headers = new Headers(rewritten.headers);
-      headers.set('Vary', 'CF-IPCountry, Host');
-      if (resolved.setCookie) {
-        const secure = url.protocol === 'https:' ? '; Secure' : '';
-        headers.append('Set-Cookie', `nf_edition=${resolved.setCookie}; Path=/; Max-Age=2592000; SameSite=Lax${secure}`);
-      }
-      return applySecurityHeaders(
-        new Response(rewritten.body, {
-          status: rewritten.status,
-          statusText: rewritten.statusText,
-          headers,
-        })
-      );
+    // Persist explicit visitor preference cookie when ?edition=eu|intl is passed
+    if (resolved.setCookie) {
+      context.cookies.set('nf_edition', resolved.setCookie, {
+        path: '/',
+        maxAge: 2592000,
+        sameSite: 'lax',
+        secure: url.protocol === 'https:',
+      });
     }
 
-    // If visitor explicitly switched back to EU edition (?edition=eu), persist cookie
-    if (pathname === '/' && resolved.setCookie === 'eu') {
+    // Serve ultra-high-end International Maison seamlessly on / for .com or non-EU visitors
+    if (pathname === '/' && resolved.edition === 'intl') {
+      const rewritten = await next('/international');
+      rewritten.headers.set('Vary', 'CF-IPCountry, Host');
+      return applySecurityHeaders(rewritten);
+    }
+
+    if (pathname === '/') {
       const res = await next();
-      const headers = new Headers(res.headers);
-      headers.set('Vary', 'CF-IPCountry, Host');
-      const secure = url.protocol === 'https:' ? '; Secure' : '';
-      headers.append('Set-Cookie', `nf_edition=eu; Path=/; Max-Age=2592000; SameSite=Lax${secure}`);
-      return applySecurityHeaders(
-        new Response(res.body, {
-          status: res.status,
-          statusText: res.statusText,
-          headers,
-        })
-      );
+      res.headers.set('Vary', 'CF-IPCountry, Host');
+      return applySecurityHeaders(res);
     }
   }
 

@@ -4,16 +4,18 @@ import '@/styles/global.css';
 interface Props {
   title?: string;
   description?: string;
+  lang?: string;
 }
 
 const {
   title = 'Nathalie Falck — Artiste Peintre · Œuvres originales & Pièces uniques',
   description = 'Galerie et boutique officielle de Nathalie Falck, artiste peintre à Strasbourg. Pièces uniques en relief, pigments et feuille d’or.',
+  lang = 'fr',
 } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="fr">
+<html lang={lang}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
