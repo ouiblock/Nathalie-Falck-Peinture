@@ -94,16 +94,22 @@ export interface FaqItemRow {
   answer: string;
   position: number;
   published: number;
+  icon: string;
+  featured: number;
   created_at: string;
   updated_at: string;
 }
 
 export async function listFaqItems(db: D1Database, onlyPublished = false): Promise<FaqItemRow[]> {
   const sql = onlyPublished
-    ? 'SELECT * FROM faq_items WHERE published = 1 ORDER BY position ASC, created_at ASC'
-    : 'SELECT * FROM faq_items ORDER BY position ASC, created_at ASC';
+    ? 'SELECT * FROM faq_items WHERE published = 1 ORDER BY featured DESC, position ASC, created_at ASC'
+    : 'SELECT * FROM faq_items ORDER BY featured DESC, position ASC, created_at ASC';
   const { results } = await db.prepare(sql).all<FaqItemRow>();
-  return results;
+  return results.map((row) => ({
+    ...row,
+    icon: row.icon || 'spark',
+    featured: Number(row.featured ?? 0),
+  }));
 }
 
 export interface BlogPostRow {

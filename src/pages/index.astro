@@ -1,6 +1,7 @@
 ---
 import Base from '@/layouts/Base.astro';
 import { DEFAULT_CAROUSEL_SLIDES } from '@/lib/carousel';
+import { getFaqIconClientMap, renderFaqIconSvg } from '@/lib/faq-icons';
 import { GAIA_ROUND_SIZES, GAIA_SQUARE_SIZES } from '@/lib/gaia-catalog';
 import { TRANSLATIONS } from '@/lib/i18n/translations';
 
@@ -124,38 +125,76 @@ const processStages = [
   },
 ];
 
+const faqIconMap = getFaqIconClientMap();
+
 const defaultFaq = [
   {
+    id: 'faq-delais',
+    icon: 'hourglass',
+    featured: true,
+    question: 'Temps de production et de livraison',
+    answer:
+      'Chaque création sur mesure demande entre 3 et 7 mois de réalisation à l’atelier à Strasbourg, afin de respecter les temps de travail de la matière en relief, des pigments, de séchage et de finition. Le règlement s’effectue à 100 % à la commande. Les œuvres disponibles en stock sont préparées et expédiées sous 5 à 10 jours ouvrés après validation du règlement, avec un suivi personnel par email à chaque étape.',
+  },
+  {
+    id: 'faq-4',
+    icon: 'shipping',
+    featured: true,
+    question: 'La livraison',
+    answer:
+      'Les œuvres sont emballées sur mesure dans une protection renforcée et expédiées depuis Strasbourg avec suivi et assurance. Jusqu’au format 60×60 cm, l’envoi est assuré par Chronopost avec assurance (frais de préparation et d’envoi de 25 €, 30 € ou 35 € selon la taille). Pour les grands formats (à partir de 70 cm) ou les envois hors France métropolitaine, un transport adapté avec assurance est organisé sur devis personnalisé. Chaque toile voyage avec son certificat d’authenticité signé. Le retrait à l’atelier (19 bd de Nancy, Strasbourg) est également possible sur rendez-vous.',
+  },
+  {
+    id: 'faq-2',
+    icon: 'custom',
+    featured: true,
+    question: 'Personnaliser sa commande',
+    answer:
+      'Vous pouvez commander une œuvre Gaïa entièrement personnalisée, pensée pour votre espace, votre lumière naturelle et les teintes souhaitées. Choisissez votre forme (ronde de 20 à 120 cm ou carrée de 30×30 à 150×150 cm) dans le configurateur interactif. Suppléments sur mesure : +100 € (carrés 40–60 cm et ronds 50–60 cm) ou +300 € (carrés 70–150 cm et ronds dès 70 cm). Options disponibles : Dragon Gaïa (+20 % dès 70×70 cm), Gold Gaïa (+30 % dès 100×100 cm) et dédicace manuscrite au dos de la toile. Nathalie échange personnellement avec vous sous 48 h.',
+  },
+  {
+    id: 'faq-entretien',
+    icon: 'care',
+    featured: true,
+    question: 'Entretien des œuvres',
+    answer:
+      'À compléter par Nathalie depuis le dashboard : pour préserver durablement les reliefs minéraux, les pigments et la feuille d’or, dépoussiérez délicatement votre toile à sec avec un pinceau souple (sans eau ni produit ménager), évitez l’exposition directe et prolongée au soleil ainsi que les pièces très humides, et manipulez toujours l’œuvre par les côtés du châssis.',
+  },
+  {
+    id: 'faq-1',
+    icon: 'authenticity',
+    featured: false,
     question: 'Chaque œuvre est-elle bien unique ?',
     answer:
       'Oui. Toutes les toiles présentées dans la galerie sont des pièces uniques réalisées à la main par Nathalie Falck dans son atelier à Strasbourg. Chaque œuvre est signée et accompagnée de son certificat d’authenticité.',
   },
   {
-    question: 'Comment commander une œuvre sur mesure ?',
-    answer:
-      'Choisissez la forme (ronde ou carrée) et le format dans le configurateur ci-dessus. Nathalie vous répond sous 48 h pour échanger sur votre pièce, la lumière naturelle et les teintes souhaitées. Chaque œuvre demande entre 3 et 7 mois de réalisation à l’atelier, afin de respecter les temps de travail de la matière, de séchage et de finition.',
-  },
-  {
+    id: 'faq-3',
+    icon: 'payment',
+    featured: false,
     question: 'Quels moyens de paiement sont acceptés ?',
     answer:
       'Le règlement s’effectue à 100 % à la commande, par virement bancaire (œuvre réservée 7 jours avec référence unique) ou via PayPal (références transmises lors de la confirmation). La réception du règlement est confirmée directement par l’artiste.',
   },
   {
-    question: 'Comment se déroule la livraison ou le retrait à l’atelier ?',
-    answer:
-      'Les œuvres sont emballées sur mesure et expédiées avec assurance depuis Strasbourg, en France et en Europe. Le retrait direct à l’atelier est également possible sur rendez-vous.',
-  },
-  {
+    id: 'faq-5',
+    icon: 'studio',
+    featured: false,
     question: 'Puis-je visiter l’atelier à Strasbourg avant de choisir ?',
     answer:
       'Oui, sur rendez-vous. C’est l’occasion de voir les reliefs, les pigments et la feuille d’or sous la lumière du jour.',
   },
   {
+    id: 'faq-boutique-editions',
+    icon: 'editions',
+    featured: false,
     question: 'Proposez-vous des éditions ou produits dérivés (calendrier 2027, bracelets) ?',
     answer:
       'Oui. La Boutique (Éditions & Objets) présente notamment le Calendrier d’art 2027 « GAÏA » (bientôt disponible, fabriqué en production à la demande) ainsi qu’une future collection d’objets et bracelets inspirés de l’atelier. Les éditions produites à la demande sont fabriquées individuellement après commande (100 % à la commande, sans droit de rétractation une fois la fabrication engagée, hors défaut avéré ; photos de présentation non contractuelles).',
   },
 ];
+
+const defaultFeaturedFaq = defaultFaq.filter((item) => item.featured);
 
 const carouselSchemaJson = JSON.stringify({
   '@context': 'https://schema.org',
@@ -1025,21 +1064,59 @@ const carouselSchemaJson = JSON.stringify({
         </div>
 
         <!-- FAQ de base (statique + enrichie depuis le dashboard /admin/faq) -->
-        <div id="faq" class="mx-auto max-w-3xl">
-          <p class="mb-2 text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);" data-i18n="faq.eyebrow">
-            Questions fréquentes
-          </p>
-          <h3 class="font-display text-3xl font-normal" style="color: var(--color-ink);" data-i18n="faq.title">
-            Tout savoir avant d’acquérir une œuvre
-          </h3>
-          <div id="faq-list" class="mt-6 divide-y border-y" style="border-color: var(--color-border);">
+        <div id="faq" class="mx-auto max-w-4xl">
+          <div class="text-center md:text-left">
+            <p class="mb-2 text-xs uppercase tracking-[0.18em]" style="color: var(--color-slate-muted);" data-i18n="faq.eyebrow">
+              Questions fréquentes
+            </p>
+            <h3 class="font-display text-3xl font-normal md:text-4xl" style="color: var(--color-ink);" data-i18n="faq.title">
+              Tout savoir avant d’acquérir une œuvre
+            </h3>
+          </div>
+
+          <!-- Cartes vitrines mises en avant (personnalisables depuis /admin/faq) -->
+          <div id="faq-featured-grid" class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {defaultFeaturedFaq.map((item) => (
+              <button
+                type="button"
+                data-faq-jump={item.id}
+                class="group flex cursor-pointer flex-col items-start border p-5 text-left transition hover:-translate-y-0.5"
+                style="border-color: var(--color-border); background-color: var(--color-surface);"
+              >
+                <span
+                  class="flex h-12 w-12 items-center justify-center rounded-full border transition group-hover:border-[var(--color-gold-decor)]"
+                  style="border-color: var(--color-border); background-color: var(--color-gold-tint); color: var(--color-ink);"
+                  set:html={renderFaqIconSvg(item.icon, 28)}
+                />
+                <span class="mt-4 font-display text-xl leading-snug font-normal" style="color: var(--color-ink);">
+                  {item.question}
+                </span>
+                <span class="mt-2 line-clamp-3 text-xs font-light leading-relaxed" style="color: var(--color-slate);">
+                  {item.answer}
+                </span>
+                <span class="mt-auto pt-3 text-[11px] uppercase tracking-[0.12em] transition group-hover:opacity-100" style="color: var(--color-gold-decor);">
+                  Lire le détail →
+                </span>
+              </button>
+            ))}
+          </div>
+
+          <!-- Liste détaillée avec pictogrammes -->
+          <div id="faq-list" class="mt-10 divide-y border-y" style="border-color: var(--color-border);">
             {defaultFaq.map((item) => (
-              <details class="group py-4">
+              <details id={`faq-item-${item.id}`} class="group py-4">
                 <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-medium" style="color: var(--color-ink);">
-                  <span>{item.question}</span>
-                  <span class="text-lg font-light transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+                  <span class="flex items-center gap-3.5">
+                    <span
+                      class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border"
+                      style="border-color: var(--color-border); background-color: var(--color-gold-tint); color: var(--color-ink);"
+                      set:html={renderFaqIconSvg(item.icon, 22)}
+                    />
+                    <span>{item.question}</span>
+                  </span>
+                  <span class="shrink-0 text-lg font-light transition-transform group-open:rotate-45" aria-hidden="true">+</span>
                 </summary>
-                <p class="mt-3 text-sm font-light leading-relaxed" style="color: var(--color-slate);">
+                <p class="mt-3 pl-[3.15rem] text-sm font-light leading-relaxed" style="color: var(--color-slate);">
                   {item.answer}
                 </p>
               </details>
@@ -1444,7 +1521,7 @@ const carouselSchemaJson = JSON.stringify({
     </div>
   </div>
 
-  <script is:inline define:vars={{ artworks, processStages, TRANSLATIONS, GAIA_ROUND_SIZES, GAIA_SQUARE_SIZES }}>
+  <script is:inline define:vars={{ artworks, processStages, TRANSLATIONS, GAIA_ROUND_SIZES, GAIA_SQUARE_SIZES, faqIconMap }}>
     (() => {
       const root = document.documentElement;
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2190,18 +2267,65 @@ const carouselSchemaJson = JSON.stringify({
           }
           renderConfigurator();
 
+          function renderFaqSvg(key, size) {
+            const inner = (faqIconMap && faqIconMap[key]) || (faqIconMap && faqIconMap.spark) || '';
+            return `<svg width="${size}" height="${size}" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${inner}</svg>`;
+          }
+
           const faqList = document.getElementById('faq-list');
+          const faqFeaturedGrid = document.getElementById('faq-featured-grid');
           if (faqList && Array.isArray(data.faq) && data.faq.length) {
+            const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            if (faqFeaturedGrid) {
+              const featuredItems = data.faq.filter((item) => Boolean(item.featured));
+              if (featuredItems.length > 0) {
+                faqFeaturedGrid.classList.remove('hidden');
+                faqFeaturedGrid.innerHTML = featuredItems
+                  .map(
+                    (item) => `
+                    <button
+                      type="button"
+                      data-faq-jump="${esc(item.id)}"
+                      class="group flex cursor-pointer flex-col items-start border p-5 text-left transition hover:-translate-y-0.5"
+                      style="border-color: var(--color-border); background-color: var(--color-surface);"
+                    >
+                      <span
+                        class="flex h-12 w-12 items-center justify-center rounded-full border transition group-hover:border-[var(--color-gold-decor)]"
+                        style="border-color: var(--color-border); background-color: var(--color-gold-tint); color: var(--color-ink);"
+                      >${renderFaqSvg(item.icon, 28)}</span>
+                      <span class="mt-4 font-display text-xl leading-snug font-normal" style="color: var(--color-ink);">
+                        ${esc(item.question)}
+                      </span>
+                      <span class="mt-2 line-clamp-3 text-xs font-light leading-relaxed" style="color: var(--color-slate);">
+                        ${esc(item.answer)}
+                      </span>
+                      <span class="mt-auto pt-3 text-[11px] uppercase tracking-[0.12em] transition group-hover:opacity-100" style="color: var(--color-gold-decor);">
+                        Lire le détail →
+                      </span>
+                    </button>`
+                  )
+                  .join('');
+              } else {
+                faqFeaturedGrid.classList.add('hidden');
+              }
+            }
+
             faqList.innerHTML = data.faq
               .map(
                 (item) => `
-                <details class="group py-4">
+                <details id="faq-item-${esc(item.id)}" class="group py-4">
                   <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-medium" style="color: var(--color-ink);">
-                    <span>${item.question.replace(/</g, '&lt;')}</span>
-                    <span class="text-lg font-light transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+                    <span class="flex items-center gap-3.5">
+                      <span
+                        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border"
+                        style="border-color: var(--color-border); background-color: var(--color-gold-tint); color: var(--color-ink);"
+                      >${renderFaqSvg(item.icon, 22)}</span>
+                      <span>${esc(item.question)}</span>
+                    </span>
+                    <span class="shrink-0 text-lg font-light transition-transform group-open:rotate-45" aria-hidden="true">+</span>
                   </summary>
-                  <p class="mt-3 text-sm font-light leading-relaxed" style="color: var(--color-slate);">
-                    ${item.answer.replace(/</g, '&lt;')}
+                  <p class="mt-3 pl-[3.15rem] text-sm font-light leading-relaxed" style="color: var(--color-slate);">
+                    ${esc(item.answer)}
                   </p>
                 </details>`
               )
@@ -2209,6 +2333,18 @@ const carouselSchemaJson = JSON.stringify({
           }
         })
         .catch(() => { /* fallback to prerendered defaults */ });
+
+      // Event delegation so featured FAQ cards work immediately even before hydration
+      document.getElementById('faq-featured-grid')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-faq-jump]');
+        if (!btn) return;
+        const targetId = btn.getAttribute('data-faq-jump');
+        const detailsEl = targetId ? document.getElementById(`faq-item-${targetId}`) : null;
+        if (detailsEl && detailsEl.tagName === 'DETAILS') {
+          detailsEl.open = true;
+          detailsEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      });
 
       // Modals
       const artworkModal = document.getElementById('artwork-modal');

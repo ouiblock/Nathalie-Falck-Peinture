@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { FAQ_ICON_KEYS } from './faq-icons';
 
 export const ARTWORK_STATUSES = ['draft', 'available', 'reserved', 'sold', 'archived'] as const;
 export const ARTWORK_FORMATS = ['rond', 'carre', 'rect'] as const;
@@ -69,6 +70,8 @@ export const faqInputSchema = z.object({
   answer: z.string().trim().min(5, 'Réponse requise (5 caractères min)').max(2000),
   position: z.number().int().min(0).max(999).default(10),
   published: z.boolean().default(true),
+  icon: z.enum(FAQ_ICON_KEYS).default('spark'),
+  featured: z.boolean().default(false),
 });
 
 export type FaqInput = z.infer<typeof faqInputSchema>;

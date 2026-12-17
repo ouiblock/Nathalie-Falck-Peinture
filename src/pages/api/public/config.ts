@@ -80,7 +80,13 @@ export const GET: APIRoute = async () => {
 
   return new Response(
     JSON.stringify({
-      faq: faq.map((item) => ({ id: item.id, question: item.question, answer: item.answer })),
+      faq: faq.map((item) => ({
+        id: item.id,
+        question: item.question,
+        answer: item.answer,
+        icon: item.icon || 'spark',
+        featured: item.featured === 1,
+      })),
       artworks,
       carouselSlides: carouselSlides.map((s) => ({
         id: s.id,

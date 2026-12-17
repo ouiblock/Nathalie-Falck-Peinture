@@ -1,5 +1,6 @@
 ---
 import Admin from '@/layouts/Admin.astro';
+import { FAQ_ICONS } from '@/lib/faq-icons';
 ---
 
 <Admin title="Assistant personnel IA" activeNav="assistant">
@@ -73,6 +74,20 @@ import Admin from '@/layouts/Admin.astro';
       <form id="faq-publish-form" method="POST" action="/api/admin/faq" class="mt-6 hidden grid gap-3 border-t pt-5" style="border-color: var(--color-border);">
         <input id="faq-res-q" name="question" type="text" required class="border px-3 py-2 text-sm font-medium" style="border-color: var(--color-border-strong); background: var(--color-bg);" />
         <textarea id="faq-res-a" name="answer" rows="3" required class="border px-3 py-2 text-sm" style="border-color: var(--color-border-strong); background: var(--color-bg);"></textarea>
+        <div class="flex flex-wrap items-center gap-4 text-xs">
+          <label class="flex items-center gap-2">
+            <span>Pictogramme :</span>
+            <select name="icon" class="border px-2.5 py-1.5 text-xs" style="border-color: var(--color-border-strong); background: var(--color-bg);">
+              {FAQ_ICONS.map((icon) => (
+                <option value={icon.key}>{icon.label}</option>
+              ))}
+            </select>
+          </label>
+          <label class="flex items-center gap-1.5">
+            <input type="checkbox" name="featured" value="1" />
+            <span>Mettre en avant</span>
+          </label>
+        </div>
         <input type="hidden" name="position" value="10" />
         <input type="hidden" name="published" value="1" />
         <button type="submit" class="cursor-pointer px-4 py-2 text-xs uppercase tracking-wider" style="background: var(--btn-primary-bg); color: var(--btn-primary-ink);">
