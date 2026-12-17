@@ -276,7 +276,7 @@ input[type="radio"] {
   display: flex;
   width: max-content;
   will-change: transform;
-  animation: gallery-marquee 52s linear infinite;
+  animation: gallery-marquee 26s linear infinite;
 }
 
 .gallery-carousel-viewport:hover .gallery-carousel-track,

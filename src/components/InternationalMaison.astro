@@ -263,7 +263,7 @@ const DEFAULT_MAJOR_WORKS = [
       </div>
 
       <div id="intl-carousel-viewport" class="gallery-carousel-viewport">
-        <div id="intl-carousel-track" class="gallery-carousel-track gap-7 pr-7" style="animation-duration: 136s;">
+        <div id="intl-carousel-track" class="gallery-carousel-track gap-7 pr-7" style="animation-duration: 68s;">
           {[...DEFAULT_CAROUSEL_SLIDES, ...DEFAULT_CAROUSEL_SLIDES].map((slide, i) => (
             <figure
               class="intl-carousel-card group relative w-[250px] shrink-0 cursor-pointer overflow-hidden border sm:w-[290px] md:w-[320px]"
@@ -897,7 +897,7 @@ const DEFAULT_MAJOR_WORKS = [
         else if (activeFilter === 'video') list = allSlides.filter((s) => s.media_type === 'video' && s.video_src);
         if (!list.length) list = allSlides;
         const doubled = [...list, ...list];
-        track.style.animationDuration = `${Math.max(32, list.length * 8.5)}s`;
+        track.style.animationDuration = `${Math.max(16, list.length * 4.25)}s`;
         track.innerHTML = doubled
           .map((s, idx) => {
             const isVid = s.media_type === 'video' && Boolean(s.video_src);

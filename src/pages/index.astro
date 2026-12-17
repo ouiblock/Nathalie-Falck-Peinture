@@ -443,12 +443,12 @@ const carouselSchemaJson = JSON.stringify({
           L’atelier en mouvement · Toiles &amp; Lives Performance
         </p>
         <h2 id="carousel-title" class="font-display text-[clamp(1.9rem,3.4vw,2.8rem)] leading-tight font-normal" style="color: var(--color-ink);" data-i18n="carousel.title">
-          Créations phares &amp; gestes en direct
+          Créations phares
         </h2>
       </div>
 
       <div id="hero-carousel-viewport" class="gallery-carousel-viewport">
-        <div id="hero-carousel-track" class="gallery-carousel-track gap-6 pr-6 md:gap-8 md:pr-8" style="animation-duration: 136s;">
+        <div id="hero-carousel-track" class="gallery-carousel-track gap-6 pr-6 md:gap-8 md:pr-8" style="animation-duration: 68s;">
           {[...DEFAULT_CAROUSEL_SLIDES, ...DEFAULT_CAROUSEL_SLIDES].map((slide, i) => (
             <figure
               class="carousel-slide-card group relative w-[250px] shrink-0 cursor-pointer overflow-hidden border sm:w-[290px] md:w-[320px]"
@@ -3034,7 +3034,7 @@ const carouselSchemaJson = JSON.stringify({
         }
         if (!visible.length) visible = allCarouselSlides;
         const doubled = [...visible, ...visible];
-        const durationSec = Math.max(32, visible.length * 8.5);
+        const durationSec = Math.max(16, visible.length * 4.25);
         carouselTrack.style.animationDuration = `${durationSec}s`;
         carouselTrack.innerHTML = doubled
           .map((s, idx) => {
