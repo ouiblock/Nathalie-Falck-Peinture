@@ -6,7 +6,7 @@ import { getFaqIconClientMap, renderFaqIconSvg } from '@/lib/faq-icons';
 import { GAIA_ROUND_SIZES, GAIA_SQUARE_SIZES } from '@/lib/gaia-catalog';
 import { TRANSLATIONS } from '@/lib/i18n/translations';
 
-export const prerender = true;
+export const prerender = false;
 
 const FACEBOOK_URL = 'https://www.facebook.com/nathaliefalckpeintre/?locale=fr_FR';
 const FACEBOOK_GROUP_URL = 'https://www.facebook.com/groups/1543226833121507/?locale=fr_FR';
@@ -1336,6 +1336,7 @@ const carouselSchemaJson = JSON.stringify({
             <li><a href="/donnees-personnelles" class="transition hover:opacity-70" data-i18n="footer.rgpd">Données personnelles &amp; RGPD</a></li>
             <li><button type="button" id="open-legal-btn" class="cursor-pointer transition hover:opacity-70" data-i18n="footer.legal">Mentions légales &amp; CGV</button></li>
             <li><a href="/admin" class="transition hover:opacity-70">Espace atelier</a></li>
+            <li><a href="/international" class="transition hover:opacity-70">International Maison (.com)</a></li>
           </ul>
         </div>
 

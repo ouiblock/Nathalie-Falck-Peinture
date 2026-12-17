@@ -1,5 +1,6 @@
 import { defineMiddleware } from 'astro:middleware';
 import { env } from 'cloudflare:workers';
+import { resolveSiteEdition } from '@/lib/edition';
 import { authenticateAdminRequest } from '@/lib/security/access';
 import { applySecurityHeaders, isSameOriginRequest } from '@/lib/security/headers';
 import { checkRateLimit } from '@/lib/security/ratelimit';
@@ -17,6 +18,59 @@ function isRateLimitedPath(pathname: string): boolean {
 export const onRequest = defineMiddleware(async (context, next) => {
   const { request, url } = context;
   const pathname = url.pathname;
+  const method = request.method.toUpperCase();
+
+  // Domain (.com vs .fr) & Cloudflare Edge Geolocation (EU vs Non-EU) routing
+  if ((method === 'GET' || method === 'HEAD') && (pathname === '/' || pathname === '/boutique' || pathname === '/boutique/')) {
+    const resolved = resolveSiteEdition(request, url);
+
+    // Block European-only Shop (/boutique) for .com & non-EU connections
+    if ((pathname === '/boutique' || pathname === '/boutique/') && resolved.edition === 'intl') {
+      const target = new URL('/', url);
+      const res = new Response(null, {
+        status: 302,
+        headers: {
+          Location: target.toString(),
+          Vary: 'CF-IPCountry, Host',
+        },
+      });
+      return applySecurityHeaders(res);
+    }
+
+    // Serve ultra-high-end International Maison seamlessly on / for .com or non-EU visitors
+    if (pathname === '/' && resolved.edition === 'intl') {
+      const rewritten = await context.rewrite('/international');
+      const headers = new Headers(rewritten.headers);
+      headers.set('Vary', 'CF-IPCountry, Host');
+      if (resolved.setCookie) {
+        const secure = url.protocol === 'https:' ? '; Secure' : '';
+        headers.append('Set-Cookie', `nf_edition=${resolved.setCookie}; Path=/; Max-Age=2592000; SameSite=Lax${secure}`);
+      }
+      return applySecurityHeaders(
+        new Response(rewritten.body, {
+          status: rewritten.status,
+          statusText: rewritten.statusText,
+          headers,
+        })
+      );
+    }
+
+    // If visitor explicitly switched back to EU edition (?edition=eu), persist cookie
+    if (pathname === '/' && resolved.setCookie === 'eu') {
+      const res = await next();
+      const headers = new Headers(res.headers);
+      headers.set('Vary', 'CF-IPCountry, Host');
+      const secure = url.protocol === 'https:' ? '; Secure' : '';
+      headers.append('Set-Cookie', `nf_edition=eu; Path=/; Max-Age=2592000; SameSite=Lax${secure}`);
+      return applySecurityHeaders(
+        new Response(res.body, {
+          status: res.status,
+          statusText: res.statusText,
+          headers,
+        })
+      );
+    }
+  }
 
   if (isRateLimitedPath(pathname)) {
     const { success } = await checkRateLimit(request, env.RATE_LIMITER, pathname);
@@ -50,7 +104,6 @@ export const onRequest = defineMiddleware(async (context, next) => {
       );
     }
 
-    const method = request.method.toUpperCase();
     if (identity.role === 'readonly' && method !== 'GET' && method !== 'HEAD') {
       return applySecurityHeaders(
         new Response(JSON.stringify({ error: 'Action interdite en mode lecture seule.' }), {

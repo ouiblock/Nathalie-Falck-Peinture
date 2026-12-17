@@ -8,7 +8,8 @@ import { listShopProducts } from '@/lib/shop';
 
 const agentRequestSchema = z.object({
   message: z.string().trim().min(1).max(800),
-  lang: z.enum(['fr', 'en', 'de', 'es', 'it', 'ru', 'zh']).optional().default('fr'),
+  lang: z.enum(['fr', 'en', 'de', 'es', 'it', 'ru', 'zh', 'ja', 'ar']).optional().default('fr'),
+  edition: z.enum(['eu', 'intl']).optional().default('eu'),
   history: z
     .array(
       z.object({
@@ -31,6 +32,8 @@ const LANG_NAMES: Record<string, string> = {
   it: 'italiano',
   ru: 'русский',
   zh: '简体中文',
+  ja: '日本語',
+  ar: 'العربية (الإمارات / فصحى راقية)',
 };
 
 interface AgentAction {
@@ -103,18 +106,27 @@ export const POST: APIRoute = async ({ request }) => {
   ]);
   const artistGuidelines = settings.artist_advice_guidelines?.trim() ?? '';
 
-  const shopContext = shopProducts
-    .map((p) => {
-      const cat = p.category === 'objets' ? 'Objets' : 'Éditions';
-      const st = p.status === 'coming_soon' ? 'Bientôt disponible' : p.status === 'available' ? 'Disponible' : 'Épuisé';
-      const price = p.price_cents > 0 ? `${(p.price_cents / 100).toFixed(2)} €` : 'Tarif à venir / Nous consulter';
-      const mto = p.made_to_order ? 'Production à la demande (sans droit de rétractation après mise en fabrication)' : 'Stock atelier';
-      return `- ${p.title} | rubrique: ${cat} | statut: ${st} | prix: ${price} | ${mto}`;
-    })
-    .join('\n');
+  const isIntl = parsed.data.edition === 'intl';
+
+  const shopContext = isIntl
+    ? ''
+    : shopProducts
+        .map((p) => {
+          const cat = p.category === 'objets' ? 'Objets' : 'Éditions';
+          const st = p.status === 'coming_soon' ? 'Bientôt disponible' : p.status === 'available' ? 'Disponible' : 'Épuisé';
+          const price = p.price_cents > 0 ? `${(p.price_cents / 100).toFixed(2)} €` : 'Tarif à venir / Nous consulter';
+          const mto = p.made_to_order ? 'Production à la demande (sans droit de rétractation après mise en fabrication)' : 'Stock atelier';
+          return `- ${p.title} | rubrique: ${cat} | statut: ${st} | prix: ${price} | ${mto}`;
+        })
+        .join('\n');
 
   const catalogContext = artworks
-    .filter((a) => a.status === 'available')
+    .filter((a) => {
+      if (a.status !== 'available') return false;
+      if (!isIntl) return true;
+      if (a.format === 'rond') return (a.diameter_cm ?? 0) >= 80;
+      return (a.width_cm ?? 0) >= 70;
+    })
     .slice(0, 18)
     .map((a) => {
       const priceStr = a.price_cents > 0 ? `${Math.round(a.price_cents / 100)} €` : 'Sur demande';
@@ -125,6 +137,24 @@ export const POST: APIRoute = async ({ request }) => {
 
   const faqContext = faq.map((f) => `Q: ${f.question}\nR: ${f.answer}`).join('\n\n');
   const langLabel = LANG_NAMES[parsed.data.lang] ?? 'français';
+
+  const intlRulesBlock = isIntl
+    ? `
+POSITIONNEMENT INTERNATIONAL ULTRA HAUT DE GAMME (.com / Hors Europe) :
+- Tu représentes la Maison internationale de Nathalie Falck (private art advisory pour collectionneurs exigeants aux Émirats/Moyen-Orient, USA, Asie, Russie).
+- NE MENTIONNE JAMAIS la boutique européenne (calendrier, bracelets, objets dérivés) ni aucun format inférieur à Ø 80 cm (rond) ou 70×70 cm (carré).
+- Propose exclusivement des formats monumentaux et de collection : ronds Ø 80, 90, 100, 110 ou 120 cm ; carrés 70×70, 80×80, 90×90, 100×100, 120×120 ou 150×150 cm.
+- Mets en valeur les éditions collectionneurs Dragon Gaïa (+20 %) et Gold Gaïa (+30 % dès 100×100 cm), la dédicace manuscrite au dos et l'expédition internationale assurée en caisse bois muséale (Émirats, USA, Asie, Europe).`
+    : `
+BOUTIQUE — ÉDITIONS & OBJETS (/boutique) :
+${shopContext || '- Calendrier d’art 2027 « GAÏA » (bientôt disponible, production à la demande) et future collection d’objets/bracelets.'}
+(Note Boutique : pour les produits en production à la demande comme le Calendrier 2027, précise que la fabrication est déclenchée à la commande sans droit de rétractation une fois lancée, et que le visuel de présentation est non contractuel. Si le produit est « Bientôt disponible », propose d’inscrire le visiteur via le formulaire de contact pour être prévenu à la sortie.)`;
+
+  const sizeRulesLine = isIntl
+    ? `- Rondes : rond-1 (Lagon Polaire), rond-2 (Écume & Or), rond-3 (Azur Profond), rond-4 (Terre Émeraude), rond-5 (Relief Solaire), rond-6 (Continent d'Or), rond-7 (Ocre & Océan), rond-8 (Souffle Boréal), rond-9 (Terre Cuivrée). Diamètres UNIQUEMENT : 80, 90, 100, 110, 120.
+- Carrées : carre-1 (Halo Doré), carre-2 (Sphère de Glace), carre-3 (Nuit Étoilée). Formats UNIQUEMENT : 70x70, 80x80, 90x90, 100x100, 120x120, 150x150.`
+    : `- Rondes : rond-1 (Lagon Polaire), rond-2 (Écume & Or), rond-3 (Azur Profond), rond-4 (Terre Émeraude), rond-5 (Relief Solaire), rond-6 (Continent d'Or), rond-7 (Ocre & Océan), rond-8 (Souffle Boréal), rond-9 (Terre Cuivrée). Diamètres : 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120.
+- Carrées : carre-1 (Halo Doré), carre-2 (Sphère de Glace), carre-3 (Nuit Étoilée). Formats : 30x30, 40x40, 50x50, 60x60, 70x70, 80x80, 90x90, 100x100, 120x120, 150x150.`;
 
   const systemPrompt = `Tu es le conseiller de l'atelier de Nathalie Falck, artiste peintre à Strasbourg (pièces uniques en relief, pigments minéraux et feuille d'or, inspirées de la Terre et du cercle).
 LANGUE DE RÉPONSE : Réponds toujours en ${langLabel}.
@@ -146,17 +176,13 @@ ${artistGuidelines ? `\nCONSEILS & PRÉREQUIS DE NATHALIE FALCK :\n${artistGuide
 
 CATALOGUE ACTUEL :
 ${catalogContext}
-
-BOUTIQUE — ÉDITIONS & OBJETS (/boutique) :
-${shopContext || '- Calendrier d’art 2027 « GAÏA » (bientôt disponible, production à la demande) et future collection d’objets/bracelets.'}
-(Note Boutique : pour les produits en production à la demande comme le Calendrier 2027, précise que la fabrication est déclenchée à la commande sans droit de rétractation une fois lancée, et que le visuel de présentation est non contractuel. Si le produit est « Bientôt disponible », propose d’inscrire le visiteur via le formulaire de contact pour être prévenu à la sortie.)
+${intlRulesBlock}
 
 FAQ DE L'ATELIER :
 ${faqContext}
 
 VARIANTES CONFIGURATEUR SUR MESURE :
-- Rondes : rond-1 (Lagon Polaire), rond-2 (Écume & Or), rond-3 (Azur Profond), rond-4 (Terre Émeraude), rond-5 (Relief Solaire), rond-6 (Continent d'Or), rond-7 (Ocre & Océan), rond-8 (Souffle Boréal), rond-9 (Terre Cuivrée). Diamètres : 50, 80, 100, 120.
-- Carrées : carre-1 (Halo Doré), carre-2 (Sphère de Glace), carre-3 (Nuit Étoilée). Formats : 60x60, 80x80, 100x100, 120x120.
+${sizeRulesLine}
 
 FORMAT DE RÉPONSE JSON STRICT :
 {
