@@ -867,7 +867,7 @@ const carouselSchemaJson = JSON.stringify({
               >
                 <img
                   id="room-artwork"
-                  src="/demo/configurator/rond-2.png"
+                  src="/demo/configurator/rond-2.png?v=2"
                   alt="Aperçu de l’œuvre sur mesure au mur"
                   class="h-full w-full object-contain transition-all duration-500 ease-out group-hover:scale-105 group-hover:opacity-0"
                 />
@@ -1821,15 +1821,15 @@ const carouselSchemaJson = JSON.stringify({
 
       const VARIANTS = {
         rond: [
-          { id: 'rond-1', name: 'Lagon Polaire', src: '/demo/configurator/rond-1.png', texture: '/demo/configurator/rond-1-macro.jpg' },
-          { id: 'rond-2', name: 'Écume & Or', src: '/demo/configurator/rond-2.png', texture: '/demo/configurator/rond-2-macro.jpg' },
-          { id: 'rond-3', name: 'Azur Profond', src: '/demo/configurator/rond-3.png', texture: '/demo/configurator/rond-3-macro.jpg' },
-          { id: 'rond-4', name: 'Terre Émeraude', src: '/demo/configurator/rond-4.png', texture: '/demo/configurator/rond-4-macro.jpg' },
-          { id: 'rond-5', name: 'Relief Solaire', src: '/demo/configurator/rond-5.png', texture: '/demo/configurator/rond-5-macro.jpg' },
-          { id: 'rond-6', name: 'Continent d’Or', src: '/demo/configurator/rond-6.png', texture: '/demo/configurator/rond-6-macro.jpg' },
-          { id: 'rond-7', name: 'Ocre & Océan', src: '/demo/configurator/rond-7.png', texture: '/demo/configurator/rond-7-macro.jpg' },
-          { id: 'rond-8', name: 'Souffle Boréal', src: '/demo/configurator/rond-8.png', texture: '/demo/configurator/rond-8-macro.jpg' },
-          { id: 'rond-9', name: 'Terre Cuivrée', src: '/demo/configurator/rond-9.png', texture: '/demo/configurator/rond-9-macro.jpg' },
+          { id: 'rond-1', name: 'Lagon Polaire', src: '/demo/configurator/rond-1.png?v=2', texture: '/demo/configurator/rond-1-macro.jpg' },
+          { id: 'rond-2', name: 'Écume & Or', src: '/demo/configurator/rond-2.png?v=2', texture: '/demo/configurator/rond-2-macro.jpg' },
+          { id: 'rond-3', name: 'Azur Profond', src: '/demo/configurator/rond-3.png?v=2', texture: '/demo/configurator/rond-3-macro.jpg' },
+          { id: 'rond-4', name: 'Terre Émeraude', src: '/demo/configurator/rond-4.png?v=2', texture: '/demo/configurator/rond-4-macro.jpg' },
+          { id: 'rond-5', name: 'Relief Solaire', src: '/demo/configurator/rond-5.png?v=2', texture: '/demo/configurator/rond-5-macro.jpg' },
+          { id: 'rond-6', name: 'Continent d’Or', src: '/demo/configurator/rond-6.png?v=2', texture: '/demo/configurator/rond-6-macro.jpg' },
+          { id: 'rond-7', name: 'Ocre & Océan', src: '/demo/configurator/rond-7.png?v=2', texture: '/demo/configurator/rond-7-macro.jpg' },
+          { id: 'rond-8', name: 'Souffle Boréal', src: '/demo/configurator/rond-8.png?v=2', texture: '/demo/configurator/rond-8-macro.jpg' },
+          { id: 'rond-9', name: 'Terre Cuivrée', src: '/demo/configurator/rond-9.png?v=2', texture: '/demo/configurator/rond-9-macro.jpg' },
         ],
         carre: [
           { id: 'carre-1', name: 'Halo Doré', src: '/demo/configurator/carre-1.png', texture: '/demo/configurator/carre-1-macro.jpg' },
@@ -1912,19 +1912,19 @@ const carouselSchemaJson = JSON.stringify({
         const activeVariant = variants.find((v) => v.id === selectedVariantId) || variants[0];
         const sizeCm = parseWidthCm(selectedSize);
         const isSmallFormat = sizeCm < 60;
-        const isLargeSquare = selectedShape === 'carre' && sizeCm >= 120;
+        const isMonumental = sizeCm >= 120;
         const room = isSmallFormat
           ? ROOMS.intime
-          : isLargeSquare
+          : isMonumental
           ? ROOMS.monumental
           : (ROOMS[selectedRoomKey] || ROOMS.galerie);
 
         const roomSelectorLarge = document.getElementById('room-selector-large');
         const roomSelectorIntime = document.getElementById('room-selector-intime');
         const roomSelectorMonumental = document.getElementById('room-selector-monumental');
-        if (roomSelectorLarge) roomSelectorLarge.classList.toggle('hidden', isSmallFormat || isLargeSquare);
+        if (roomSelectorLarge) roomSelectorLarge.classList.toggle('hidden', isSmallFormat || isMonumental);
         if (roomSelectorIntime) roomSelectorIntime.classList.toggle('hidden', !isSmallFormat);
-        if (roomSelectorMonumental) roomSelectorMonumental.classList.toggle('hidden', !isLargeSquare);
+        if (roomSelectorMonumental) roomSelectorMonumental.classList.toggle('hidden', !isMonumental);
 
         [shapeRondBtn, shapeCarreBtn].forEach((btn) => {
           const active = btn?.getAttribute('data-shape') === selectedShape;
@@ -1988,16 +1988,16 @@ const carouselSchemaJson = JSON.stringify({
           });
         }
 
-        // Update proportional room preview (close-up 125cm wall for <60cm, full rooms 242-253cm for >=60cm)
-        const maxWidthPct = isSmallFormat ? 44 : (room.furnitureTopPct >= 80 ? 58 : 54.5);
-        const minWidthPct = isSmallFormat ? 14 : 22;
+        // Update proportional room preview (true 1:1 cm scale: close-up 125cm for <60cm, full rooms 242-253cm for 60-110cm, Grand Salon 365cm for >=120cm)
+        const maxWidthPct = Math.min(56, (room.furnitureTopPct - 5) * (3 / 4));
+        const minWidthPct = 14;
         const widthPct = Math.min(maxWidthPct, Math.max(minWidthPct, (sizeCm / room.wallWidthCm) * 100));
         const heightPct = widthPct * (4 / 3);
         const bottomGapPct = isSmallFormat
           ? (sizeCm <= 25 ? 16 : sizeCm <= 35 ? 13 : sizeCm <= 45 ? 10 : 8)
-          : (sizeCm <= 70 ? 10 : sizeCm <= 90 ? 8 : sizeCm <= 120 ? 5 : 2);
+          : (sizeCm <= 70 ? 10 : sizeCm <= 90 ? 8 : sizeCm <= 110 ? 5.5 : 5);
         const idealCenterY = room.furnitureTopPct - bottomGapPct - heightPct / 2;
-        const centerY = Math.max(heightPct / 2 + 2.5, Math.min(room.furnitureTopPct - 2 - heightPct / 2, idealCenterY));
+        const centerY = Math.max(heightPct / 2 + 2.5, Math.min(room.furnitureTopPct - 2.5 - heightPct / 2, idealCenterY));
         const display = formatSizeDisplay(selectedShape, selectedSize);
         const activeSpec = getGaiaSpec(selectedShape, selectedSize);
 

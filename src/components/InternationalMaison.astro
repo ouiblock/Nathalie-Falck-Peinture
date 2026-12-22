@@ -10,15 +10,15 @@ const MAJOR_ROUND_SIZES = GAIA_ROUND_SIZES.filter((s) => s.sizeCm >= 80);
 const MAJOR_SQUARE_SIZES = GAIA_SQUARE_SIZES.filter((s) => s.sizeCm >= 70);
 
 const ROUND_VARIANTS = [
-  { id: 'rond-1', name: 'Polar Lagoon', src: '/demo/configurator/rond-1.png', texture: '/demo/configurator/rond-1-macro.jpg' },
-  { id: 'rond-2', name: 'Seafoam & Gold', src: '/demo/configurator/rond-2.png', texture: '/demo/configurator/rond-2-macro.jpg' },
-  { id: 'rond-3', name: 'Deep Azure', src: '/demo/configurator/rond-3.png', texture: '/demo/configurator/rond-3-macro.jpg' },
-  { id: 'rond-4', name: 'Emerald Earth', src: '/demo/configurator/rond-4.png', texture: '/demo/configurator/rond-4-macro.jpg' },
-  { id: 'rond-5', name: 'Solar Relief', src: '/demo/configurator/rond-5.png', texture: '/demo/configurator/rond-5-macro.jpg' },
-  { id: 'rond-6', name: 'Continent of Gold', src: '/demo/configurator/rond-6.png', texture: '/demo/configurator/rond-6-macro.jpg' },
-  { id: 'rond-7', name: 'Ochre & Ocean', src: '/demo/configurator/rond-7.png', texture: '/demo/configurator/rond-7-macro.jpg' },
-  { id: 'rond-8', name: 'Boreal Breath', src: '/demo/configurator/rond-8.png', texture: '/demo/configurator/rond-8-macro.jpg' },
-  { id: 'rond-9', name: 'Copper Earth', src: '/demo/configurator/rond-9.png', texture: '/demo/configurator/rond-9-macro.jpg' },
+  { id: 'rond-1', name: 'Polar Lagoon', src: '/demo/configurator/rond-1.png?v=2', texture: '/demo/configurator/rond-1-macro.jpg' },
+  { id: 'rond-2', name: 'Seafoam & Gold', src: '/demo/configurator/rond-2.png?v=2', texture: '/demo/configurator/rond-2-macro.jpg' },
+  { id: 'rond-3', name: 'Deep Azure', src: '/demo/configurator/rond-3.png?v=2', texture: '/demo/configurator/rond-3-macro.jpg' },
+  { id: 'rond-4', name: 'Emerald Earth', src: '/demo/configurator/rond-4.png?v=2', texture: '/demo/configurator/rond-4-macro.jpg' },
+  { id: 'rond-5', name: 'Solar Relief', src: '/demo/configurator/rond-5.png?v=2', texture: '/demo/configurator/rond-5-macro.jpg' },
+  { id: 'rond-6', name: 'Continent of Gold', src: '/demo/configurator/rond-6.png?v=2', texture: '/demo/configurator/rond-6-macro.jpg' },
+  { id: 'rond-7', name: 'Ochre & Ocean', src: '/demo/configurator/rond-7.png?v=2', texture: '/demo/configurator/rond-7-macro.jpg' },
+  { id: 'rond-8', name: 'Boreal Breath', src: '/demo/configurator/rond-8.png?v=2', texture: '/demo/configurator/rond-8-macro.jpg' },
+  { id: 'rond-9', name: 'Copper Earth', src: '/demo/configurator/rond-9.png?v=2', texture: '/demo/configurator/rond-9-macro.jpg' },
 ];
 
 const SQUARE_VARIANTS = [
@@ -480,7 +480,7 @@ const DEFAULT_MAJOR_WORKS = [
               >
                 <img
                   id="intl-room-artwork"
-                  src="/demo/configurator/rond-2.png"
+                  src="/demo/configurator/rond-2.png?v=2"
                   alt="Configured monumental Gaïa artwork"
                   class="h-full w-full object-contain transition-all duration-500 ease-out group-hover:scale-105 group-hover:opacity-0"
                 />
@@ -961,8 +961,9 @@ const DEFAULT_MAJOR_WORKS = [
           variantId = variant.id;
         }
 
-        // Auto-select Grand Salon for >= 120 cm square canvases
-        const effectiveRoomKey = shape === 'carre' && spec.sizeCm >= 120 && roomKey === 'haussmann' ? 'monumental' : roomKey;
+        // Auto-select Grand Salon for monumental >= 120 cm canvases (or >= 130 cm in all rooms) so proportions stay 1:1 without clamping
+        const effectiveRoomKey =
+          spec.sizeCm >= 130 || (spec.sizeCm >= 120 && roomKey !== 'nuit') ? 'monumental' : roomKey;
         const room = ROOMS[effectiveRoomKey] || ROOMS.galerie;
 
         // Gold edition only from 100 cm upward
@@ -1046,12 +1047,12 @@ const DEFAULT_MAJOR_WORKS = [
         if (artEl) artEl.src = variant.src;
         if (texEl) texEl.src = variant.texture;
         if (wrapEl) {
-          const maxWidthPct = room.furnitureTopPct >= 80 ? 58 : 54.5;
-          const widthPct = Math.min(maxWidthPct, Math.max(22, (spec.sizeCm / room.wallWidthCm) * 100));
+          const maxWidthPct = Math.min(56, (room.furnitureTopPct - 5) * (3 / 4));
+          const widthPct = Math.min(maxWidthPct, Math.max(14, (spec.sizeCm / room.wallWidthCm) * 100));
           const heightPct = widthPct * (4 / 3);
-          const bottomGapPct = spec.sizeCm <= 70 ? 10 : spec.sizeCm <= 90 ? 8 : spec.sizeCm <= 120 ? 5 : 2;
+          const bottomGapPct = spec.sizeCm <= 70 ? 10 : spec.sizeCm <= 90 ? 8 : spec.sizeCm <= 110 ? 5.5 : 5;
           const idealCenterY = room.furnitureTopPct - bottomGapPct - heightPct / 2;
-          const centerY = Math.max(heightPct / 2 + 2.5, Math.min(room.furnitureTopPct - 2 - heightPct / 2, idealCenterY));
+          const centerY = Math.max(heightPct / 2 + 2.5, Math.min(room.furnitureTopPct - 2.5 - heightPct / 2, idealCenterY));
           wrapEl.style.width = `${widthPct.toFixed(1)}%`;
           wrapEl.style.top = `${centerY.toFixed(1)}%`;
           wrapEl.classList.toggle('rounded-full', shape === 'rond');
