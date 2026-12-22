@@ -1,17 +1,52 @@
 ---
+import {
+  buildCanonicalAndAlternates,
+  buildGlobalJsonLd,
+  EU_ORIGIN,
+  INTL_ORIGIN,
+  type SeoEdition,
+} from '@/lib/seo';
 import '@/styles/global.css';
 
 interface Props {
   title?: string;
   description?: string;
   lang?: string;
+  edition?: SeoEdition;
+  ogImage?: string;
+  ogType?: 'website' | 'article' | 'profile';
+  noindex?: boolean;
+  keywords?: string;
+  extraSchemas?: Array<Record<string, unknown>>;
 }
 
+const pathname = Astro.url.pathname;
+const inferredEdition: SeoEdition =
+  Astro.props.edition ??
+  (pathname.startsWith('/international') || Astro.url.hostname.endsWith('.com') ? 'intl' : 'eu');
+
 const {
-  title = 'Nathalie Falck — Artiste Peintre · Œuvres originales & Pièces uniques',
-  description = 'Galerie et boutique officielle de Nathalie Falck, artiste peintre à Strasbourg. Pièces uniques en relief, pigments et feuille d’or.',
-  lang = 'fr',
+  title = inferredEdition === 'intl'
+    ? 'Nathalie Falck — International Maison · Monumental Sculpted Earth & Gold Leaf Art'
+    : 'Nathalie Falck — Artiste Peintre à Strasbourg · Toiles Gaïa en Relief & Feuille d’Or',
+  description = inferredEdition === 'intl'
+    ? 'One-of-one monumental Gaïa Earth paintings by French artist Nathalie Falck. Hand-sculpted in Strasbourg from Ø 80 cm to 150 × 150 cm in mineral relief and 24K gold leaf. Worldwide white-glove shipping.'
+    : 'Galerie officielle de Nathalie Falck, artiste peintre à Strasbourg. Pièces uniques « Gaïa » en relief minéral sculpté, pigments profonds, eau sacrée et feuille d’or. Commandes sur mesure et livraisons assurées.',
+  lang = inferredEdition === 'intl' ? 'en' : 'fr',
+  ogImage = '/demo/hero-gaia-initial.jpg',
+  ogType = 'website',
+  noindex = false,
+  keywords = inferredEdition === 'intl'
+    ? 'Nathalie Falck, French contemporary artist, sculpted earth painting, Gaïa relief canvas, 24K gold leaf monumental painting, circular canvas art, luxury architectural art commission, Strasbourg artist'
+    : 'Nathalie Falck, artiste peintre Strasbourg, toile Gaïa, peinture relief feuille d’or, tableau rond planète Terre, art contemporain vibratoire, commande tableau sur mesure, galerie art Strasbourg',
+  extraSchemas = [],
 } = Astro.props;
+
+const { canonical, alternates } = buildCanonicalAndAlternates(inferredEdition, pathname);
+const origin = inferredEdition === 'intl' ? INTL_ORIGIN : EU_ORIGIN;
+const absoluteOgImage = ogImage.startsWith('http') ? ogImage : `${origin}${ogImage}`;
+const ogLocale = inferredEdition === 'intl' ? 'en_US' : 'fr_FR';
+const globalSchemaJson = JSON.stringify(buildGlobalJsonLd(inferredEdition));
 ---
 
 <!doctype html>
@@ -21,8 +56,51 @@ const {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="keywords" content={keywords} />
+    <meta name="author" content="Nathalie Falck" />
+    <meta
+      name="robots"
+      content={noindex
+        ? 'noindex, nofollow'
+        : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'}
+    />
+    <link rel="canonical" href={canonical} />
+    {alternates.map((alt) => (
+      <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
+    ))}
+    <link rel="alternate" type="text/markdown" href="/llms.txt" title="LLMs Knowledge Index — Nathalie Falck" />
+
+    <!-- OpenGraph -->
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={inferredEdition === 'intl' ? 'Maison Nathalie Falck' : 'Atelier Nathalie Falck'} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={absoluteOgImage} />
+    <meta property="og:image:alt" content="Toile originale Gaïa en relief et feuille d’or — Nathalie Falck" />
+    <meta property="og:locale" content={ogLocale} />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={absoluteOgImage} />
+
+    <!-- Geo-location meta for Strasbourg Atelier -->
+    <meta name="geo.region" content="FR-67" />
+    <meta name="geo.placename" content="Strasbourg" />
+    <meta name="geo.position" content="48.58077;7.73142" />
+    <meta name="ICBM" content="48.58077, 7.73142" />
+
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/favicon.png" />
+
+    <!-- Structured Data (SEO + GEO) -->
+    <script type="application/ld+json" set:html={globalSchemaJson} />
+    {extraSchemas.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
+
     <script is:inline>
       try {
         const saved = localStorage.getItem('nf-theme');

@@ -4,6 +4,7 @@ import Base from '@/layouts/Base.astro';
 import { DEFAULT_CAROUSEL_SLIDES } from '@/lib/carousel';
 import { GAIA_ROUND_SIZES, GAIA_SQUARE_SIZES } from '@/lib/gaia-catalog';
 import { INTL_LANGS, INTL_TRANSLATIONS } from '@/lib/i18n/international';
+import { buildCatalogJsonLd } from '@/lib/seo';
 
 // Strictly major collector formats: Round >= 80 cm, Square >= 70x70 cm
 const MAJOR_ROUND_SIZES = GAIA_ROUND_SIZES.filter((s) => s.sizeCm >= 80);
@@ -77,12 +78,26 @@ const DEFAULT_MAJOR_WORKS = [
     images: [{ src: '/demo/portfolio/carre-escalier.jpg', alt: 'Large square sculptural Gaïa artwork in modern interior' }],
   },
 ];
+const intlExtraSchemas = [
+  buildCatalogJsonLd(
+    'intl',
+    DEFAULT_MAJOR_WORKS.map((w) => ({
+      title: w.title,
+      image: w.images[0]?.src ?? '/demo/hero-gaia-initial.jpg',
+      dimensions: w.formatLabel,
+      technique: w.technique,
+      available: w.status === 'available',
+    }))
+  ),
+];
 ---
 
 <Base
+  edition="intl"
   lang="en"
   title="Nathalie Falck — International Maison · Sculpted Earth & Gold Leaf"
   description="One-of-one monumental relief paintings by French artist Nathalie Falck. Hand-sculpted in Strasbourg from Ø 80 cm to 150 × 150 cm for private residences, yachts, and architectural collections worldwide."
+  extraSchemas={intlExtraSchemas}
 >
   <div id="top" class="intl-maison">
 

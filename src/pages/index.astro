@@ -7,6 +7,7 @@ import { resolveSiteEdition } from '@/lib/edition';
 import { getFaqIconClientMap, renderFaqIconSvg } from '@/lib/faq-icons';
 import { GAIA_ROUND_SIZES, GAIA_SQUARE_SIZES } from '@/lib/gaia-catalog';
 import { EU_FAQ_TRANSLATIONS, TRANSLATIONS } from '@/lib/i18n/translations';
+import { buildCatalogJsonLd, buildFaqJsonLd } from '@/lib/seo';
 
 export const prerender = false;
 
@@ -239,12 +240,30 @@ const carouselSchemaJson = JSON.stringify({
         }
   ),
 });
+const euExtraSchemas = [
+  buildFaqJsonLd(defaultFaq.map((f) => ({ question: f.question, answer: f.answer }))),
+  buildCatalogJsonLd(
+    'eu',
+    artworks.map((a) => {
+      const m = (a.priceLabel ?? '').replace(/\s+/g, '').match(/(\d+)/);
+      return {
+        title: a.title,
+        description: `${a.technique} — ${a.formatLabel}`,
+        image: a.images[0]?.src ?? '/demo/hero-gaia-initial.jpg',
+        priceEur: m ? Number(m[1]) : undefined,
+        dimensions: a.formatLabel,
+        technique: a.technique,
+        available: a.status === 'available',
+      };
+    })
+  ),
+];
 ---
 
 {isInternational ? (
   <InternationalMaison />
 ) : (
-<Base>
+<Base edition="eu" extraSchemas={euExtraSchemas}>
   <!-- Navigation : 5 items max (Hick's law) -->
   <header
     id="site-header"
