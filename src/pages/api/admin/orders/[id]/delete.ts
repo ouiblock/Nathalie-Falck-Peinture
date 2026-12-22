@@ -31,7 +31,7 @@ export const POST: APIRoute = async ({ params, locals, redirect }) => {
     } else {
       statements.push(
         env.DB.prepare(
-          "UPDATE artworks SET status = 'available', updated_at = ?1 WHERE id = ?2 AND status = 'reserved'"
+          "UPDATE artworks SET status = 'available', updated_at = ?1 WHERE id = ?2 AND status IN ('reserved', 'sold')"
         ).bind(now, item.artwork_id)
       );
     }
