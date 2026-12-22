@@ -35,6 +35,7 @@ export const GET: APIRoute = async () => {
        FROM artworks
        WHERE status IN ('available', 'reserved', 'sold') AND id NOT LIKE 'custom-%'
        ORDER BY
+         CASE WHEN id NOT LIKE 'stock-%' AND id NOT LIKE 'gaia-%' THEN 0 ELSE 1 END ASC,
          CASE WHEN id LIKE 'gaia-rond-%' THEN 0 WHEN id LIKE 'gaia-carre-%' THEN 1 ELSE 2 END ASC,
          COALESCE(diameter_cm, width_cm, 0) ASC,
          created_at DESC`
@@ -53,21 +54,26 @@ export const GET: APIRoute = async () => {
     imagesByArtwork.set(img.artwork_id, arr);
   }
 
-  const artworks = artworksRes.results.map((art) => ({
-    id: art.id,
-    slug: art.slug,
-    title: art.title,
-    year: art.year,
-    technique: art.technique,
-    format: art.format,
-    width_cm: art.width_cm,
-    height_cm: art.height_cm,
-    diameter_cm: art.diameter_cm,
-    price_cents: art.price_cents,
-    status: art.status,
-    description: art.description,
-    images: imagesByArtwork.get(art.id) ?? [],
-  }));
+  const artworks = artworksRes.results.map((art) => {
+    const uploaded = imagesByArtwork.get(art.id) ?? [];
+    const fallbackSrc =
+      art.format === 'rond' ? '/demo/configurator/rond-2.png?v=2' : '/demo/configurator/carre-1.png';
+    return {
+      id: art.id,
+      slug: art.slug,
+      title: art.title,
+      year: art.year,
+      technique: art.technique,
+      format: art.format,
+      width_cm: art.width_cm,
+      height_cm: art.height_cm,
+      diameter_cm: art.diameter_cm,
+      price_cents: art.price_cents,
+      status: art.status,
+      description: art.description,
+      images: uploaded.length > 0 ? uploaded : [{ src: fallbackSrc, alt: art.title }],
+    };
+  });
 
   const roundDiameters = (settings.custom_round_diameters ?? DEFAULT_ROUND_DIAMETERS_CSV)
     .split(',')
