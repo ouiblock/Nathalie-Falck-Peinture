@@ -19,7 +19,7 @@ export const TRANSLATIONS: Record<SupportedLang, Record<string, string>> = {
     'hero.line2': 'façonnés à la main.',
     'hero.lead':
       'Chaque toile de Nathalie Falck naît dans son atelier strasbourgeois en un seul exemplaire. Pigments profonds, matière sculptée et feuille d’or dialoguent avec la lumière de votre intérieur.',
-    'hero.cta1': 'Découvrir les GAÏA',
+    'hero.cta1': 'Découvrir les Gaïas',
     'hero.cta2': 'Créer sur mesure',
     'carousel.eyebrow': 'L’atelier en mouvement · Toiles & Lives Performance',
     'carousel.title': 'Créations phares',
@@ -211,7 +211,7 @@ export const TRANSLATIONS: Record<SupportedLang, Record<string, string>> = {
     'hero.line2': 'shaped by hand.',
     'hero.lead':
       'Each canvas by Nathalie Falck is born in her Strasbourg studio as a one-of-a-kind piece. Deep pigments, sculpted texture and gold leaf converse with the light of your interior.',
-    'hero.cta1': 'Discover the GAÏA',
+    'hero.cta1': 'Discover the Gaïas',
     'hero.cta2': 'Commission bespoke',
     'carousel.eyebrow': 'The studio in motion · Canvases & Live Performances',
     'carousel.title': 'Signature creations',
@@ -402,7 +402,7 @@ export const TRANSLATIONS: Record<SupportedLang, Record<string, string>> = {
     'hero.line2': 'von Hand geformt.',
     'hero.lead':
       'Jedes Gemälde von Nathalie Falck entsteht in ihrem Straßburger Atelier als Unikat. Tiefe Pigmente, modellierte Struktur und Blattgold treten in Dialog mit dem Licht Ihres Raumes.',
-    'hero.cta1': 'GAÏA entdecken',
+    'hero.cta1': 'Gaïas entdecken',
     'hero.cta2': 'Nach Maß gestalten',
     'carousel.eyebrow': 'Das Atelier in Bewegung · Leinwände & Live-Performances',
     'carousel.title': 'Ausgewählte Werke',
@@ -593,7 +593,7 @@ export const TRANSLATIONS: Record<SupportedLang, Record<string, string>> = {
     'hero.line2': 'esculpidos a mano.',
     'hero.lead':
       'Cada lienzo de Nathalie Falck nace en su taller de Estrasburgo como pieza única. Pigmentos profundos, materia esculpida y pan de oro dialogan con la luz de su hogar.',
-    'hero.cta1': 'Descubrir las GAÏA',
+    'hero.cta1': 'Descubrir las Gaïas',
     'hero.cta2': 'Crear a medida',
     'carousel.eyebrow': 'El taller en movimiento · Lienzos y Live Performances',
     'carousel.title': 'Creaciones emblemáticas',
@@ -784,7 +784,7 @@ export const TRANSLATIONS: Record<SupportedLang, Record<string, string>> = {
     'hero.line2': 'plasmati a mano.',
     'hero.lead':
       'Ogni tela di Nathalie Falck nasce nel suo atelier di Strasburgo come pezzo unico. Pigmenti profondi, materia scolpita e foglia d’oro dialogano con la luce del vostro spazio.',
-    'hero.cta1': 'Scopri le GAÏA',
+    'hero.cta1': 'Scopri le Gaïas',
     'hero.cta2': 'Crea su misura',
     'carousel.eyebrow': 'L’atelier in movimento · Tele e Live Performance',
     'carousel.title': 'Creazioni iconiche',
