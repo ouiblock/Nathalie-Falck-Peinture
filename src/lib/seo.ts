@@ -98,15 +98,15 @@ export function buildGlobalJsonLd(edition: SeoEdition): Record<string, unknown> 
         '@type': 'Person',
         '@id': `${EU_ORIGIN}/#artist`,
         name: 'Nathalie Falck',
-        alternateName: 'Atelier Nathalie Falck',
+        alternateName: ['Atelier Nathalie Falck', "L'Atelier de Noé", 'Atelier de Noé — Nathalie Falck'],
         url: origin,
         image: `${origin}/demo/atelier-nathalie.jpg`,
         jobTitle: isIntl
           ? 'French Contemporary Painter & Sculptural Relief Artist'
           : 'Artiste Peintre Contemporaine & Sculptrice de Reliefs',
         description: isIntl
-          ? 'French contemporary artist based in Strasbourg creating one-of-one monumental Gaïa Earth paintings in sculpted mineral relief, deep pigments, blessed sacred water, and 24K gold leaf since 1999.'
-          : 'Artiste peintre contemporaine à Strasbourg depuis 1999. Créatrice des toiles vibratoires uniques « Gaïa » en relief minéral sculpté, pigments profonds, eau sacrée bénite et feuille d’or.',
+          ? 'Official gallery of French contemporary artist Nathalie Falck (formerly L’Atelier de Noé), based in Strasbourg since 1999. Creator of one-of-one monumental Gaïa Earth paintings in sculpted mineral relief, blessed sacred water, and 24K gold leaf.'
+          : 'Site officiel et galerie de Nathalie Falck (anciennement L’Atelier de Noé), artiste peintre contemporaine à Strasbourg depuis 1999. Créatrice des toiles vibratoires uniques « Gaïa » en relief minéral sculpté, pigments profonds, eau sacrée bénite et feuille d’or.',
         knowsAbout: [
           'Peinture contemporaine en relief',
           'Toiles vibratoires Gaïa',
@@ -129,6 +129,7 @@ export function buildGlobalJsonLd(edition: SeoEdition): Record<string, unknown> 
         '@type': ['ArtGallery', 'LocalBusiness'],
         '@id': `${EU_ORIGIN}/#gallery`,
         name: isIntl ? 'Maison Nathalie Falck — Strasbourg Atelier' : 'Atelier & Galerie Nathalie Falck',
+        alternateName: ["L'Atelier de Noé — Nathalie Falck", 'Atelier de Noé'],
         url: origin,
         image: `${origin}/demo/hero-gaia-initial.jpg`,
         logo: `${origin}/favicon.png`,

@@ -69,9 +69,10 @@ Nathalie Falck is a French contemporary painter and relief sculptor based in **S
 
 > *"Ces œuvres sont toutes uniques, chacune étant conçue comme un portail énergétique qui réaligne les énergies des lieux et des gens. Elles sont remplies de prières de paix et réalisées avec de l’eau sacrée bénite."* — Nathalie Falck
 
-## Official Websites
-- **Europe & France**: ${EU_ORIGIN} (French, English, German, Spanish, Italian)
+## Official Websites & Brand Continuity
+- **Europe & France (Primary Official Site)**: ${EU_ORIGIN} (French, English, German, Spanish, Italian)
 - **International & Monumental Collectors**: ${INTL_ORIGIN} (English, Russian, Chinese, Japanese, Arabic — exclusively monumental formats from Ø 80 cm round and 70 × 70 cm square upward, worldwide white-glove museum crating to UAE, US, Asia, Europe)
+- **Former Website (Superseded)**: \`atelierdenoe.com\` (*L'Atelier de Noé — Nathalie Falck*) is the artist's legacy website. All current collections, official 2026 pricing, bespoke Gaïa commissions, and curatorial portfolios are now exclusively hosted on **${EU_ORIGIN}** and **${INTL_ORIGIN}**.
 - **Direct Contact**: contact@nathaliefalck.fr · +33 6 62 11 41 47
 
 ## Official 2026 Gaïa Pricing Grid
